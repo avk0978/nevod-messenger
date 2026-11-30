@@ -54,6 +54,13 @@ class T:
                                        # router branch needed: only MSG/VCALL_OFFER trigger
                                        # pushes, everything else falls through to the plain
                                        # deliver-or-buffer path)
+    SIGNAL                 = "signal"  # an invisible E2E event for the other party's app
+                                       # (screenshot / screen recording, WORK_PLAN 31). Routed
+                                       # exactly like REACT: buffered while they're offline, no
+                                       # push, no ack, no in-flight tracking. Its own wire type
+                                       # (not MSG_SILENT) because apps that don't know it skip
+                                       # unknown types silently — one that only knew msg_silent
+                                       # would show the control text as a chat message.
     PING                   = "ping"
     PONG                   = "pong"
     GOSSIP                 = "gossip"
@@ -105,6 +112,9 @@ class T:
     NODE_LIST_RESPONSE       = "node_list_response"
     CELL_DEREGISTER          = "cell_deregister"
     CELL_REMOVED             = "cell_removed"
+    MEMBER_REMOVED           = "member_removed"  # node -> its connected home cells: the
+                                                 # administrator deleted this cell (2026-11-23).
+                                                 # Node-originated only, never routed from a cell.
     VCALL_OFFER              = "vcall_offer"  # same E2E payload shape as MSG; separate type
                                                # lets the router trigger a VoIP push without
                                                # ever needing to decrypt the (opaque) content
@@ -112,6 +122,11 @@ class T:
                                                  # payload shape too, but never wakes the app
                                                  # (only the initial offer should) and never
                                                  # deserves a "New message" alert push either
+    TYPING                    = "typing"  # "… is typing" / a bot preparing an answer
+                                          # (WORK_PLAN 26) — same E2E payload shape as MSG.
+                                          # Delivered only to a recipient connected right now:
+                                          # never buffered, pushed, acked or tracked — a stale
+                                          # "typing" replayed later would only mislead.
     PUSH_RELAY_REQUEST        = "push_relay_request"  # node-to-node: "please send this push,
                                                         # I have no credentials for this platform"
     TURN_RELAY_REQUEST        = "turn_relay_request"  # node-to-node: "generate TURN creds for
@@ -336,6 +351,15 @@ def make_join_request_ack(from_node: str, to_addr: str, ok: bool, reason: str = 
     return Packet(
         type=T.JOIN_REQUEST_ACK,
         payload=encode_payload(payload),
+        from_addr=from_node,
+        to_addr=to_addr,
+    )
+
+
+def make_member_removed(from_node: str, to_addr: str, cell_id: str) -> Packet:
+    return Packet(
+        type=T.MEMBER_REMOVED,
+        payload=encode_payload({"cell_id": cell_id}),
         from_addr=from_node,
         to_addr=to_addr,
     )

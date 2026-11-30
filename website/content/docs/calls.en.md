@@ -33,7 +33,7 @@ The top of the screen shows how the connection is going — **Calling…**, **Co
 
 You can also mute the microphone on the iPhone call screen (for example, when the phone is locked) — that button and the one in Nevod work together. If an ordinary phone call comes in during a Nevod call, the iPhone offers to end the Nevod call and answer, or to decline the incoming call: a Nevod call can't be put on hold.
 
-A video call starts as a regular one: call, and when the other person answers, tap **Video**.
+A video call starts as a regular one: call, and when the other person answers, tap **Video**. The other person fills the screen, and you appear in a small circle. Drag the circle anywhere on the screen; tap it to swap the two pictures.
 
 **During a call, file transfer is paused** so the call isn't disturbed, and it resumes after the call.
 

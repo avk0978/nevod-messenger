@@ -79,6 +79,11 @@ class TestRecentAcksResent:
             acks.append((mid, st))
 
         cell_a = CellClient(idt_a, on_ack=on_ack)
+
+        async def no_pong(cell_id):   # the link is dying: the client never answers the ping
+            return asyncio.get_running_loop().create_future()
+
+        node.transport.ping = no_pong
         try:
             await cell_a.connect(addr(5))
             await asyncio.sleep(0.05)
@@ -102,6 +107,36 @@ class TestRecentAcksResent:
             await asyncio.sleep(0.2)
             assert ("msg-1", "delivered") in acks
             await cell_a2.disconnect()
+        finally:
+            await node.stop()
+
+    async def test_ack_confirmed_by_pong_not_resent(self, tmp_path):
+        """WORK_PLAN 21: the client answered the ping sent after the ack, so it has the ack —
+        a later drop must not send it again."""
+        node = await make_node(tmp_path, 9)
+        await node.start()
+        idt_a, idt_b = CellIdentity.generate("Alice"), CellIdentity.generate("Bob")
+        acks = []
+
+        async def on_ack(mid, st):
+            acks.append((mid, st))
+
+        cell_a = CellClient(idt_a, on_ack=on_ack)
+        try:
+            await cell_a.connect(addr(9))
+            await asyncio.sleep(0.05)
+            node_id = node.identity.node_id
+            from node.protocol import make_ack
+            ack = make_ack(f"{idt_b.cell_id}@{node_id}", f"{idt_a.cell_id}@{node_id}",
+                           "msg-1", "read")
+            await node.router.route(ack)
+            await asyncio.sleep(0.3)
+            assert ("msg-1", "read") in acks
+            assert idt_a.cell_id not in node.router._recent_acks
+
+            await cell_a.disconnect()
+            await asyncio.sleep(0.2)
+            assert await node.storage.get_buffered(idt_a.cell_id) == []
         finally:
             await node.stop()
 

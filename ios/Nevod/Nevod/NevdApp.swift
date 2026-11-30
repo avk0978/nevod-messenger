@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import UserNotifications
 #if os(iOS)
 import PushKit
@@ -23,6 +24,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     let callManager = CallManager()
     let store = AppStore()
     private let voipRegistry = PKPushRegistry(queue: .main)
+    private var callStateSub: AnyCancellable?
 
     override init() {
         super.init()
@@ -33,6 +35,23 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         store.onTurnCredentials = { [weak self] info in
             self?.callManager.turnInfo = info
         }
+        // Screenshot / screen recording notices (WORK_PLAN 31): reads the call state only,
+        // the call itself is untouched.
+        store.activeCallPeerCellId = { [weak self] in
+            guard let state = self?.callManager.state, case .active(_, let id) = state else { return nil }
+            return id
+        }
+        // receive(on:) — @Published fires before the new state is stored; one hop later it is.
+        callStateSub = callManager.$state
+            .receive(on: RunLoop.main)
+            .sink { [weak self] state in
+                guard let self else { return }
+                if state.isIdle, !self.store.peerRecordingCellIds.isEmpty {
+                    self.store.peerRecordingCellIds = []
+                }
+                self.store.captureTargetsChanged()
+            }
+        store.startCaptureMonitor()
     }
 
     func application(_ application: UIApplication,

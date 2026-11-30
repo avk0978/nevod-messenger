@@ -50,9 +50,11 @@ class CellClient:
     def __init__(self, identity: CellIdentity,
                  on_message: Optional[MessageCallback] = None,
                  on_ack: Optional[AckCallback] = None,
-                 on_join_request_resolved: Optional[JoinRequestResolvedCallback] = None):
+                 on_join_request_resolved: Optional[JoinRequestResolvedCallback] = None,
+                 on_chunk: Optional[MessageCallback] = None):
         self.identity = identity
         self.on_message = on_message
+        self.on_chunk = on_chunk
         self.on_ack = on_ack
         self.on_join_request_resolved = on_join_request_resolved
         self._ws = None
@@ -149,15 +151,17 @@ class CellClient:
         self._ws = None
 
     async def send(self, to_cell_id: str, to_node_id: str,
-                   recipient_enc_pubkey: bytes, plaintext: bytes, silent: bool = False) -> str:
+                   recipient_enc_pubkey: bytes, plaintext: bytes, silent: bool = False,
+                   ptype: Optional[str] = None) -> str:
         """E2E encrypt plaintext and send to recipient cell. Returns message_id.
-        silent=True sends MSG_SILENT: a control signal with no chat bubble, never pushed."""
+        silent=True sends MSG_SILENT: a control signal with no chat bubble, never pushed.
+        ptype overrides the packet type (T.TYPING, see send_typing)."""
         if not self.connected:
             raise RuntimeError("CellClient: not connected")
 
         enc = encrypt(plaintext, recipient_enc_pubkey)
         pkt = Packet(
-            type=T.MSG_SILENT if silent else T.MSG,
+            type=ptype or (T.MSG_SILENT if silent else T.MSG),
             payload=encode_payload({
                 "ephemeral_pubkey": enc["ephemeral_pubkey"],
                 "nonce":            enc["nonce"],
@@ -166,10 +170,16 @@ class CellClient:
             from_addr=f"{self.cell_id}@{self._node_id}",
             to_addr=f"{to_cell_id}@{to_node_id}",
         )
-        self._sent[pkt.id] = int(time.time())
+        if pkt.type != T.TYPING:
+            self._sent[pkt.id] = int(time.time())
         sign_packet(pkt, self.identity.signing)
         await self._ws.send(pack(pkt))
         return pkt.id
+
+    async def send_typing(self, to_cell_id: str, to_node_id: str, recipient_enc_pubkey: bytes):
+        """'… is typing' (WORK_PLAN 26): the recipient shows it for a few seconds; the node
+        delivers it only if they're connected right now. Repeat every few seconds while busy."""
+        await self.send(to_cell_id, to_node_id, recipient_enc_pubkey, b"typing", ptype=T.TYPING)
 
     def get_status(self, message_id: str) -> str:
         """Return status of a sent message: in_transit / delivered / read / failed / unknown."""
@@ -263,10 +273,16 @@ class CellClient:
         if pkt.type == T.MSG or pkt.type == T.MSG_SILENT:
             await self._handle_msg(pkt)
         elif pkt.type == T.MSG_CHUNK:
-            # File fragments aren't assembled here, but must still be acked: the node keeps
-            # every unacked chunk in memory (Router._inflight) and re-buffers it for redelivery
-            # whenever this connection drops.
-            await self._send_ack(pkt.id, "delivered", pkt.from_addr)
+            # File fragments must always be acked: the node keeps every unacked chunk in memory
+            # (Router._inflight) and re-buffers it for redelivery whenever this connection
+            # drops. A cell that takes files (an AI bot, WORK_PLAN 27) sets on_chunk and gets
+            # each fragment decrypted, the same way as a message; others only ack.
+            if self.on_chunk:
+                await self._handle_msg(pkt, self.on_chunk)
+            else:
+                await self._send_ack(pkt.id, "delivered", pkt.from_addr)
+        elif pkt.type == T.TYPING:
+            pass   # cells built on this client (bots) don't show a typing indicator
         elif pkt.type == T.ACK:
             await self._handle_ack(pkt)  # ACK never generates another ACK
         elif pkt.type == T.GROUP_MEMBERS_RESPONSE:
@@ -278,7 +294,8 @@ class CellClient:
         else:
             log.debug("cell: unhandled packet type %s", pkt.type)
 
-    async def _handle_msg(self, pkt: Packet):
+    async def _handle_msg(self, pkt: Packet, callback: Optional[MessageCallback] = None):
+        callback = callback or self.on_message
         try:
             data = decode_payload(pkt.payload)
             plaintext = decrypt(
@@ -295,11 +312,11 @@ class CellClient:
         self._incoming_from[pkt.id] = pkt.from_addr
         await self._send_ack(pkt.id, "delivered", pkt.from_addr)
 
-        if self.on_message:
+        if callback:
             # A bug in one message's handler must not end the receive loop — the cell would
             # stay "connected" on the node yet never read another packet.
             try:
-                result = self.on_message(pkt.from_addr, plaintext)
+                result = callback(pkt.from_addr, plaintext)
                 if asyncio.iscoroutine(result):
                     await result
             except Exception:

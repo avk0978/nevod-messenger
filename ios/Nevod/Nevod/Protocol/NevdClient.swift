@@ -16,9 +16,18 @@ final class NevdClient: NSObject, ObservableObject {
                                                    // see node.py's _notify_join_request_resolved)
     var onNameTaken: (() -> Void)?
     var onCellRemoved: (() -> Void)?
+    // A contact's cell is gone for good — the administrator deleted it (2026-11-23): the node
+    // said so with a node-originated member_removed packet, or answered a message to it with
+    // "failed"/reason "removed". cellId of the deleted cell.
+    var onPeerCellRemoved: ((String) -> Void)?
     var onTurnCredentials: ((TurnInfo) -> Void)?
     var onAck: ((String, String) -> Void)?  // (msgId, status: "offline"/"delivered"/"read"/"failed")
     var onReaction: ((String, String, String?) -> Void)?  // (fromAddr, msgId, emoji: nil clears it)
+    var onTyping: ((String) -> Void)?  // (fromAddr) — they're typing / a bot is preparing an answer
+    // (fromAddr, event, sentAt) — screenshot / screen recording on their phone (WORK_PLAN 31):
+    // "screenshot", "recording", "recording:call", "recording:off". sentAt = packet ts (it may
+    // have waited on the node while this phone was offline).
+    var onCapture: ((String, String, Int64) -> Void)?
     // "delete:"/"edit:" are in-band text prefixes on a normal encrypted "msg" packet (like
     // reply:/slavonic:), NOT a separate wire packet type — see project plan for why (REACT's
     // out-of-band unencrypted-payload pattern is wrong for these: delete needs the offline-
@@ -388,11 +397,21 @@ final class NevdClient: NSObject, ObservableObject {
         return (Locale(identifier: id).language.languageCode?.identifier ?? "en").lowercased()
     }
 
+    /// "1.4 (290)" — version + build, sent with cell_register (WORK_PLAN 23, user decision
+    /// 2026-11-12): the node's administrator sees which app versions members run. Privacy
+    /// policy §3 lists it. A node older than 1.4 ignores the field.
+    static var appVersion: String {
+        let info = Bundle.main.infoDictionary
+        let v = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let b = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(v) (\(b))"
+    }
+
     private func registerCell(ws: NWWebSocketTask) async throws {
         var payload: [String: Any?] = [
             "cell_id": identity.cellId, "signing_pubkey": identity.signingPub,
             "enc_pubkey": identity.encPub, "is_home": true, "display_name": displayName,
-            "lang": Self.interfaceLanguage,
+            "lang": Self.interfaceLanguage, "app_version": Self.appVersion,
         ]
         if let code = inviteCode { payload["invite_code"] = code }
         var pkt = makePacket(type: "cell_register", payload: encodePayload(payload),
@@ -414,7 +433,7 @@ final class NevdClient: NSObject, ObservableObject {
             let payload: [String: Any?] = [
                 "cell_id": identity.cellId, "signing_pubkey": identity.signingPub,
                 "enc_pubkey": identity.encPub, "is_home": true, "display_name": name,
-                "lang": Self.interfaceLanguage,
+                "lang": Self.interfaceLanguage, "app_version": Self.appVersion,
             ]
             var pkt = makePacket(type: "cell_register", payload: encodePayload(payload),
                                   from: identity.cellId, to: nodeId)
@@ -433,7 +452,7 @@ final class NevdClient: NSObject, ObservableObject {
                 "cell_id": identity.cellId, "signing_pubkey": identity.signingPub,
                 "enc_pubkey": identity.encPub, "is_home": true,
                 "display_name": displayName, "invite_code": currentCode,
-                "lang": Self.interfaceLanguage,
+                "lang": Self.interfaceLanguage, "app_version": Self.appVersion,
             ]
             var pkt = makePacket(type: "cell_register", payload: encodePayload(payload),
                                   from: identity.cellId, to: nodeId)
@@ -485,7 +504,7 @@ final class NevdClient: NSObject, ObservableObject {
             return
         }
         switch pkt.type {
-        case "msg", "msg_chunk", "msg_silent", "vcall_offer", "vcall_signal": await handleMsg(pkt)
+        case "msg", "msg_chunk", "msg_silent", "vcall_offer", "vcall_signal", "signal": await handleMsg(pkt)
         case "turn_creds":             handleTurnCreds(pkt)
         case "group_members_response": handleMembers(pkt)
         case "node_list_response":     handleNodeList(pkt)
@@ -496,8 +515,12 @@ final class NevdClient: NSObject, ObservableObject {
         case "invite_response":        handleInviteResponse(pkt)
         case "card_response":          handleCardResponse(pkt)
         case "cell_removed":           handleCellRemoved()
+        case "member_removed":         handleMemberRemoved(pkt)
         case "ack":                    handleAck(pkt)
         case "react":                  handleReaction(pkt)
+        // "… is typing" (WORK_PLAN 26): the sender is all that matters — the node delivers
+        // it only live (never buffered), its E2E content is just "typing", not decrypted.
+        case "typing":                 onTyping?(pkt.from)
         default: break
         }
     }
@@ -544,6 +567,14 @@ final class NevdClient: NSObject, ObservableObject {
         if text.hasPrefix("card:"), let nl = text.firstIndex(of: "\n") {
             senderCard = String(text[text.index(text.startIndex, offsetBy: 5)..<nl])
             text = String(text[text.index(after: nl)...])
+        }
+        // "signal" (WORK_PLAN 31): an invisible event, never a chat message and never acked.
+        // Its own wire type, so an app that doesn't know it skips it (default: above).
+        if pkt.type == "signal" {
+            if text.hasPrefix(Self.capturePrefix) {
+                onCapture?(pkt.from, String(text.dropFirst(Self.capturePrefix.count)), pkt.ts)
+            }
+            return
         }
         // delete:/edit: are control signals about an EXISTING message, not new chat content —
         // checked before reply:/slavonic: (which don't apply to them) and, when matched, skip
@@ -658,6 +689,22 @@ final class NevdClient: NSObject, ObservableObject {
             await withCheckedContinuation { fileWaiters.append($0) }
         }
         fileWriteBusy = true
+    }
+
+    /// "Typing…" to one chat partner (WORK_PLAN 26). Repeated every few seconds while the user
+    /// types; the node passes it on only if they're connected right now.
+    func sendTyping(toCellId: String, toNodeId: String, recipientEncPub: Data) async throws {
+        try await send(toCellId: toCellId, toNodeId: toNodeId, recipientEncPub: recipientEncPub,
+                       text: "typing", type: "typing")
+    }
+
+    static let capturePrefix = "capture:"
+
+    /// Screenshot / screen recording on this phone (WORK_PLAN 31) — see onCapture for events.
+    func sendCaptureSignal(toCellId: String, toNodeId: String, recipientEncPub: Data,
+                           event: String) async throws {
+        try await send(toCellId: toCellId, toNodeId: toNodeId, recipientEncPub: recipientEncPub,
+                       text: Self.capturePrefix + event, type: "signal")
     }
 
     /// Proactively tells `toCellId` that we just added them as a contact — lets
@@ -1051,6 +1098,24 @@ final class NevdClient: NSObject, ObservableObject {
             nlog("NevdClient handleAck msgId=\(msgId.prefix(8)) status=\(status)")
         }
         onAck?(msgId, status)
+        // Only the node writes a reason, and only "removed" for a cell its administrator deleted
+        // (router.py _notify_undeliverable); the ack comes "from" that deleted cell's address.
+        if status == "failed", d["reason"].string == "removed" {
+            let cell = String(pkt.from.split(separator: "@").first ?? Substring(pkt.from))
+            nlog("NevdClient peer cell removed (failed ack) cell=\(cell.prefix(8))")
+            onPeerCellRemoved?(cell)
+        }
+    }
+
+    /// Node-originated (from = our node itself; the node never routes this type from a cell).
+    private func handleMemberRemoved(_ pkt: NevdPacket) {
+        guard pkt.from == nodeId, let d = try? decodePayload(pkt.payload),
+              let cell = d["cell_id"].string, !cell.isEmpty else {
+            nlog("NevdClient member_removed IGNORED from=\(pkt.from.prefix(16))")
+            return
+        }
+        nlog("NevdClient member_removed cell=\(cell.prefix(8))")
+        onPeerCellRemoved?(cell)
     }
 
     // MARK: - Reactions

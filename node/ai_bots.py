@@ -39,7 +39,8 @@ PRESETS: Dict[str, dict] = {
     },
     "tolmach": {
         "name": "Tolmach",
-        "description": "Translator: send any text, get it translated. Works on your own AI key.",
+        "description": "Translator: send text, a photo, a voice message or a video, get it "
+                       "translated. Works on your own AI key.",
         "system_prompt": TOLMACH_SYSTEM_PROMPT,
     },
 }
@@ -213,7 +214,11 @@ class AIBotManager:
 
     async def _run(self, entry: AIBotEntry, identity: CellIdentity):
         if self._http is None:
-            self._http = httpx.AsyncClient(http2=True, timeout=60.0)
+            # Read timeout above the longest wait a user can choose (ai-wait:, up to 15 min):
+            # the bot itself cuts each provider call off at the user's wait (NevdBot._waited).
+            # Connect stays short. Free Gemini key answered a short text only after more than
+            # 60 s (2026-11-22, ReadTimeout).
+            self._http = httpx.AsyncClient(http2=True, timeout=httpx.Timeout(960.0, connect=15.0))
         address, scheme = self._local_endpoint()
         public_address = self._node._public_client_endpoint()[0]
         delay = 2

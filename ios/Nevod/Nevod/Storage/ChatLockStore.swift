@@ -23,6 +23,10 @@ enum ChatLockStore {
         return a && b
     }
 
+    /// A lock password is stored for this chat — used to put the "locked" flag back when the
+    /// chat settings were lost (AppStore.reapplyChatLocks).
+    static func hasPasswords(chatId: String) -> Bool { keychainLoad(key: unlockKey(chatId)) != nil }
+
     static func clear(chatId: String) {
         keychainDelete(key: unlockKey(chatId))
         keychainDelete(key: duressKey(chatId))

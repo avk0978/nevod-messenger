@@ -17,6 +17,7 @@ La liste de toutes les cellules (utilisateurs et bots) inscrites sur le nœud.
 | Nom | Votre propre étiquette pour cette cellule : vous seul la voyez, dans le panneau. Saisissez-la et appuyez sur ✓ ou Entrée. Elle ne change pas le nom choisi par l'utilisateur. |
 | `cell_id` | L'identifiant de la cellule. La version complète apparaît dans l'infobulle. |
 | Langue | La langue du téléphone de l'utilisateur : écrivez-lui dans celle-ci. « Magyar → English » : Nevod n'a pas cette langue, la personne voit l'app en anglais ; écrivez en anglais. « — » : app antérieure à 1.3. |
+| Version | La version de l'app de l'utilisateur, par exemple « 1.4 (290) ». « — » : une app antérieure à la 1.4. |
 | Statut | En ligne ou hors ligne : si l'app est connectée en ce moment. |
 | Tampon | Ce qui attend que l'utilisateur se connecte (conservé jusqu'à 72 heures) : **msg**, messages et parties de fichiers ; **de service**, marques « distribué/lu », réactions et signaux. Les éléments de service arrivent quand la personne ouvre l'app. |
 | Inscription | Quand la cellule s'est inscrite. |
@@ -25,7 +26,7 @@ Sous le tableau, **Langues des membres** : combien de personnes utilisent chaque
 
 Boutons :
 
-- **✕** sur une ligne : supprimer la cellule. Cela révoque entièrement son admission : l'inscription, les messages non remis et les jetons de notification sont supprimés, et le nom est libéré. Pour revenir, la personne aura besoin d'un nouveau code d'invitation ou d'une nouvelle demande. Le nœud ne supprime jamais de cellules de lui-même : vous seul le faites.
+- **✕** sur une ligne : supprimer la cellule. Cela révoque entièrement son admission : l'inscription, les messages non remis et les jetons de notification sont supprimés, et le nom est libéré. Pour revenir, la personne aura besoin d'un nouveau code d'invitation ou d'une nouvelle demande. Le nœud ne supprime jamais de cellules de lui-même : vous seul le faites. Les membres du nœud qui ont cette personne dans leurs contacts verront chez elle la mention « Identité supprimée ».
 - **Réinitialiser les inscriptions** : toutes les cellules se réinscrivent à leur prochaine connexion ; inutile de ressaisir le code.
 - **Réinitialisation complète** : irréversible : tous les membres devront revenir avec un code d'invitation. En pratique, elle n'est utile que lors d'un déménagement ou d'un renouvellement complet des membres du nœud.
 
@@ -91,7 +92,7 @@ Qui voit cette liste se règle dans « Paramètres » → « Visibilité des cel
 
 Des bots IA qui tournent directement dans le nœud et répondent via Claude, ChatGPT ou Gemini **avec la clé de l'utilisateur** : la personne ajoute sa clé dans la discussion avec le bot, la clé arrive avec chaque message et le bot ne la conserve pas. Le nœud n'a pas de clés à lui et ne paie pas pour l'IA.
 
-**Ajouter un bot** : définissez un nom, une description, une instruction pour le modèle et les fournisseurs, ou prenez un modèle tout prêt (AI Assistant, Tolmach le traducteur) et adaptez-le. Un bot activé apparaît pour les utilisateurs du nœud dans la liste « Sur ce nœud ». Un bot désactivé est arrêté et masqué, et garde son nom. La suppression est définitive : les clés et le nom du bot sont supprimés, tandis que les utilisateurs conservent leurs conversations.
+**Ajouter un bot** : définissez un nom, une description, une instruction pour le modèle et les fournisseurs, ou prenez un modèle tout prêt (AI Assistant, Tolmach le traducteur) et adaptez-le. Un bot activé apparaît pour les utilisateurs du nœud dans la liste « Sur ce nœud ». Un bot désactivé est arrêté et masqué, et garde son nom. La suppression est définitive : les clés et le nom du bot sont supprimés, tandis que les utilisateurs conservent leurs conversations. Les bots acceptent le texte, les photos, les messages vocaux et les vidéos (lesquels, selon le fournisseur de l'utilisateur) et répondent dans la langue de l'app de l'utilisateur.
 
 > Les conversations avec un bot IA sont déchiffrées par du code sur votre nœud et transmises au fournisseur choisi. Les utilisateurs en sont avertis dans la [Politique de confidentialité](../../privacy/) (section 5). Si vous activez des bots IA, vous participez, en tant que propriétaire du nœud, à cette transmission.
 

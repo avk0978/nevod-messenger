@@ -135,7 +135,7 @@ class TestAdministrator:
             client = await connect(node, "Bob", [])
             try:
                 to_addr = f"{info['cell_id']}@{node.identity.node_id}"
-                for t in (T.MSG_SILENT, T.REACT, T.VCALL_OFFER, T.ACK):
+                for t in (T.MSG_SILENT, T.REACT, T.SIGNAL, T.VCALL_OFFER, T.ACK):
                     pkt = Packet(type=t, payload=encode_payload({"message_id": "x", "status": "read"}),
                                  from_addr=f"{client.cell_id}@{node.identity.node_id}",
                                  to_addr=to_addr)

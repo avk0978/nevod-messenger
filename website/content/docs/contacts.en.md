@@ -35,6 +35,15 @@ The **Contacts** tab has two lists:
 
 Each node decides what "On this node" shows. On a private family or organization node, all members are usually visible. On a public node such as Nevod Open, members don't see each other — the list shows only the node's administration and bots.
 
+## Your avatar
+
+You set your avatar in **Profile → Avatar**. The app shrinks the photo and sends it **only to the people in "My contacts"** — the ones you added yourself. That way only people you chose see your photo.
+
+- Anyone you haven't added as a contact doesn't get your avatar and sees the default icon instead — even if you chat with them. This includes members in the "On this node" list and people who wrote to you first.
+- For someone to see your avatar, add them to "My contacts". The avatar is sent right away, or on your next connection if you are offline.
+- A new avatar goes out to all your contacts again. Blocked people don't get it.
+- You'll see the other person's avatar only once they add you as a contact.
+
 ## People on other nodes
 
 Someone on another node is added the same way — by their card: it names their home node, and messages go there. You don't need to move to their node. If you were sent an **invitation** to another node but only want to chat, ask for a card instead.
@@ -53,4 +62,6 @@ Open the chat with the person and tap the gear icon at the top right — **chat 
 
 **Delete a contact:** in the **Contacts** tab, swipe the row left → **Delete**. The conversation stays. If the person is a member of your node, instead of "Delete" you'll see **Move to On this node**: they simply go back to the list of node members.
 
-> If a contact shows **Identity deleted**, this person has reset their identity or it was removed from the node. Writing to the old card is pointless — ask for a new one.
+> If a contact shows **Identity deleted**, this person has reset their identity, or the node's administrator deleted it. Writing to or calling the old card is pointless — ask for a new one.
+
+If the person came back with a new identity, the old conversation can be moved to the new contact: in the chat with the old contact open chat settings → **Move conversation to another contact…** → choose the new contact and confirm. Messages with photos and files, the call history and the notification setting are moved; the old contact is deleted. Open a chat with a password and remove the password first. A conversation is moved only by hand: anyone can register under the old name, so make sure it's the same person.

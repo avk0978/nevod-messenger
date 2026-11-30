@@ -10,7 +10,12 @@ struct RootView: View {
 
     var body: some View {
         ZStack {
-            if termsAcceptedVersion < NevodLinks.termsVersion {
+            if store.dataLocked {
+                // Launched before the phone's first unlock since a reboot: nothing is loaded
+                // yet, and no screen that could create an identity may show (incident
+                // 2026-11-22). Normally gone the moment the phone is unlocked.
+                ProgressView()
+            } else if termsAcceptedVersion < NevodLinks.termsVersion {
                 // App Store Guideline 1.2: terms (zero tolerance for objectionable content)
                 // accepted before any user-generated content is reachable — including the
                 // registration-free browse segment below.
@@ -100,7 +105,8 @@ struct RootView: View {
 
     private var screenTrace: String {
         let screen: String
-        if termsAcceptedVersion < NevodLinks.termsVersion { screen = "terms" }
+        if store.dataLocked { screen = "waiting for unlock" }
+        else if termsAcceptedVersion < NevodLinks.termsVersion { screen = "terms" }
         else if store.identity == nil { screen = "setup(no identity)" }
         else if !store.isRegistered || !IdentityStore.hasEverConnected {
             screen = (store.joinRequestPending || store.joinRequestDenied) ? "setup(join request)" : "nodes"

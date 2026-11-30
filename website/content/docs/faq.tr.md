@@ -36,8 +36,11 @@ Yalnızca kimliği sıfırlayarak: **Profil → Kimliği sıfırla…**, ardınd
 
 ## Bağlantı
 
-**Sohbette giriş alanının üstünde "Bağlantı yok" ya da uzun süre "Bağlanıyor…" yazıyor ve mesaj gönderilemiyor.**
-İnternetinizi kontrol edin: herhangi bir siteyi açın. VPN kullanıyorsanız kapatmayı veya sunucuyu değiştirmeyi deneyin. Wi-Fi ile mobil veri arasında geçiş yapın. İşe yaramazsa düğümünüz geçici olarak erişilemez olabilir — birkaç dakika bekleyin; özel bir düğümdeyseniz yöneticisine haber verin.
+**Sohbetler'de ya da mesaj alanının üstünde "İnternet yok" veya uzun süre "Bağlanıyor…" yazıyor ve mesaj gönderilemiyor.**
+"İnternet yok", telefonun ağı olmadığı anlamına gelir. Uzun süren "Bağlanıyor…" durumunda internetinizi kontrol edin: herhangi bir siteyi açın. VPN kullanıyorsanız kapatmayı veya sunucuyu değiştirmeyi deneyin. Wi-Fi ile mobil veri arasında geçiş yapın. İşe yaramazsa düğümünüz geçici olarak erişilemez olabilir — birkaç dakika bekleyin; özel bir düğümdeyseniz yöneticisine haber verin.
+
+**Telefon yeniden başlatıldıktan sonra Nevod yalnızca yükleme göstergesi gösteriyor.**
+Telefon açıldıktan sonra kilidi ilk kez açılana kadar iOS, uygulamanın anahtarlarını ve yazışmalarını okumasına izin vermez. Nevod bekler ve hiçbir şeyi değiştirmez. Telefonun kilidini açın — her şey kendiliğinden yüklenir. Kilit açılmadan önce gelen arama **Aramalar**'da görünür.
 
 **Nevod kapalıyken bildirim gelmiyor.**
 - **iPhone Ayarları → Nevod → Bildirimler** — izinli olmalı.
@@ -62,6 +65,9 @@ Gönderdiğiniz anda bağlantı yoktu. Bağlantı geri geldiğinde bu satıra do
 
 **"Dosya kaydedilemedi: depolama dolu".**
 Alınan dosyalar telefonda Nevod kotası dahilinde yer kaplar. Kotayı artırın: **Profil → Depolama → Kota** — ya da gereksiz sohbetleri silin (sohbet listesinde sola kaydırın → **Sil**).
+
+**Karşımdaki avatarımı görmüyor.**
+Avatarınız yalnızca **Kişilerim** listesindeki kişilere gider. Onu kişi olarak ekleyin; avatar hemen gönderilir. Ayrıntılar: [Kişiler](../contacts/).
 
 ## Yapay zekâ asistanları
 

@@ -59,6 +59,45 @@ class TestRequests:
                                  [{"role": "user", "content": "hi"}]) == "hello"
         assert all(KEY not in str(r.url) for r in seen)
 
+    async def test_limit_used_up_on_thinking(self, caplog):
+        """2026-11-27: AI Assistant answered "…" — thinking used up the limit. Now out_of_tokens
+        (the app asks to raise the limit); the reason goes to the bot log, the text does not."""
+        sent = []
+
+        def handler(req: httpx.Request):
+            sent.append(json.loads(req.content))
+            return httpx.Response(200, json={
+                "content": [{"type": "thinking", "thinking": ""}],
+                "stop_reason": "max_tokens", "usage": {"output_tokens": 4000}})
+
+        caplog.set_level("INFO", logger="nevod.ai")
+        async with client(handler) as http:
+            with pytest.raises(ai.AIError) as e:
+                await ai.chat(http, ai.ANTHROPIC, KEY, "claude-sonnet-5-5", "sys",
+                              [{"role": "user", "content": "secret question"}], 4000)
+        assert e.value.code == "out_of_tokens"
+        assert sent[0]["max_tokens"] == 4000
+        line = next(r.getMessage() for r in caplog.records if "without text" in r.getMessage())
+        assert "stop=max_tokens" in line and "['thinking']" in line and "output_tokens=4000" in line
+        assert "secret question" not in caplog.text and KEY not in caplog.text
+
+    @pytest.mark.parametrize("provider,body", [
+        (ai.OPENAI, {"choices": [{"message": {"content": ""}, "finish_reason": "length"}]}),
+        (ai.GEMINI, {"candidates": [{"content": {"parts": []}, "finishReason": "MAX_TOKENS"}]}),
+    ])
+    async def test_limit_used_up_other_providers(self, provider, body):
+        async with client(lambda req: httpx.Response(200, json=body)) as http:
+            with pytest.raises(ai.AIError) as e:
+                await ai.chat(http, provider, KEY, "m", "sys", [{"role": "user", "content": "q"}])
+        assert e.value.code == "out_of_tokens"
+
+    async def test_empty_answer_for_another_reason_stays_ellipsis(self):
+        def handler(req: httpx.Request):
+            return httpx.Response(200, json={"content": [], "stop_reason": "end_turn"})
+        async with client(handler) as http:
+            assert await ai.chat(http, ai.ANTHROPIC, KEY, "m", "sys",
+                                 [{"role": "user", "content": "q"}]) == "…"
+
     async def test_openai_chat_puts_system_first(self):
         def handler(req: httpx.Request):
             assert req.headers["authorization"] == f"Bearer {KEY}"

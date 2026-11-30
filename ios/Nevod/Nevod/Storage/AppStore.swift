@@ -1,7 +1,9 @@
 import Foundation
 import Combine
+import Network
 import UserNotifications
 import SwiftData
+import SQLite3
 #if os(iOS)
 import UIKit
 #elseif os(macOS)
@@ -96,6 +98,14 @@ final class AppStore: ObservableObject {
         var rowId: String { "transfer-" + id }
     }
     @Published var storageAlert: String? = nil
+    // Chats whose partner is typing (or whose AI bot is preparing an answer) right now —
+    // WORK_PLAN 26. RAM only; each entry lapses typingShowSeconds after its last signal.
+    @Published var typingChats: Set<String> = []
+    // Whether the phone has any network at all (WORK_PLAN 29): "No internet" vs "Connecting…".
+    @Published var networkAvailable = true
+    private var netMonitor: NWPathMonitor?
+    private var typingExpiry: [String: Date] = [:]
+    private var typingSentAt: [String: Date] = [:]
     @Published var messageSeq: Int = 0  // increments on every new message — use this (not chatIds) to trigger chat list refresh
     @Published var callLog: [CallLogEntry] = []  // newest first — see logCall()
     @Published var pendingDisplayNameUpdate: String? = nil  // set while offline, flushed on reconnect
@@ -153,6 +163,7 @@ final class AppStore: ObservableObject {
     var tempEncPubs: [String: Data] = [:]  // caller encPub extracted from vcall:offer
     private let quotaKey = "nevod.storageQuotaBytes"
     private let chatIdsKey = "nevod.chatIds.v2"
+    private let chatIdsCheckedKey = "nevod.chatIdsCheckedAgainstStore"
     private let chatSettingsKey = "nevod.chatSettings"
     private var deviceToken: String? = nil
     private var voipDeviceToken: String? = nil
@@ -167,7 +178,12 @@ final class AppStore: ObservableObject {
             }
             return Int64(LocalDefaults.shared.integer(forKey: quotaKey))
         }
-        set { LocalDefaults.shared.set(Int(newValue), forKey: quotaKey) }
+        // Computed (UserDefaults), not @Published: tell SwiftUI ourselves, or Profile → Storage
+        // showed the new quota only after leaving the screen (user report 2026-11-25).
+        set {
+            objectWillChange.send()
+            LocalDefaults.shared.set(Int(newValue), forKey: quotaKey)
+        }
     }
 
     var mediaDirectory: URL { nevodMediaDirectory }
@@ -237,6 +253,14 @@ final class AppStore: ObservableObject {
         } catch {
             nlog("message store: plain open FAILED too — \(error)")
         }
+        // A store that can't even be read (phone not unlocked since the reboot) is NOT broken —
+        // never set it aside for that, keep this launch in memory (incident 2026-11-22).
+        if let url = messageStoreURL(), FileManager.default.fileExists(atPath: url.path),
+           (try? FileHandle(forReadingFrom: url)) == nil {
+            nlog("message store: file not readable yet — kept in place, history in memory for this launch")
+            let memory = ModelConfiguration("nevod-messages-unreadable", schema: schema, isStoredInMemoryOnly: true)
+            return try! ModelContainer(for: schema, configurations: memory)
+        }
         moveMessageStoreAside()
         do {
             let container = try ModelContainer(for: schema, migrationPlan: NevodMigrationPlan.self,
@@ -279,10 +303,80 @@ final class AppStore: ObservableObject {
         guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
         else { return }
         for dir in (try? fm.contentsOfDirectory(at: support, includingPropertiesForKeys: nil)) ?? []
-        where dir.lastPathComponent.hasPrefix("nevod-messages-unopened-") {
+        where dir.lastPathComponent.hasPrefix("nevod-messages-unopened-")
+            || dir.lastPathComponent.hasPrefix(emptyStoreAsidePrefix) {
             try? fm.removeItem(at: dir)
         }
         UserDefaults.standard.removeObject(forKey: storeRecoveryKey)
+        LocalDefaults.shared.removeObject(forKey: restoreTriedKey)
+    }
+
+    // Where an empty store goes when a set-aside history is brought back in its place. The name
+    // must NOT contain "nevod-messages" — moveMessageStoreAside moves everything that does.
+    private static let emptyStoreAsidePrefix = "nevod-history-empty-"
+    private static let restoreTriedKey = "nevod.historyRestoreTried"
+
+    /// Brings back a history set aside by moveMessageStoreAside — incident 2026-11-22: a launch
+    /// before the first unlock couldn't read the store and set it aside, the next launch started
+    /// an empty one. Only when the current store has no messages and the set-aside one has some;
+    /// the empty store is moved to nevod-history-empty-<time>/, nothing is deleted. Each set-aside
+    /// folder is tried once: if it really is broken, openMessageStore sets it aside again and it
+    /// isn't brought back on every launch. Runs before the store is opened.
+    private static func restoreSetAsideHistoryIfEmpty() -> Bool {
+        let fm = FileManager.default
+        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
+              let current = messageStoreURL() else { return false }
+        let storeFile = current.lastPathComponent   // "nevod-messages.store"
+        let tried = Set(LocalDefaults.shared.stringArray(forKey: restoreTriedKey) ?? [])
+        let asides = ((try? fm.contentsOfDirectory(at: support, includingPropertiesForKeys: nil)) ?? [])
+            .filter { $0.lastPathComponent.hasPrefix("nevod-messages-unopened-") }
+            .sorted { $0.lastPathComponent > $1.lastPathComponent }   // newest first (ISO stamp)
+        guard !asides.isEmpty else { return false }
+        var candidate: (dir: URL, count: Int)?
+        for dir in asides where !tried.contains(dir.lastPathComponent) {
+            let file = dir.appendingPathComponent(storeFile)
+            if let n = SQLiteCount.messages(at: file), n > 0 { candidate = (dir, n); break }
+        }
+        guard let candidate else {
+            nlog("history restore: \(asides.count) set-aside folder(s), none to bring back (tried=\(tried.count))")
+            return false
+        }
+        let currentCount = fm.fileExists(atPath: current.path) ? SQLiteCount.messages(at: current) : 0
+        guard currentCount == 0 else {
+            nlog("history restore: NOT done — current store has \(currentCount.map { "\($0)" } ?? "unknown") message(s), "
+                 + "set-aside \(candidate.dir.lastPathComponent) has \(candidate.count)")
+            return false
+        }
+        LocalDefaults.shared.set(Array(tried) + [candidate.dir.lastPathComponent], forKey: restoreTriedKey)
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "-")
+        let emptyAside = support.appendingPathComponent(emptyStoreAsidePrefix + stamp)
+        do {
+            // Same selection as moveMessageStoreAside: the store, its -wal/-shm and SwiftData's
+            // hidden .nevod-messages_SUPPORT folder (external media data).
+            let currentFiles = ((try? fm.contentsOfDirectory(at: support, includingPropertiesForKeys: nil)) ?? [])
+                .filter { $0.lastPathComponent.contains(messageStoreName)
+                          && !$0.lastPathComponent.contains("nevod-messages-unopened") }
+            if !currentFiles.isEmpty {
+                try fm.createDirectory(at: emptyAside, withIntermediateDirectories: true)
+                for f in currentFiles { try fm.moveItem(at: f, to: emptyAside.appendingPathComponent(f.lastPathComponent)) }
+            }
+            for f in try fm.contentsOfDirectory(at: candidate.dir, includingPropertiesForKeys: nil) {
+                let dest = support.appendingPathComponent(f.lastPathComponent)
+                if fm.fileExists(atPath: dest.path) {   // shouldn't happen; never overwrite
+                    try fm.createDirectory(at: emptyAside, withIntermediateDirectories: true)
+                    try fm.moveItem(at: dest, to: emptyAside.appendingPathComponent("conflict-" + f.lastPathComponent))
+                }
+                try fm.moveItem(at: f, to: dest)
+            }
+            try? fm.removeItem(at: candidate.dir)   // empty by now
+            nlog("history restore: brought back \(candidate.count) message(s) from \(candidate.dir.lastPathComponent); "
+                 + "empty store (\(currentFiles.count) file(s)) kept in \(emptyAside.lastPathComponent)")
+            UserDefaults.standard.removeObject(forKey: storeRecoveryKey)
+            return true
+        } catch {
+            nlog("history restore: FAILED while moving files — \(error)")
+            return false
+        }
     }
 
     static let storeRecoveryKey = "nevod.storeRecoveryNotice"
@@ -322,8 +416,27 @@ final class AppStore: ObservableObject {
         if changed > 0 { nlog("protectStoredMedia: \(changed) file(s) moved to completeUnlessOpen") }
     }
 
+    // Screen capture notices (WORK_PLAN 31) — see the extension at the end of the file.
+    /// The chat on screen (ChatView sets it) — who a screenshot concerns outside a call.
+    @Published var onScreenChatId: String? {
+        didSet { if oldValue != onScreenChatId { captureTargetsChanged() } }
+    }
+    /// People who said they are recording / sharing their screen during the call with us.
+    @Published var peerRecordingCellIds: Set<String> = []
+    /// The peer of a connected call, or nil (wired to CallManager in AppDelegate).
+    var activeCallPeerCellId: () -> String? = { nil }
+    /// Got "recording" / "recording:call" in this capture session — one notice per session.
+    fileprivate var captureNotifiedCellIds: Set<String> = []
+    /// Got "recording:call" — they're owed "recording:off" to take the call banner down.
+    fileprivate var captureCallNotifiedCellIds: Set<String> = []
+    /// Chat-line events made while offline, sent on connect.
+    fileprivate var pendingCaptureSignals: [(cellId: String, event: String)] = []
+    fileprivate var captureObservers: [NSObjectProtocol] = []
+    fileprivate var isScreenCaptured = false
+
     #if os(iOS)
     private var protectedDataObserver: NSObjectProtocol?
+    private var becameActiveObserver: NSObjectProtocol?
 
     private func observeProtectedData() {
         protectedDataObserver = NotificationCenter.default.addObserver(
@@ -332,12 +445,21 @@ final class AppStore: ObservableObject {
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.onProtectedDataAvailable() }
         }
+        // Backup trigger for the deferred load after a launch before the first unlock: the
+        // app can only come to the foreground on an unlocked phone.
+        becameActiveObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.finishDeferredLoadIfUnlocked() }
+        }
         if UIApplication.shared.isProtectedDataAvailable {
             Task.detached(priority: .utility) { AppStore.protectStoredMedia() }
         }
     }
 
     private func onProtectedDataAvailable() {
+        finishDeferredLoadIfUnlocked()
+        retryPendingChatLocks()
         Task.detached(priority: .utility) { AppStore.protectStoredMedia() }
         let ids = deferredAvatarIds
         deferredAvatarIds = []
@@ -463,16 +585,46 @@ final class AppStore: ObservableObject {
     }
     private var resendCheckTask: Task<Void, Never>?
 
-    private let modelContainer: ModelContainer
-    private let modelContext: ModelContext
+    // var, not let: a launch before the first unlock starts on an in-memory placeholder and
+    // swaps in the real store once the phone is unlocked (finishDeferredLoadIfUnlocked).
+    private var modelContainer: ModelContainer
+    private var modelContext: ModelContext
+
+    /// True while the phone hasn't been unlocked since it was switched on: the identity keys,
+    /// the settings file and the message store can't be read yet, so nothing is loaded, created
+    /// or moved (incident 2026-11-22). RootView shows a neutral placeholder; the real load runs
+    /// on unlock.
+    @Published private(set) var dataLocked = false
 
     init() {
+        #if os(iOS)
+        if let reason = Self.localDataLockedReason() {
+            LocalDefaults.shared.blockWritesUntilReload()
+            modelContainer = Self.placeholderStore()
+            modelContext = ModelContext(modelContainer)
+            modelContext.autosaveEnabled = false
+            dataLocked = true
+            nlog("launch before first unlock (\(reason)) — nothing loaded, waiting for unlock")
+            observeProtectedData()
+            return
+        }
+        #endif
         Self.excludeLocalDataFromBackup()
+        let restored = Self.restoreSetAsideHistoryIfEmpty()
         modelContainer = Self.openMessageStore()
         modelContext = ModelContext(modelContainer)
         modelContext.autosaveEnabled = false
+        loadLocalState(historyRestored: restored)
+        #if os(iOS)
+        observeProtectedData()
+        #endif
+    }
 
+    /// Everything that comes from the settings file / Keychain / store, in launch order. Runs
+    /// once: from init, or from finishDeferredLoadIfUnlocked after a launch before the unlock.
+    private func loadLocalState(historyRestored: Bool) {
         loadContacts()
+        captureRecoveredAliasesIfNeeded()
         loadNodeMembers()
         loadVerifiedNodes()
         loadOfficialAccounts()
@@ -486,25 +638,183 @@ final class AppStore: ObservableObject {
         showDeletedPlaceholder = (LocalDefaults.shared.object(forKey: showDeletedPlaceholderKey) as? Bool) ?? true
         revealedMediaMsgIds = Set(LocalDefaults.shared.stringArray(forKey: revealedMediaKey) ?? [])
         loadCallLog()
+        joinRequestPending = IdentityStore.joinRequestPending
+        nodeInviteModes = (LocalDefaults.shared.dictionary(forKey: "nevod.nodeInviteModes") as? [String: String]) ?? [:]
         if let id = IdentityStore.load() {
             identity = id
             isRegistered = !IdentityStore.displayName.isEmpty
             if isRegistered { startClient(id) }
-        } else if let id = try? generateIdentity() {
+        } else if IdentityStore.keychainStatus() == errSecItemNotFound, let id = try? generateIdentity() {
             // Fresh install: generate a browsing-only identity silently, no name/home node yet —
             // this is what lets NodesView's open discovery segment (planets, verified nodes,
             // published pages/bots) work before the user ever commits to a private messaging
-            // identity. See RootView's isRegistered gate.
+            // identity. See RootView's isRegistered gate. ONLY when the Keychain says the item
+            // is genuinely absent — never on a read error (incident 2026-11-22).
             try? IdentityStore.save(id)
             identity = id
+        } else {
+            nlog("identity: Keychain read failed status=\(IdentityStore.keychainStatus()) — no new identity generated")
         }
         requestPushPermissions()
+        if historyRestored {
+            // The cached chat list was written from the empty store — rebuild it from the
+            // restored history.
+            LocalDefaults.shared.removeObject(forKey: chatIdsKey)
+        }
         loadChatIds()
         loadChatSettings()
-        #if os(iOS)
-        observeProtectedData()
-        #endif
+        if historyRestored { reapplyChatLocks() }
+        logLocalState()
         Task { await self.migrateDataUrlMessages() }
+    }
+
+    // MARK: - Launch before the first unlock (incident 2026-11-22)
+
+    /// Why local data can't be read right now, or nil when it can. Before the first unlock after
+    /// a reboot iOS keeps the Keychain items and the settings file (class "after first unlock")
+    /// locked; a VoIP app is launched in the background then.
+    private static func localDataLockedReason() -> String? {
+        let status = IdentityStore.keychainStatus()
+        if status != errSecSuccess && status != errSecItemNotFound { return "keychain status=\(status)" }
+        if LocalDefaults.shared.isUnreadable { return "settings file unreadable" }
+        if let url = messageStoreURL(), FileManager.default.fileExists(atPath: url.path) {
+            guard let handle = try? FileHandle(forReadingFrom: url) else { return "message store unreadable" }
+            try? handle.close()
+        }
+        return nil
+    }
+
+    private static let messageStoreName = "nevod-messages"
+
+    private static func messageStoreURL() -> URL? {
+        let schema = Schema(versionedSchema: NevodSchemaV1.self)
+        return ModelConfiguration(messageStoreName, schema: schema).url
+    }
+
+    private static func placeholderStore() -> ModelContainer {
+        let schema = Schema(versionedSchema: NevodSchemaV1.self)
+        let memory = ModelConfiguration("nevod-locked-placeholder", schema: schema, isStoredInMemoryOnly: true)
+        return try! ModelContainer(for: schema, configurations: memory)
+    }
+
+    /// Called on unlock and whenever the app becomes active. Does the real load once the phone
+    /// has been unlocked.
+    private func finishDeferredLoadIfUnlocked() {
+        guard dataLocked else { return }
+        if let reason = Self.localDataLockedReason() {
+            nlog("deferred load: still locked (\(reason))")
+            return
+        }
+        guard LocalDefaults.shared.reload() else { return }
+        nlog("deferred load: phone unlocked — loading local data now")
+        Self.excludeLocalDataFromBackup()
+        let restored = Self.restoreSetAsideHistoryIfEmpty()
+        modelContainer = Self.openMessageStore()
+        modelContext = ModelContext(modelContainer)
+        modelContext.autosaveEnabled = false
+        contacts = []; nodeMembers = []; callLog = []; chatIds = []; chatSettings = [:]
+        loadLocalState(historyRestored: restored)
+        dataLocked = false
+        if !pendingCallLog.isEmpty {
+            nlog("deferred load: writing \(pendingCallLog.count) call(s) from before the unlock to the call history")
+            let kept = pendingCallLog
+            pendingCallLog = []
+            for c in kept {
+                logCall(cellId: c.cellId, isOutgoing: c.isOutgoing, timestamp: c.timestamp,
+                        durationSecs: c.durationSecs, outcome: c.outcome, isVideo: c.isVideo)
+            }
+            callLog.sort { $0.timestamp > $1.timestamp }
+        }
+    }
+
+    // MARK: - Recovery after lost settings (incident 2026-11-22)
+
+    private let recoveredAliasesKey = "nevod.recoveredAliases"
+    private let chatLocksPendingKey = "nevod.reapplyChatLocksPending"
+
+    /// Contact names kept from the notification extension's copy (SharedContactNames) when the
+    /// contacts themselves were lost from the settings file. A contact needs its key, so the
+    /// names are turned back into contacts as the keys become known (adoptRecoveredContacts —
+    /// node members arrive with theirs); until then they serve as display names.
+    var recoveredAliases: [String: String] {
+        (LocalDefaults.shared.dictionary(forKey: recoveredAliasesKey) as? [String: String]) ?? [:]
+    }
+
+    private func captureRecoveredAliasesIfNeeded() {
+        guard contacts.isEmpty, LocalDefaults.shared.object(forKey: recoveredAliasesKey) == nil else { return }
+        let names = SharedContactNames.read()
+        guard !names.isEmpty else { return }
+        LocalDefaults.shared.set(names, forKey: recoveredAliasesKey)
+        nlog("recovery: contacts missing from settings — kept \(names.count) name(s) from the notification copy")
+    }
+
+    private func adoptRecoveredContacts() {
+        var pending = recoveredAliases
+        guard !pending.isEmpty else { return }
+        var added = 0
+        for m in nodeMembers where !contacts.contains(where: { $0.cellId == m.cellId }) {
+            guard let alias = pending[m.cellId] else { continue }
+            contacts.append(Contact(cellId: m.cellId, nodeAddr: IdentityStore.nodeAddr, encPub: m.encPub, alias: alias))
+            added += 1
+        }
+        for c in contacts { pending.removeValue(forKey: c.cellId) }
+        if added > 0 { saveContacts() }
+        LocalDefaults.shared.set(pending.isEmpty ? nil : pending, forKey: recoveredAliasesKey)
+        nlog("recovery: \(added) contact(s) restored from node members, \(pending.count) name(s) still without a key")
+    }
+
+    /// The "locked" flag of chats that have a lock password in the Keychain, after the chat
+    /// settings were lost. Lock passwords are readable only on an unlocked phone, so this waits
+    /// for that (kept pending, retried from onProtectedDataAvailable).
+    private func reapplyChatLocks() {
+        LocalDefaults.shared.set(true, forKey: chatLocksPendingKey)
+        retryPendingChatLocks()
+    }
+
+    private func retryPendingChatLocks() {
+        guard LocalDefaults.shared.bool(forKey: chatLocksPendingKey) else { return }
+        #if os(iOS)
+        guard UIApplication.shared.isProtectedDataAvailable else { return }
+        #endif
+        var n = 0
+        for id in chatIds where !(chatSettings[id]?.isLocked ?? false) && ChatLockStore.hasPasswords(chatId: id) {
+            var s = chatSettings[id] ?? ChatSettings(chatId: id)
+            s.isLocked = true
+            chatSettings[id] = s
+            n += 1
+        }
+        if n > 0 { saveChatSettings() }
+        LocalDefaults.shared.removeObject(forKey: chatLocksPendingKey)
+        nlog("recovery: lock put back on \(n) chat(s)")
+    }
+
+    /// One line per launch saying what is on the phone — so a log shows at once whether the
+    /// identity, settings, contacts and history are there (incident 2026-11-22).
+    private func logLocalState() {
+        let fm = FileManager.default
+        let plistBytes = (try? fm.attributesOfItem(atPath: LocalDefaults.shared.fileURL.path)[.size] as? Int) ?? -1
+        let messages = (try? modelContext.fetchCount(FetchDescriptor<Message>())) ?? -1
+        var asides: [String] = []
+        if let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first,
+           let storeFile = Self.messageStoreURL()?.lastPathComponent {
+            for dir in (try? fm.contentsOfDirectory(at: support, includingPropertiesForKeys: nil)) ?? []
+            where dir.lastPathComponent.hasPrefix("nevod-messages-unopened-")
+                || dir.lastPathComponent.hasPrefix(Self.emptyStoreAsidePrefix) {
+                let n = SQLiteCount.messages(at: dir.appendingPathComponent(storeFile))
+                asides.append("\(dir.lastPathComponent)=\(n.map { "\($0)" } ?? "?")")
+            }
+        }
+        var protected = "n/a"
+        #if os(iOS)
+        protected = "\(UIApplication.shared.isProtectedDataAvailable)"
+        #endif
+        nlog("local state: keychain=\(IdentityStore.keychainStatus()) cell=\(identity?.cellId.prefix(8) ?? "nil") "
+             + "registered=\(isRegistered) nameSet=\(!IdentityStore.displayName.isEmpty) "
+             + "everConnected=\(IdentityStore.hasEverConnected) node=\(IdentityStore.nodeAddr) "
+             + "settingsKeys=\(LocalDefaults.shared.keyCount) settingsBytes=\(plistBytes) "
+             + "contacts=\(contacts.count) notifNames=\(SharedContactNames.read().count) "
+             + "recoveredNames=\(recoveredAliases.count) chats=\(chatIds.count) messages=\(messages) "
+             + "setAside=[\(asides.joined(separator: ", "))] protectedData=\(protected)")
     }
 
     // MARK: - Push
@@ -707,6 +1017,62 @@ final class AppStore: ObservableObject {
         return false
     }
 
+    /// Started by ConnectionBadge on first appearance — only tells the badge whether the phone
+    /// has a network; reconnecting stays NevdClient's own business (its own path monitor).
+    func startNetworkMonitorIfNeeded() {
+        guard netMonitor == nil else { return }
+        let m = NWPathMonitor()
+        m.pathUpdateHandler = { [weak self] path in
+            let ok = path.status == .satisfied
+            Task { @MainActor in
+                if self?.networkAvailable != ok { self?.networkAvailable = ok }
+            }
+        }
+        m.start(queue: DispatchQueue(label: "nevod.netstatus"))
+        netMonitor = m
+    }
+
+    // MARK: - Typing indicator (WORK_PLAN 26, user decision 2026-11-22: people and bots)
+
+    static let typingShowSeconds: TimeInterval = 6
+    static let typingSendEvery: TimeInterval = 4
+
+    func handleTyping(from: String) {
+        let chatId = String(from.split(separator: "@").first ?? Substring(from))
+        guard !isBlocked(chatId) else { return }
+        typingExpiry[chatId] = Date().addingTimeInterval(Self.typingShowSeconds)
+        if !typingChats.contains(chatId) { typingChats.insert(chatId) }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: UInt64((Self.typingShowSeconds + 0.2) * 1_000_000_000))
+            guard let self, let until = self.typingExpiry[chatId], until <= Date() else { return }
+            self.clearTyping(chatId)
+        }
+    }
+
+    func clearTyping(_ chatId: String) {
+        typingExpiry[chatId] = nil
+        if typingChats.contains(chatId) { typingChats.remove(chatId) }
+    }
+
+    /// Called as the user edits the compose field: one signal per typingSendEvery at most.
+    /// Not to an AI bot (it doesn't show it) or a blocked / deleted identity.
+    func userIsTyping(in contact: Contact) {
+        guard let c = client, c.isConnected, aiProvider(for: contact.cellId) == nil,
+              !isBlocked(contact.cellId), !isIdentityDeleted(cellId: contact.cellId) else { return }
+        let now = Date()
+        if let last = typingSentAt[contact.cellId], now.timeIntervalSince(last) < Self.typingSendEvery { return }
+        typingSentAt[contact.cellId] = now
+        Task {
+            try? await c.sendTyping(toCellId: contact.cellId, toNodeId: contact.nodeId ?? c.nodeId,
+                                    recipientEncPub: contact.encPub)
+        }
+    }
+
+    /// After a send the next keystroke signals again at once.
+    func userStoppedTyping(in contact: Contact) {
+        typingSentAt[contact.cellId] = nil
+    }
+
     static func aiErrorText(_ code: String) -> String {
         switch code {
         case "invalid_key": return String(localized: "The AI provider rejected the key. Check it and add it again.")
@@ -718,6 +1084,11 @@ final class AppStore: ObservableObject {
         case "no_key": return String(localized: "The bot didn't receive a key with your message. Add your AI key.")
         case "timeout": return String(localized: "The bot didn't answer. Check the connection and try again.")
         case "not_connected": return String(localized: "No connection to the node.")
+        case "unsupported_audio": return String(localized: "Your AI provider doesn't understand voice messages. Add a Gemini or OpenAI key.")
+        case "unsupported_video": return String(localized: "Your AI provider doesn't understand videos. Add a Gemini key.")
+        case "unsupported_file": return String(localized: "The bot understands text, photos, voice messages and videos only.")
+        case "out_of_tokens": return String(localized: "The answer didn't fit into the token limit. Raise it in Profile → AI bot settings.")
+        case "too_large": return String(localized: "The file is too large for the bot: a voice message up to 10 minutes, a video up to 50 MB.")
         default: return String(localized: "The bot couldn't get an answer. Try again later.")
         }
     }
@@ -984,6 +1355,12 @@ final class AppStore: ObservableObject {
         c.onReaction = { [weak self] from, msgId, emoji in
             Task { @MainActor in self?.handleReaction(from: from, msgId: msgId, emoji: emoji) }
         }
+        c.onTyping = { [weak self] from in
+            Task { @MainActor in self?.handleTyping(from: from) }
+        }
+        c.onCapture = { [weak self] from, event, sentAt in
+            Task { @MainActor in self?.handleCaptureSignal(from: from, event: event, sentAt: sentAt) }
+        }
         c.onDeleteMsg = { [weak self] from, msgId in
             Task { @MainActor in self?.handleDeleteSignal(from: from, msgId: msgId) }
         }
@@ -992,6 +1369,9 @@ final class AppStore: ObservableObject {
         }
         c.onIdentityDeleted = { [weak self] from in
             Task { @MainActor in self?.handleIdentityDeleted(from: from) }
+        }
+        c.onPeerCellRemoved = { [weak self] cellId in
+            Task { @MainActor in self?.markPeerCellRemoved(cellId) }
         }
         c.onMemberAdded = { [weak self] in
             Task { @MainActor in await self?.fetchNodeMembers() }
@@ -1015,10 +1395,12 @@ final class AppStore: ObservableObject {
                     if let vtoken = self?.voipDeviceToken { self?.client?.registerVoipPushToken(vtoken) }
                     self?.flushPendingCallSignals()
                     self?.flushPendingReactions()
+                    self?.flushPendingCaptureSignals()
                     self?.resumeInterruptedMedia()
                     self?.scheduleResendUnconfirmed()
                     self?.flushPendingBlockSync()
                     self?.sendOwnAvatarWhereMissing()
+                    self?.processShareInbox()
                     Task { await self?.fetchOfficialAccounts() }
                     // Explore Network asks for the node list when it appears — before the
                     // connection is up that request fails, and the planets (and their locks)
@@ -1206,6 +1588,23 @@ final class AppStore: ObservableObject {
         // Cache in UserDefaults — avoids fetching all message objects (each loads text inline)
         if let arr = LocalDefaults.shared.stringArray(forKey: chatIdsKey) {
             chatIds = Set(arr)
+            // Once: add every chat that has messages in the store. Incident 2026-11-22 (build
+            // 284 log): 105 messages in the store but chats=0 — the cached list had been
+            // rewritten from lost settings, so the whole history was invisible.
+            if !LocalDefaults.shared.bool(forKey: chatIdsCheckedKey) {
+                var d = FetchDescriptor<Message>()
+                d.propertiesToFetch = [\.chatId]
+                if let all = try? modelContext.fetch(d) {
+                    let fromStore = Set(all.map(\.chatId))
+                    let missing = fromStore.subtracting(chatIds)
+                    if !missing.isEmpty {
+                        chatIds.formUnion(missing)
+                        saveChatIds()
+                    }
+                    LocalDefaults.shared.set(true, forKey: chatIdsCheckedKey)
+                    nlog("chat list check: \(fromStore.count) chat(s) in the store, \(missing.count) were missing from the list")
+                }
+            }
             return
         }
         // First launch after this version: build once from DB, then never full-scan again
@@ -1228,6 +1627,7 @@ final class AppStore: ObservableObject {
         let tag = text.firstIndex(of: ":").map { String(text[..<$0]) } ?? ""
         let kind = !tag.isEmpty && tag.count <= 12 && tag.allSatisfy({ $0.isASCII && $0.isLetter }) ? tag : "text"
         nlog("incoming len=\(text.count) kind=\(kind) from=\(String(chatId.prefix(8)))")
+        clearTyping(chatId)   // whatever they were typing (or the bot preparing) has arrived
 
         if isBlocked(chatId) {
             nlog("incoming DROPPED — sender \(chatId.prefix(8)) is blocked")
@@ -1640,8 +2040,16 @@ final class AppStore: ObservableObject {
         if let m = nodeMembers.first(where: { $0.cellId == cellId }), !m.displayName.isEmpty {
             return m.displayName
         }
+        if let alias = recoveredAliases[cellId] { return alias }
         return String(cellId.prefix(8)) + "…"
     }
+
+    private struct PendingCall {
+        let cellId: String, isOutgoing: Bool, timestamp: Date, durationSecs: Int
+        let outcome: CallLogEntry.Outcome, isVideo: Bool
+    }
+    /// Call history rows from before the first unlock — see logCall.
+    private var pendingCallLog: [PendingCall] = []
 
     private func loadCallLog() {
         let descriptor = FetchDescriptor<CallLogEntry>(sortBy: [SortDescriptor(\.timestamp, order: .reverse)])
@@ -1663,6 +2071,16 @@ final class AppStore: ObservableObject {
     /// spam (2026-07-31); a dedicated history list is the standard fix (same as any phone).
     func logCall(cellId: String, isOutgoing: Bool, timestamp: Date, durationSecs: Int,
                  outcome: CallLogEntry.Outcome, isVideo: Bool = false) {
+        if dataLocked {
+            // Launch before the first unlock: the real store isn't open yet, so a row inserted
+            // now would go into the in-memory placeholder and vanish on unlock (2026-11-23
+            // test: a call that rang before the unlock never showed up in «Звонки»). Kept
+            // here and written by finishDeferredLoadIfUnlocked.
+            pendingCallLog.append(PendingCall(cellId: cellId, isOutgoing: isOutgoing, timestamp: timestamp,
+                                              durationSecs: durationSecs, outcome: outcome, isVideo: isVideo))
+            nlog("logCall while locked — kept until unlock cell=\(cellId.prefix(8)) outcome=\(outcome.rawValue)")
+            return
+        }
         let entry = CallLogEntry(id: UUID().uuidString, cellId: cellId, isOutgoing: isOutgoing,
                                  timestamp: timestamp, durationSecs: durationSecs, outcome: outcome,
                                  isVideo: isVideo)
@@ -1747,7 +2165,7 @@ final class AppStore: ObservableObject {
                 // BYOK bot: the user's key rides on the wire copy only — the stored row (and so
                 // a retry, which re-reads it here) never contains it.
                 if let provider = aiProvider(for: contact.cellId), let key = AIKeyStore.key(for: provider) {
-                    wireText = "\(AIWire.keyPrefix)\(provider.rawValue):\(key)\n\(wireText)"
+                    wireText = AIWire.wireLines(provider: provider.rawValue, key: key) + wireText
                 }
                 try await c.send(toCellId: contact.cellId, toNodeId: contact.nodeId ?? c.nodeId,
                                   recipientEncPub: contact.encPub, text: wireText, id: msgId)
@@ -1916,6 +2334,7 @@ final class AppStore: ObservableObject {
 
     func appDidBecomeActive() {
         receiveBackgroundTask.end()
+        processShareInbox()   // something shared from the Share menu (NevodShare extension)
     }
 
     final class BackgroundTaskBox {
@@ -1969,8 +2388,9 @@ final class AppStore: ObservableObject {
     /// — receiveChunk/deliverAvatar on the OTHER end never turns this into a chat
     /// bubble). Resized/compressed here rather than trusting whatever the picker handed back —
     /// a full-resolution photo has no business being sent as a profile picture.
-    func setOwnAvatar(_ image: UIImage) async {
-        guard let ownId = identity, let data = Self.resizedAvatarJPEG(image) else { return }
+    func setOwnAvatar(_ picked: Data) async {
+        guard let ownId = identity,
+              let data = MediaSafety.downscaledJPEG(data: picked, maxPixels: 512, quality: 0.8) else { return }
         let ownFile = nevodAvatarsDirectory.appendingPathComponent("\(MediaSafety.safeToken(ownId.cellId))\(Self.avatarSuffix).jpg")
         try? data.write(to: ownFile, options: .completeFileProtectionUnlessOpen)
         contactAvatars[ownId.cellId] = UIImage(data: data)
@@ -2028,18 +2448,6 @@ final class AppStore: ObservableObject {
                 }
             }
         }
-    }
-
-    /// Downscales to at most 512px on the long side and re-encodes as JPEG — a profile picture
-    /// has no business being multi-megabyte, and every contact receives a full copy of this.
-    private static func resizedAvatarJPEG(_ image: UIImage, maxDimension: CGFloat = 512,
-                                          quality: CGFloat = 0.8) -> Data? {
-        let size = image.size
-        let scale = min(1, maxDimension / max(size.width, size.height))
-        let targetSize = CGSize(width: size.width * scale, height: size.height * scale)
-        let renderer = UIGraphicsImageRenderer(size: targetSize)
-        let resized = renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: targetSize)) }
-        return resized.jpegData(compressionQuality: quality)
     }
 
     /// Lazy per-contact loader — call from a view's .onAppear/.task, mirrors MessageBubble's
@@ -2104,7 +2512,14 @@ final class AppStore: ObservableObject {
         // for a normal chat media message, "avatar" for setOwnAvatar's broadcast — same framing
         // otherwise, see receiveChunk's header-chunk branch for the receiving side.
         let safeName = name.flatMap { $0.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) } ?? ""
-        let headerBody = safeName.isEmpty ? "\(headerTag):\(mime)" : "\(headerTag):\(mime);name=\(safeName)"
+        var headerBody = safeName.isEmpty ? "\(headerTag):\(mime)" : "\(headerTag):\(mime);name=\(safeName)"
+        // BYOK bot (WORK_PLAN 27): the user's key rides on the header fragment, as on a text
+        // message — wire copy only, never stored (node/bot.py reads it there).
+        if headerTag == "stream", let provider = aiProvider(for: contact.cellId),
+           let key = AIKeyStore.key(for: provider) {
+            headerBody += "\n" + AIWire.wireLines(provider: provider.rawValue, key: key)
+                .trimmingCharacters(in: .newlines)
+        }
         if !held.contains(0) {
             try await c.send(toCellId: contact.cellId, toNodeId: contact.nodeId ?? c.nodeId,
                              recipientEncPub: contact.encPub,
@@ -2310,6 +2725,80 @@ final class AppStore: ObservableObject {
         guard let idx = contacts.firstIndex(where: { $0.cellId == cellId }) else { return }
         contacts[idx].identityDeleted = true
         saveContacts()
+    }
+
+    /// The administrator deleted this person's cell (NevdClient.onPeerCellRemoved): same
+    /// "identity deleted" state as their own reset — greyed out, no input, no calls. A chat with
+    /// a node member who was never saved as a contact gets a contact made for it, or the chat
+    /// would vanish with them from the member list (and its history couldn't be moved).
+    private func markPeerCellRemoved(_ cellId: String) {
+        if let idx = contacts.firstIndex(where: { $0.cellId == cellId }) {
+            guard contacts[idx].identityDeleted != true else { return }
+            contacts[idx].identityDeleted = true
+        } else if chatIds.contains(cellId) {
+            let member = nodeMembers.first(where: { $0.cellId == cellId })
+            contacts.append(Contact(cellId: cellId, nodeAddr: IdentityStore.nodeAddr,
+                                    encPub: member?.encPub ?? Data(),
+                                    alias: member?.displayName ?? displayName(for: cellId),
+                                    identityDeleted: true))
+        } else {
+            return
+        }
+        saveContacts()
+        nlog("peer cell removed by its node administrator cell=\(cellId.prefix(8)) — shown as identity deleted")
+    }
+
+    enum MergeChatResult { case done, locked, nothing }
+
+    /// "Move the conversation to another contact" (user decision 2026-11-23): someone whose cell
+    /// was deleted registered anew — the owner of THIS phone says the new contact is the same
+    /// person, and the whole history moves there: messages (media files are keyed by message id,
+    /// replies and reactions too, so they follow), call log, notification setting. Never
+    /// automatic — anyone could register under the old name. The new contact takes the old name
+    /// unless it already has one of its own. A locked chat can't move: its lock passwords are
+    /// hashed with the chat id (ChatLockStore), so the lock is taken off first.
+    func mergeChat(from oldId: String, into target: Contact) -> MergeChatResult {
+        guard oldId != target.cellId else { return .nothing }
+        guard !settings(for: oldId).isLocked else { return .locked }
+        let oldContact = contacts.first(where: { $0.cellId == oldId })
+        let newId = target.cellId
+        var moved = 0
+        let msgs = (try? modelContext.fetch(FetchDescriptor<Message>(predicate: #Predicate { $0.chatId == oldId }))) ?? []
+        for m in msgs { m.chatId = newId; moved += 1 }
+        let calls = (try? modelContext.fetch(FetchDescriptor<CallLogEntry>(predicate: #Predicate { $0.cellId == oldId }))) ?? []
+        for c in calls { c.cellId = newId }
+        try? modelContext.save()
+        loadCallLog()
+
+        chatIds.remove(oldId)
+        chatIds.insert(newId)
+        saveChatIds()
+        if let old = chatSettings.removeValue(forKey: oldId), chatSettings[newId] == nil {
+            var s = old
+            s.chatId = newId
+            s.isLocked = false
+            chatSettings[newId] = s
+        }
+        saveChatSettings()
+
+        let oldAlias = oldContact?.alias ?? ""
+        if let idx = contacts.firstIndex(where: { $0.cellId == newId }) {
+            let memberName = nodeMembers.first(where: { $0.cellId == newId })?.displayName ?? ""
+            if !oldAlias.isEmpty, contacts[idx].alias.isEmpty || contacts[idx].alias == memberName {
+                contacts[idx].alias = oldAlias
+            }
+            saveContacts()
+        } else {
+            var c = target
+            if !oldAlias.isEmpty { c.alias = oldAlias }
+            addContact(c)
+        }
+        contacts.removeAll { $0.cellId == oldId }
+        saveContacts()
+        messageSeq += 1
+        nlog("mergeChat \(oldId.prefix(8)) -> \(newId.prefix(8)): \(moved) message(s), \(calls.count) call(s)")
+        pendingChatCellId = newId
+        return .done
     }
 
     func deleteChat(chatId: String) {
@@ -2585,6 +3074,9 @@ final class AppStore: ObservableObject {
         pendingJoinRequestNote = nil
         LocalDefaults.shared.removeObject(forKey: contactsKey)
         LocalDefaults.shared.removeObject(forKey: nodeMembersKey)
+        LocalDefaults.shared.removeObject(forKey: recoveredAliasesKey)
+        LocalDefaults.shared.removeObject(forKey: chatLocksPendingKey)
+        LocalDefaults.shared.removeObject(forKey: chatIdsCheckedKey)
         SharedContactNames.remove()
         try? modelContext.delete(model: Message.self)
         try? modelContext.delete(model: CallLogEntry.self)
@@ -3000,6 +3492,7 @@ final class AppStore: ObservableObject {
             .filter { $0.cellId != selfId }
             .map { NodeMember(cellId: $0.cellId, encPub: $0.encPubkey, displayName: $0.displayName) }
         saveNodeMembers()
+        adoptRecoveredContacts()
         if let admin = client?.nodeAdministrator { storeNodeAdministrator(admin) }
         // The home node's AI bots are members too: a bot opened from Contacts never went through
         // a planet (NodePlanetDetailView.handleTap), so the chat didn't know it was an AI bot —
@@ -3022,6 +3515,164 @@ final class AppStore: ObservableObject {
     }
 }
 
+// MARK: - Screen capture notices (WORK_PLAN 31, user decisions 2026-11-29)
+//
+// A screenshot or a screen recording / AirPlay mirroring on THIS phone is reported to the person
+// it concerns: the peer of a connected call, else the chat on screen while the app is in front.
+// Nobody else (chat list, profile, …), never an AI bot, a blocked or deleted identity. It can't
+// be turned off. The other side gets a gray line in the chat (nothing on our own side) and,
+// during a call, a banner while the recording lasts. Wire: a "signal" packet with
+// "capture:<event>" inside (NevdClient.onCapture). Only what iOS reports on this phone — a second
+// camera, another recorder or a modified app are invisible; both sides need 1.5+.
+extension AppStore {
+    /// A "recording:call" older than this waited on the node — a line in the chat, no banner.
+    static let captureLiveSeconds: Int64 = 60
+
+    #if os(iOS)
+    func startCaptureMonitor() {
+        guard captureObservers.isEmpty else { return }
+        nlog("capture: monitor started captured=\(UIScreen.main.isCaptured)")
+        let nc = NotificationCenter.default
+        captureObservers.append(nc.addObserver(
+            forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.screenshotTaken() }
+        })
+        captureObservers.append(nc.addObserver(
+            forName: UIScreen.capturedDidChangeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.captureTargetsChanged() }
+        })
+        // A recording started outside the app reaches the chat when the app comes to the front.
+        captureObservers.append(nc.addObserver(
+            forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.captureTargetsChanged() }
+        })
+    }
+
+    /// Who a capture on this phone concerns right now, or nil.
+    private func captureTarget() -> Contact? {
+        let id = activeCallPeerCellId()
+            ?? (UIApplication.shared.applicationState == .active ? onScreenChatId : nil)
+        guard let id else {
+            nlog("capture: no target (no call, no chat on screen)")
+            return nil
+        }
+        guard aiProvider(for: id) == nil, !isBlocked(id), !isIdentityDeleted(cellId: id) else {
+            nlog("capture: no target \(id.prefix(8)) (AI bot, blocked or deleted)")
+            return nil
+        }
+        guard let c = resolveContact(cellId: id) else {
+            nlog("capture: no target \(id.prefix(8)) (no contact)")
+            return nil
+        }
+        return c
+    }
+
+    private func screenshotTaken() {
+        nlog("capture: screenshot taken")
+        guard let target = captureTarget() else { return }
+        nlog("capture: screenshot -> \(target.cellId.prefix(8))")
+        sendCapture("screenshot", to: target)
+    }
+
+    /// Screen capture started/stopped, the chat on screen changed, a call connected or ended,
+    /// the app came to the front — tell whoever is newly concerned, once per capture session.
+    func captureTargetsChanged() {
+        let captured = UIScreen.main.isCaptured
+        if captured != isScreenCaptured {
+            isScreenCaptured = captured
+            nlog("capture: screen captured=\(captured)")
+        }
+        let callPeer = activeCallPeerCellId()
+        // The banner goes down when the recording stops or that call is over.
+        for id in captureCallNotifiedCellIds where !captured || id != callPeer {
+            captureCallNotifiedCellIds.remove(id)
+            if let c = resolveContact(cellId: id) { sendCapture("recording:off", to: c) }
+        }
+        guard captured else { captureNotifiedCellIds = []; return }
+        guard let target = captureTarget() else { return }
+        if target.cellId == callPeer {
+            guard !captureCallNotifiedCellIds.contains(target.cellId) else { return }
+            captureCallNotifiedCellIds.insert(target.cellId)
+            captureNotifiedCellIds.insert(target.cellId)
+            nlog("capture: recording (call) -> \(target.cellId.prefix(8))")
+            sendCapture("recording:call", to: target)
+        } else if !captureNotifiedCellIds.contains(target.cellId) {
+            captureNotifiedCellIds.insert(target.cellId)
+            nlog("capture: recording -> \(target.cellId.prefix(8))")
+            sendCapture("recording", to: target)
+        }
+    }
+    #else
+    func captureTargetsChanged() {}
+    #endif
+
+    private func sendCapture(_ event: String, to contact: Contact) {
+        // The chat lines wait for the connection; the live call events would be stale by then.
+        let queueable = event == "screenshot" || event == "recording"
+        guard let c = client, c.isConnected else {
+            nlog("capture: \(event) -> \(contact.cellId.prefix(8)) not connected, \(queueable ? "queued" : "dropped")")
+            if queueable { pendingCaptureSignals.append((cellId: contact.cellId, event: event)) }
+            return
+        }
+        Task {
+            do {
+                try await c.sendCaptureSignal(toCellId: contact.cellId, toNodeId: contact.nodeId ?? c.nodeId,
+                                              recipientEncPub: contact.encPub, event: event)
+                nlog("capture: sent \(event) -> \(contact.cellId.prefix(8))")
+            } catch {
+                nlog("capture: send \(event) failed: \(error)")
+                if queueable { self.pendingCaptureSignals.append((cellId: contact.cellId, event: event)) }
+            }
+        }
+    }
+
+    func flushPendingCaptureSignals() {
+        guard !pendingCaptureSignals.isEmpty else { return }
+        let pending = pendingCaptureSignals
+        pendingCaptureSignals = []
+        nlog("capture: flushing \(pending.count) queued")
+        for p in pending {
+            if let c = resolveContact(cellId: p.cellId) { sendCapture(p.event, to: c) }
+        }
+    }
+
+    func handleCaptureSignal(from: String, event: String, sentAt: Int64) {
+        let chatId = String(from.split(separator: "@").first ?? Substring(from))
+        guard !isBlocked(chatId),
+              chatIds.contains(chatId) || contacts.contains(where: { $0.cellId == chatId }) else {
+            nlog("capture: \(event) from=\(chatId.prefix(8)) ignored (blocked or no chat)")
+            return
+        }
+        let age = Int64(Date().timeIntervalSince1970) - sentAt
+        nlog("capture: \(event) from=\(chatId.prefix(8)) age=\(age)s")
+        switch event {
+        case "screenshot":
+            appendCaptureLine("screenshot", chatId: chatId, sentAt: sentAt)
+        case "recording":
+            appendCaptureLine("recording", chatId: chatId, sentAt: sentAt)
+        case "recording:call":
+            appendCaptureLine("recording_call", chatId: chatId, sentAt: sentAt)
+            if age < Self.captureLiveSeconds { peerRecordingCellIds.insert(chatId) }
+        case "recording:off":
+            peerRecordingCellIds.remove(chatId)
+        default:
+            break   // an event of a newer version
+        }
+    }
+
+    /// Already "read": no unread badge, and no read receipt for a row the sender never stored.
+    private func appendCaptureLine(_ kind: String, chatId: String, sentAt: Int64) {
+        let at = min(Date(), Date(timeIntervalSince1970: Double(sentAt)))
+        let msg = Message(id: UUID().uuidString, chatId: chatId, fromMe: false, text: kind,
+                          timestamp: at, status: .read, type: .capture)
+        msg.readAckSent = true
+        append(message: msg)
+    }
+}
+
 /// One read handle shared by a whole chunked send — see sendChunkedStream. Reads happen one at
 /// a time (each chunk is awaited before the next), so the handle is never used concurrently.
 private final class ChunkReader: @unchecked Sendable {
@@ -3032,4 +3683,28 @@ private final class ChunkReader: @unchecked Sendable {
         return (try? handle.read(upToCount: length)) ?? Data()
     }
     func close() { try? handle.close() }
+}
+
+/// Message count of a SwiftData store file read straight through SQLite, read-only — for
+/// AppStore.restoreSetAsideHistoryIfEmpty, which must look at two store files before either is
+/// opened by SwiftData. SwiftData keeps the Message entity in Core Data's table "ZMESSAGE".
+/// nil = couldn't tell (no file, unreadable, no such table) — the caller then does nothing.
+enum SQLiteCount {
+    static func messages(at url: URL) -> Int? {
+        guard FileManager.default.fileExists(atPath: url.path) else { return nil }
+        var db: OpaquePointer?
+        defer { sqlite3_close(db) }
+        guard sqlite3_open_v2(url.path, &db, SQLITE_OPEN_READONLY, nil) == SQLITE_OK else {
+            nlog("SQLiteCount: open failed \(url.lastPathComponent): \(String(cString: sqlite3_errmsg(db)))")
+            return nil
+        }
+        var stmt: OpaquePointer?
+        defer { sqlite3_finalize(stmt) }
+        guard sqlite3_prepare_v2(db, "SELECT COUNT(*) FROM ZMESSAGE", -1, &stmt, nil) == SQLITE_OK,
+              sqlite3_step(stmt) == SQLITE_ROW else {
+            nlog("SQLiteCount: count failed \(url.lastPathComponent): \(String(cString: sqlite3_errmsg(db)))")
+            return nil
+        }
+        return Int(sqlite3_column_int64(stmt, 0))
+    }
 }

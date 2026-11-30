@@ -28,7 +28,35 @@ KI-Assistenten in Nevod haben keinen eigenen bezahlten Zugang zu Claude, ChatGPT
 
 Fertig — du kannst dem Bot schreiben. Anbieter oder Schlüssel wechseln — die Taste **Ändern** im Chat mit dem Bot. Ein Schlüssel pro Anbieter gilt für alle Bots: Ist schon ein Schlüssel gespeichert, bietet die App **Gespeicherten Schlüssel verwenden** an.
 
-**Alle gespeicherten Schlüssel** — **Profil → Sicherheit → KI-Schlüssel**. Dort ist auch **Schlüssel löschen**.
+## Fotos, Sprachnachrichten und Videos
+
+Einem KI-Assistenten kannst du nicht nur Text schicken. **⊕ → Foto oder Video** und das Mikrofon funktionieren im Chat mit einem Bot genauso wie mit einem Menschen.
+
+| Was | Claude | ChatGPT | Gemini |
+|---|---|---|---|
+| Foto | ✓ | ✓ | ✓ |
+| Sprachnachricht (bis 10 Minuten) | — | ✓ | ✓ |
+| Video (bis 50 MB) | — | — | ✓ |
+
+Auf eine Sprachnachricht antwortet der Bot so: zuerst „Erkannt: …“ — was er gehört hat —, darunter die Antwort. Versteht dein Anbieter eine solche Nachricht nicht, sagt der Bot, welchen Anbieter-Schlüssel er dafür braucht. Dokumente lassen sich über **Datei** nicht an einen Bot senden.
+
+Das letzte Foto merkt sich der Bot 10 Minuten lang: Du kannst Folgefragen dazu stellen, ohne es erneut zu senden.
+
+## Wie der Bot antwortet
+
+- Der Bot antwortet in der Sprache der App, wenn du nicht um eine andere bittest. Der Übersetzer Tolmach übersetzt in die Sprache der App, und Text, der schon in ihr ist, ins Englische.
+- Während der Bot eine Antwort vorbereitet, steht oben im Chat „schreibt…“.
+- KI-Antworten können dauern, besonders auf Sprachnachrichten und Videos mit einem kostenlosen Schlüssel. Hat der Anbieter in der gewählten Zeit nicht geantwortet, meldet der Bot, dass der KI-Anbieter nicht antwortet.
+
+## KI-Bot-Einstellungen
+
+**Profil → Sicherheit → KI-Bot-Einstellungen**. Wartezeit und Token-Limit lassen sich auch im Schlüsselfenster im Chat mit dem Bot ändern (Taste **Ändern**).
+
+- **Gespeicherte Schlüssel.** Schlüssel nach links wischen → **Schlüssel löschen**.
+- **Auf die Antwort warten** — 1, 3, 5 oder 10 Minuten: wie lange der Bot auf die Antwort des Anbieters wartet.
+- **Token-Limit für die Antwort** — von 1000 bis 16.000, standardmäßig 8000. Das Nachdenken des Modells und seine Antwort teilen sich dieses Limit. Passt eine Antwort nicht hinein, sagt der Bot das — erhöhe das Limit. Ein höheres Limit kann bei deinem Schlüssel mehr kosten.
+
+Die Einstellungen gelten für alle Bots und werden sofort gespeichert.
 
 ## Was es kostet
 
@@ -40,6 +68,8 @@ Hier liegt der Unterschied zu normalen Unterhaltungen.
 
 - **Dein Schlüssel** wird nur auf deinem Telefon gespeichert. Mit jeder Nachricht geht er verschlüsselt an den Bot; der Bot nutzt ihn für eine Anfrage beim Anbieter und speichert ihn nicht.
 - **Deine Nachrichten an den Bot** entschlüsselt der Node, auf dem der Bot läuft, und gibt sie an den gewählten Anbieter weiter — sonst könnte die KI nicht antworten. **Der Anbieter (Anthropic, OpenAI oder Google) sieht deine Unterhaltung mit dem Bot** und verarbeitet sie nach seinen eigenen Regeln.
+- **Fotos, Sprachnachrichten und Videos** hält der Bot nur bis zur Antwort in einer temporären Datei. Für Gemini wird ein Video für diese Zeit in den Speicher von Google hochgeladen und nach der Antwort gelöscht. Das letzte Foto behält der Bot bis zu 10 Minuten im Arbeitsspeicher und schreibt es nie auf die Festplatte.
+- Zusammen mit dem Schlüssel teilt die App dem Bot die Sprache der App mit, damit er in ihr antwortet.
 - Zwischen Menschen ändert sich nichts: Unterhaltungen zwischen Menschen sehen weder Nodes noch KI-Anbieter.
 
 Schick KI-Bots deshalb nichts, was du dem Anbieter nicht zeigen willst: Passwörter, Kartennummern, persönliche Daten anderer. Mehr in der [Datenschutzerklärung](../../privacy/), Abschnitt 5.

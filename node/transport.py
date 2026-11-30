@@ -278,6 +278,18 @@ class Transport:
             await self.connections.remove(node_id, conn)
             return False
 
+    async def ping(self, node_id: str):
+        """Send a WebSocket ping to a connected peer or cell. Returns a future that completes
+        when its pong comes back — proof the peer has read everything written before the
+        ping (router._confirm_acks). None if not connected."""
+        conn = await self.connections.get(node_id)
+        if not conn:
+            return None
+        try:
+            return await conn.ws.ping()
+        except ConnectionClosed:
+            return None
+
     # --- internal ---
 
     async def _handle_incoming(self, ws, path: str = "/"):

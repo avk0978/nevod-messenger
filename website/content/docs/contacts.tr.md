@@ -35,6 +35,15 @@ Birini eklediğinizde ona bildirim gider: ekranının üstünde "… sizi kişi 
 
 "Bu düğümde" listesinde ne görüneceğine her düğüm kendisi karar verir. Bir aileye veya kuruluşa ait özel düğümde genellikle tüm üyeler görünür. Nevod Open gibi herkese açık bir düğümde üyeler birbirini görmez — orada listede yalnızca düğüm yönetimi ve botlar vardır.
 
+## Avatarınız
+
+Avatarınızı **Profil → Avatar** bölümünden ayarlarsınız. Uygulama fotoğrafı küçültür ve **yalnızca "Kişilerim" listesindeki kişilere** — kendi eklediğiniz kişilere — gönderir. Böylece fotoğrafınızı yalnızca seçtiğiniz kişiler görür.
+
+- Kişi olarak eklemediğiniz biri avatarınızı almaz ve yerine varsayılan simgeyi görür — yazışıyor olsanız bile. Bu, "Bu düğümde" listesindeki üyeler ve size ilk yazan kişiler için de geçerlidir.
+- Birinin avatarınızı görmesi için onu "Kişilerim"e ekleyin. Avatar hemen gönderilir; çevrimdışıysanız bir sonraki bağlantıda.
+- Yeni bir avatar tüm kişilerinize yeniden gönderilir. Engellediğiniz kişilere gönderilmez.
+- Karşınızdakinin avatarını ancak o sizi kişi olarak eklediğinde görürsünüz.
+
 ## Başka düğümlerdeki insanlar
 
 Başka bir düğümdeki biri de aynı şekilde — kartıyla — eklenir: kartta ev düğümü yazar ve mesajlar oraya gider. Onun düğümüne geçmeniz gerekmez. Size başka bir düğüme **davet** gönderildiyse ama yalnızca yazışmak istiyorsanız, onun yerine kart isteyin.
@@ -53,4 +62,6 @@ Kişiyle olan sohbeti açın ve sağ üstteki dişli simgesine dokunun — **soh
 
 **Kişiyi silme:** **Kişiler** sekmesinde satırı sola kaydırın → **Sil**. Yazışma yerinde kalır. Kişi düğümünüzün üyesiyse "Sil" yerine **"Bu düğümde" bölümüne taşı** görünür: kişi sadece düğüm üyeleri listesine geri döner.
 
-> Bir kişinin yanında **Kimlik silindi** yazıyorsa, bu kişi kimliğini sıfırlamış ya da düğümden kaldırılmıştır. Eski karta yazmak boşunadır — yenisini isteyin.
+> Bir kişinin yanında **Kimlik silindi** yazıyorsa, bu kişi kimliğini sıfırlamıştır ya da düğüm yöneticisi onu silmiştir. Eski karta yazmak ya da onu aramak boşunadır — yenisini isteyin.
+
+Kişi yeni bir kimlikle döndüyse eski yazışma yeni kişiye taşınabilir: eski kişiyle olan sohbette sohbet ayarlarını açın → **Yazışmayı başka bir kişiye taşı…** → yeni kişiyi seçin ve onaylayın. Fotoğraf ve dosyalarıyla mesajlar, arama geçmişi ve bildirim ayarı taşınır; eski kişi silinir. Parolalı bir sohbeti önce açın ve parolayı kaldırın. Yazışma yalnızca elle taşınır: eski adla herkes kaydolabilir, bu yüzden aynı kişi olduğundan emin olun.

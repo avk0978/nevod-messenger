@@ -10,6 +10,10 @@ Scrivi il messaggio nel campo **Messaggio** in fondo alla chat e tocca la frecci
 
 Se l'altra persona non è connessa, il messaggio la aspetta sul nodo fino a 72 ore e viene consegnato appena si connette.
 
+Mentre l'altra persona ti scrive, sotto il suo nome in cima alla chat compare «sta scrivendo…», e in fondo alla conversazione una bolla con tre puntini. Sopra il primo messaggio di ogni giorno c'è la data: «Oggi», «Ieri» o il giorno.
+
+Lo stato della connessione si vede in **Chat**: pallino verde, connesso; «Connessione…» con un indicatore, l'app si sta collegando al nodo; «Nessuna connessione a internet», il telefono non ha rete. Finché non c'è connessione, la stessa scritta compare sopra il campo del messaggio nella chat.
+
 ## Cosa significano le icone
 
 | Icona | Significato |
@@ -31,7 +35,7 @@ Tocca **⊕** a sinistra del campo di testo:
 
 Cosa succede prima dell'invio:
 
-- le **foto** vengono ridotte a 1280 pixel sul lato lungo: così partono in fretta e non occupano spazio sul telefono dell'altro;
+- le **foto** vengono ridotte a 1920 pixel sul lato lungo: così partono in fretta e non occupano spazio sul telefono dell'altro;
 - i **video** della libreria vengono compressi in MP4 720p. Se il filmato supera ancora i 50 MB, l'app prova una qualità più bassa;
 - i **file** vengono inviati così come sono.
 
@@ -42,6 +46,18 @@ Un file grande viene inviato a pezzi e vedi l'avanzamento sotto il messaggio. Se
 I messaggi in una chat arrivano nell'ordine in cui li hai inviati: una didascalia o un commento vocale inviato dopo una foto o un video arriva dopo.
 
 > Mentre un file grande viene inviato, non chiudere Nevod e non lasciare il telefono bloccato a lungo: dopo un po' iOS ferma un'app in background, e l'invio riprenderà solo quando riaprirai Nevod.
+
+## Inviare da un'altra app
+
+Puoi inviare una foto, un video, un file, un link o un testo a Nevod direttamente da un'altra app: Foto, File, Safari e così via:
+
+1. Tocca **Condividi** e scegli **Nevod** (se non è nell'elenco: **Altro** e attiva Nevod).
+2. Scegli un contatto: l'elenco ha la ricerca.
+3. Compare «Verrà inviato quando apri Nevod» → **Fine**.
+
+Apri Nevod: tutto parte verso il contatto scelto e si apre la chat con lui. In una volta puoi inviare fino a 10 foto e video o fino a 10 file, a un contatto. Un file oltre i 50 MB non verrà inviato: la finestra te lo dice prima.
+
+## Aprire e salvare
 
 Per **aprire** una foto, un video o un file ricevuto, toccalo. Per **salvarlo** o inoltrarlo: tieni premuto → **Condividi**.
 

@@ -12,7 +12,7 @@ def packed(ptype: str) -> bytes:
 def test_kinds():
     assert buffer_kind(packed("msg")) == "msg"
     assert buffer_kind(packed("msg_chunk")) == "msg"
-    for t in ("ack", "react", "msg_silent", "vcall_offer"):
+    for t in ("ack", "react", "signal", "msg_silent", "vcall_offer"):
         assert buffer_kind(packed(t)) == "service"
     assert buffer_kind(b"\xff not msgpack") == "msg"
 

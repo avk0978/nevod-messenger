@@ -305,7 +305,7 @@ SUPPORT = """
 PRIVACY = """
 <main class="legal"><div class="wrap">
 <h1>Politique de confidentialité</h1>
-<p>Version du 7 novembre 2026. Nevod est développé par Kolpakov Andrey. Questions relatives aux données : <a href="mailto:privacy@nevod.network">privacy@nevod.network</a>.</p>
+<p>Version du 27 novembre 2026. Nevod est développé par Kolpakov Andrey. Questions relatives aux données : <a href="mailto:privacy@nevod.network">privacy@nevod.network</a>.</p>
 <h2>1. L'essentiel</h2>
 <p>Nevod est construit selon le principe de la Zero Knowledge Infrastructure. Le contenu de vos messages, photos, vidéos, messages vocaux, fichiers et appels est chiffré de bout en bout, et les clés ne quittent jamais votre appareil. Ni les nœuds du réseau ni le développeur ne peuvent lire le contenu. La seule exception est ce que vous écrivez vous-même aux bots d'IA : voir la section 5.</p>
 <h2>2. Ce qui est stocké sur votre appareil</h2>
@@ -315,6 +315,7 @@ PRIVACY = """
 <ul>
 <li>L'identifiant de votre identité (cell ID) et vos clés publiques.</li>
 <li>Le nom d'affichage que vous choisissez et la langue de votre téléphone (la langue seulement, pas le pays), pour que l’opérateur du nœud puisse vous répondre dans votre langue et pour savoir quelles langues ajouter à l’app.</li>
+<li>La version de l’app (par exemple 1.4), pour que l’opérateur du nœud voie quelles versions utilisent les membres.</li>
 <li>Les jetons de l'appareil pour les notifications push et les appels.</li>
 <li>Les messages chiffrés jusqu'à leur remise : les messages non remis sont supprimés au bout de 72 heures.</li>
 <li>Vos réglages de notification et votre liste d'utilisateurs bloqués.</li>
@@ -328,8 +329,8 @@ PRIVACY = """
 <p>Un nœud peut proposer des bots d'IA, par exemple un assistant ou un traducteur. Un tel bot répond par l'intermédiaire du fournisseur d'IA que vous choisissez — Anthropic (Claude), OpenAI (ChatGPT) ou Google (Gemini) — avec votre propre clé d'API. Nevod ne vend pas d'accès à l'IA et n'a pas de clés à lui. Vous pouvez utiliser Nevod sans aucun bot.</p>
 <ul>
 <li><b>Votre clé</b> est conservée uniquement sur votre appareil, dans le stockage sécurisé d'iOS, et n'est pas transférée vers d'autres appareils. Elle parvient au bot chiffrée de bout en bout, avec chaque message. Le bot l'utilise pour cette seule requête et ne l'enregistre pas.</li>
-<li><b>Vos messages à un bot.</b> Un bot est un participant distinct du réseau, exploité par l'opérateur du nœud où il est publié. En chemin, les messages qui lui sont adressés sont chiffrés de bout en bout comme tous les autres ; le bot les déchiffre pour répondre et transmet le texte au fournisseur que vous avez choisi. N'écrivez à un bot que ce que vous acceptez de partager avec ce fournisseur.</li>
-<li><b>Ce que le bot conserve :</b> seulement les derniers messages de la conversation, en mémoire, pour répondre dans le contexte ; ils disparaissent au redémarrage du bot. Le journal du bot note qu'une requête a eu lieu, son fournisseur et sa longueur — jamais le texte ni la clé.</li>
+<li><b>Vos messages à un bot.</b> Un bot est un participant distinct du réseau, exploité par l'opérateur du nœud où il est publié. En chemin, les messages qui lui sont adressés sont chiffrés de bout en bout comme tous les autres ; le bot les déchiffre pour répondre et transmet le texte au fournisseur que vous avez choisi. N'écrivez à un bot que ce que vous acceptez de partager avec ce fournisseur. Il en va de même pour les photos, messages vocaux et vidéos que vous envoyez à un bot. Avec votre clé, l'application indique au bot sa langue, pour qu'il réponde dans celle-ci.</li>
+<li><b>Ce que le bot conserve :</b> seulement les derniers messages de la conversation, en mémoire, pour répondre dans le contexte ; ils disparaissent au redémarrage du bot. Le journal du bot note qu'une requête a eu lieu, son fournisseur et sa longueur — jamais le texte ni la clé. Les photos, messages vocaux et vidéos que vous envoyez restent dans un fichier temporaire uniquement le temps que le bot prépare sa réponse, puis sont supprimés aussitôt. Pour que vous puissiez reposer une question sur une photo, le bot garde la dernière en mémoire jusqu'à 10 minutes (elle disparaît au redémarrage du bot) ; les messages vocaux et les vidéos ne restent dans la conversation que sous forme de mention comme « [vidéo] ». Une vidéo pour Gemini est téléversée dans l'espace de fichiers de Google pour la requête et supprimée après la réponse.</li>
 <li><b>Le fournisseur</b> reçoit vos messages, la partie récente de la conversation et votre clé, et les traite selon ses propres conditions et sa politique de confidentialité (<a href="https://www.anthropic.com/legal/privacy">Anthropic</a>, <a href="https://openai.com/policies/privacy-policy">OpenAI</a>, <a href="https://policies.google.com/privacy">Google</a>). Les requêtes lui parviennent depuis le serveur du bot, pas depuis votre appareil.</li>
 <li><b>Consentement.</b> Avant que vous ajoutiez une clé, l'application vous demande d'accepter que vos messages aux bots soient transmis à ce fournisseur. Pour le retirer : Profil → Sécurité → Clés d'IA → supprimer la clé. « Réinitialiser l'identité » supprime aussi toutes les clés.</li>
 <li>Les bots ne reçoivent que du texte : photos, fichiers, messages vocaux et appels ne leur sont jamais transmis.</li>

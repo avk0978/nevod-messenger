@@ -17,6 +17,7 @@ La lista de todas las celdas (usuarios y bots) registradas en el nodo.
 | Nombre | Tu propia etiqueta para esta celda: solo la ves tú, en el panel. Escríbela y pulsa ✓ o Enter. No cambia el nombre que eligió el usuario. |
 | `cell_id` | El identificador de la celda. El completo, en la información emergente. |
 | Idioma | El idioma del teléfono del usuario: escríbele en él. «Magyar → English»: Nevod no tiene este idioma, la persona ve la app en inglés; escribe en inglés. «—»: app anterior a 1.3. |
+| Versión | La versión de la app del usuario, por ejemplo «1.4 (290)». «—»: una app anterior a la 1.4. |
 | Estado | En línea o desconectado: si la app está conectada ahora. |
 | Búfer | Lo que espera a que el usuario se conecte (se guarda hasta 72 horas): **msg**, mensajes y partes de archivos; **de servicio**, marcas de «entregado/leído», reacciones y señales. Lo de servicio llega cuando la persona abre la app. |
 | Registro | Cuándo se registró la celda. |
@@ -25,7 +26,7 @@ Debajo de la tabla, **Idiomas de los miembros**: cuántas personas usan cada idi
 
 Botones:
 
-- **✕** en una fila: eliminar la celda. Revoca por completo su admisión: se borran el registro, los mensajes no entregados y los tokens de notificación, y el nombre queda libre. Para volver, la persona necesitará un código de invitación nuevo o una nueva solicitud. El nodo nunca borra celdas por su cuenta: solo tú.
+- **✕** en una fila: eliminar la celda. Revoca por completo su admisión: se borran el registro, los mensajes no entregados y los tokens de notificación, y el nombre queda libre. Para volver, la persona necesitará un código de invitación nuevo o una nueva solicitud. El nodo nunca borra celdas por su cuenta: solo tú. Los miembros del nodo que tienen a esta persona en sus contactos verán en ella la marca «Identidad eliminada».
 - **Restablecer registros**: todas las celdas se vuelven a registrar en su próxima conexión; no hace falta volver a introducir el código.
 - **Restablecimiento total**: irreversible: todos los miembros tendrán que volver a entrar con un código de invitación. En la práctica solo hace falta en una mudanza o un cambio completo de miembros.
 
@@ -91,7 +92,7 @@ Quién ve esta lista se fija en «Ajustes» → «Visibilidad de las celdas publ
 
 Bots de IA que funcionan dentro del propio nodo y responden con Claude, ChatGPT o Gemini **con la clave del usuario**: la persona añade su clave en el chat con el bot, la clave llega con cada mensaje y el bot no la guarda. El nodo no tiene claves propias y no paga por la IA.
 
-**Añadir un bot**: pon un nombre, una descripción, una instrucción para el modelo y los proveedores, o toma una plantilla ya hecha (AI Assistant, Tolmach el traductor) y ajústala. Un bot activado aparece a los usuarios del nodo en la lista «En este nodo». Uno desactivado queda detenido y oculto, y conserva su nombre. Eliminarlo es definitivo: se borran las claves y el nombre del bot; los usuarios conservan sus conversaciones.
+**Añadir un bot**: pon un nombre, una descripción, una instrucción para el modelo y los proveedores, o toma una plantilla ya hecha (AI Assistant, Tolmach el traductor) y ajústala. Un bot activado aparece a los usuarios del nodo en la lista «En este nodo». Uno desactivado queda detenido y oculto, y conserva su nombre. Eliminarlo es definitivo: se borran las claves y el nombre del bot; los usuarios conservan sus conversaciones. Los bots aceptan texto, fotos, mensajes de voz y vídeos (cuáles, depende del proveedor del usuario) y responden en el idioma de la app del usuario.
 
 > Las conversaciones con un bot de IA las descifra código de tu nodo y las pasa al proveedor elegido. Los usuarios están avisados en la [Política de privacidad](../../privacy/) (sección 5). Si activas bots de IA, tú, como propietario del nodo, participas en esa transferencia.
 

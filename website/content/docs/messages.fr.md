@@ -10,6 +10,10 @@ Tout ce que vous envoyez est chiffré sur votre téléphone avec la clé du dest
 
 Si votre interlocuteur n'est pas connecté, le message l'attend sur le nœud jusqu'à 72 heures et lui est remis dès qu'il se connecte.
 
+Pendant que votre interlocuteur vous écrit, « écrit… » s'affiche sous son nom en haut de la discussion, et une bulle à trois points en bas de la conversation. Au-dessus du premier message de chaque jour figure la date : « Aujourd'hui », « Hier » ou le jour.
+
+L'état de la connexion se voit dans **Discussions** : point vert — connecté ; « Connexion… » avec un indicateur — l'app se connecte au nœud ; « Pas d'internet » — le téléphone n'a pas de réseau. Tant qu'il n'y a pas de connexion, la même mention apparaît au-dessus du champ de message dans la discussion.
+
 ## Ce que signifient les icônes
 
 | Icône | Signification |
@@ -31,7 +35,7 @@ Touchez **⊕** à gauche du champ de saisie :
 
 Ce qui se passe avant l'envoi :
 
-- les **photos** sont réduites à 1280 pixels sur le grand côté : elles partent vite et ne prennent pas de place chez votre interlocuteur ;
+- les **photos** sont réduites à 1920 pixels sur le grand côté : elles partent vite et ne prennent pas de place chez votre interlocuteur ;
 - les **vidéos** de la photothèque sont compressées en MP4 720p. Si le clip dépasse encore 50 Mo, l'app essaie une qualité plus faible ;
 - les **fichiers** sont envoyés tels quels.
 
@@ -42,6 +46,18 @@ Un gros fichier est envoyé par morceaux, et vous voyez la progression sous le m
 Les messages d'une discussion arrivent dans l'ordre où vous les avez envoyés : une légende ou un commentaire vocal envoyé après une photo ou une vidéo arrive après elle.
 
 > Pendant l'envoi d'un gros fichier, ne fermez pas Nevod et ne laissez pas le téléphone verrouillé longtemps : iOS arrête au bout d'un moment une app en arrière-plan, et l'envoi ne reprendra que lorsque vous rouvrirez Nevod.
+
+## Envoyer depuis une autre app
+
+Vous pouvez envoyer une photo, une vidéo, un fichier, un lien ou un texte vers Nevod directement depuis une autre app — Photos, Fichiers, Safari, etc. :
+
+1. Touchez **Partager** et choisissez **Nevod** (s'il n'est pas dans la liste — **Plus**, puis activez Nevod).
+2. Choisissez un contact — la liste a une recherche.
+3. « L'envoi se fera à l'ouverture de Nevod » s'affiche → **OK**.
+
+Ouvrez Nevod : tout part vers le contact choisi et la discussion avec lui s'ouvre. En une fois, vous pouvez envoyer jusqu'à 10 photos et vidéos ou jusqu'à 10 fichiers, à un seul contact. Un fichier de plus de 50 Mo ne sera pas envoyé — la fenêtre vous le dit à l'avance.
+
+## Ouvrir et enregistrer
 
 Pour **ouvrir** une photo, une vidéo ou un fichier reçu, touchez-le. Pour l'**enregistrer** ou le transférer : appui prolongé → **Partager**.
 

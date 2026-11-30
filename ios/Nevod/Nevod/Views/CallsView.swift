@@ -10,6 +10,7 @@ struct CallsView: View {
                 ForEach(store.callLog, id: \.id) { entry in
                     CallLogRow(entry: entry, name: store.displayName(for: entry.cellId),
                                isIdentityDeleted: store.isIdentityDeleted(cellId: entry.cellId),
+                               canCall: callManager.state.isIdle,
                                onCallBack: {
                         callManager.startCall(to: entry.cellId,
                                               contactName: store.displayName(for: entry.cellId))
@@ -35,6 +36,9 @@ private struct CallLogRow: View {
     let entry: CallLogEntry
     let name: String
     let isIdentityDeleted: Bool
+    /// False while a call is going on — same as the call buttons in Contacts and the chat
+    /// header (user decision 2026-11-23; no confirmation dialog).
+    let canCall: Bool
     let onCallBack: () -> Void
 
     var body: some View {
@@ -56,7 +60,7 @@ private struct CallLogRow: View {
                 Image(systemName: "phone.fill").font(.title3).foregroundStyle(.tint)
             }
             .buttonStyle(.plain)
-            .disabled(isIdentityDeleted)
+            .disabled(isIdentityDeleted || !canCall)
             .padding(.leading, 10)
         }
         .padding(.vertical, 2)

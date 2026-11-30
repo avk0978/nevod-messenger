@@ -33,7 +33,7 @@ Ekranın üstünde bağlantının durumu görünür — **Aranıyor…**, **Bağ
 
 Mikrofonu iPhone'un arama ekranından da kapatabilirsiniz (örneğin telefon kilitliyken) — bu düğme ile Nevod'daki düğme birlikte çalışır. Nevod araması sırasında normal bir telefon araması gelirse iPhone, Nevod aramasını bitirip yanıtlamayı ya da gelen aramayı reddetmeyi önerir: Nevod araması beklemeye alınamaz.
 
-Görüntülü arama normal bir arama gibi başlar: arayın, karşınızdaki yanıtlayınca **Video**'ya dokunun.
+Görüntülü arama normal bir arama gibi başlar: arayın, karşınızdaki yanıtlayınca **Video**'ya dokunun. Karşınızdaki tüm ekranda, siz küçük bir dairede görünürsünüz. Daireyi ekranın istediğiniz yerine sürükleyebilirsiniz; ona dokunursanız iki görüntü yer değiştirir.
 
 **Arama sırasında dosya aktarımı duraklatılır**, böylece arama aksamaz; aramadan sonra devam eder.
 

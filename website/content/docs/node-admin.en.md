@@ -17,6 +17,7 @@ A list of all cells (users and bots) registered on the node.
 | Name | Your own label for this cell — only you see it, in the panel. Type it and press ✓ or Enter. It doesn't change the name the user chose. |
 | `cell_id` | The cell's identifier. The full one is in the tooltip. |
 | Language | The user’s phone language — write to them in it. “Magyar → English”: Nevod doesn’t have this language, the person sees the app in English — write in English. “—”: app older than 1.3. |
+| Version | The user's app version, for example "1.4 (290)". "—" — an app older than 1.4. |
 | Status | Online or offline — whether the app is connected right now. |
 | Buffer | What is waiting for the user to come online (kept up to 72 hours): **msg** — messages and file parts, **service** — “delivered/read” marks, reactions and signals. Service items arrive when the person opens the app. |
 | Registration | When the cell registered. |
@@ -25,7 +26,7 @@ Below the table — **Members’ languages**: how many people use each language,
 
 Buttons:
 
-- **✕** in a row — delete the cell. This fully revokes its admission: the registration, undelivered messages and notification tokens are deleted, and the name is freed. To come back, the person will need a new invite code or a new request. The node never deletes cells by itself — only you do.
+- **✕** in a row — delete the cell. This fully revokes its admission: the registration, undelivered messages and notification tokens are deleted, and the name is freed. To come back, the person will need a new invite code or a new request. The node never deletes cells by itself — only you do. Members of the node who have this person in their contacts will see the mark "Identity deleted".
 - **Reset registrations** — all cells re-register on their next connection; no need to enter a code again.
 - **Full reset** — irreversible: all members will have to sign in again with an invite code. In practice it's needed only when moving or completely changing the node's membership.
 
@@ -91,7 +92,7 @@ Who sees this list is set in "Settings" → "Visibility of published cells".
 
 AI bots that run right inside the node and answer through Claude, ChatGPT or Gemini **on the user's key**: a person adds their key in the chat with the bot, the key arrives with every message and isn't stored by the bot. The node has no keys of its own and doesn't pay for AI.
 
-**Add a bot** — set a name, a description, an instruction for the model and the providers, or take a ready template (AI Assistant, Tolmach the translator) and adjust it. An enabled bot appears for the node's users in the "On this node" list. A disabled one is stopped and hidden, and keeps its name. Deleting is permanent: the bot's keys and name are deleted, while users keep their conversations.
+**Add a bot** — set a name, a description, an instruction for the model and the providers, or take a ready template (AI Assistant, Tolmach the translator) and adjust it. An enabled bot appears for the node's users in the "On this node" list. A disabled one is stopped and hidden, and keeps its name. Deleting is permanent: the bot's keys and name are deleted, while users keep their conversations. Bots take text, photos, voice messages and videos (which of them depends on the user's provider) and answer in the language of the user's app.
 
 > Conversations with an AI bot are decrypted by code on your node and passed to the chosen provider. Users are warned about this in the [Privacy Policy](../../privacy/) (section 5). If you turn on AI bots, you as the node owner take part in this transfer.
 

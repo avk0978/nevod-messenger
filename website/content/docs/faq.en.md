@@ -36,8 +36,11 @@ Only through an identity reset: **Profile → Reset identity…**, then open the
 
 ## Connection
 
-**Above the input field the chat says "No connection" or "Connecting…" for a long time, and you can't send a message.**
-Check your internet: open any website. If you use a VPN, try turning it off or switching servers. Switch between Wi-Fi and mobile data. If that doesn't help, your node may be temporarily unavailable — wait a few minutes; if you are on a private node, tell its administrator.
+**"No internet" or a long "Connecting…" in Chats or above the message field, and you can't send a message.**
+"No internet" means the phone has no network. With a long "Connecting…", check your internet: open any website. If you use a VPN, try turning it off or switching servers. Switch between Wi-Fi and mobile data. If that doesn't help, your node may be temporarily unavailable — wait a few minutes; if you are on a private node, tell its administrator.
+
+**After a phone restart Nevod only shows a loading indicator.**
+Until the phone is unlocked after being switched on, iOS doesn't let the app read its keys and conversations. Nevod waits and changes nothing. Unlock the phone — everything loads by itself. A call that arrived before the unlock appears in **Calls**.
 
 **Notifications don't arrive while Nevod is closed.**
 - **iPhone Settings → Nevod → Notifications** — they must be allowed.
@@ -62,6 +65,9 @@ There was no connection when you sent it. Tap this line when the connection is b
 
 **"Failed to save file: storage full".**
 Received files take up space on your phone within Nevod's quota. Increase it: **Profile → Storage → Quota** — or delete chats you don't need (in the chat list, swipe left → **Delete**).
+
+**The other person doesn't see my avatar.**
+Your avatar goes only to the people in **My contacts**. Add them as a contact and the avatar is sent right away. More in [Contacts](../contacts/).
 
 ## AI assistants
 

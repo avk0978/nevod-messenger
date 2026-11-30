@@ -4,6 +4,13 @@ import AVKit
 
 struct CallOverlay: View {
     @EnvironmentObject var callManager: CallManager
+    // Only for the "recording the screen" banner (WORK_PLAN 31) — view only, the call is untouched.
+    @EnvironmentObject var store: AppStore
+    // Video call layout (see videoCallScreen): own camera big / peer small, and where the
+    // small round picture was dragged to (nil = default corner).
+    @State private var pipSwapped = false
+    @State private var pipPosition: CGPoint? = nil
+    @State private var pipDragStart: CGPoint? = nil
 
     var body: some View {
         Group {
@@ -15,15 +22,37 @@ struct CallOverlay: View {
                 audioCallScreen
             }
         }
+        .overlay(alignment: .top) { screenRecordingBanner }
         .animation(.easeInOut(duration: 0.25), value: callManager.state.isIdle)
         // A call (incoming or outgoing) covers the whole screen, but the chat's text field
         // underneath keeps first responder — the keyboard stayed on top of the call screen.
         // Resign it whenever a call starts.
         .onChange(of: callManager.state.isIdle) { _, isIdle in
             if !isIdle { dismissKeyboard() }
+            // Each call starts with the default layout: peer big, own camera in the corner.
+            if isIdle { pipSwapped = false; pipPosition = nil; pipDragStart = nil }
         }
         .onAppear {
             if !callManager.state.isIdle { dismissKeyboard() }
+        }
+    }
+
+    /// The other person is recording or sharing their screen (WORK_PLAN 31): shown while their
+    /// app says so; AppStore.peerRecordingCellIds is cleared when the call ends.
+    @ViewBuilder
+    private var screenRecordingBanner: some View {
+        if let id = callManager.state.cellId, store.peerRecordingCellIds.contains(id) {
+            HStack(spacing: 6) {
+                Image(systemName: "record.circle.fill").foregroundStyle(.red)
+                Text("Собеседник записывает или транслирует экран")
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.white)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 12).padding(.vertical, 6)
+            .background(Capsule().fill(.black.opacity(0.6)))
+            .padding(.top, 8).padding(.horizontal, 16)
+            .transition(.opacity)
         }
     }
 
@@ -165,11 +194,23 @@ struct CallOverlay: View {
 
     // MARK: - Video call
 
+    /// The own camera, when it's shown at all (camera on and a track exists).
+    private var shownLocalTrack: RTCVideoTrack? {
+        callManager.isCameraOff ? nil : callManager.localVideoTrack
+    }
+
+    // User request 2026-11-28 (1.4): the small picture is a circle, tapping it swaps the two
+    // pictures, and it can be dragged anywhere over the big one. View layout only — the call
+    // logic (CallManager, WebRTC) is untouched.
     @ViewBuilder
     private var videoCallScreen: some View {
+        let local = shownLocalTrack
+        let swapped = pipSwapped && local != nil
         ZStack {
             Color.black.ignoresSafeArea()
-            if let remote = callManager.remoteVideoTrack {
+            if swapped, let local {
+                RTCVideoRenderView(track: local, mirror: callManager.isFrontCamera).ignoresSafeArea()
+            } else if let remote = callManager.remoteVideoTrack {
                 RTCVideoRenderView(track: remote).ignoresSafeArea()
             } else {
                 Image(systemName: "person.circle.fill")
@@ -179,19 +220,68 @@ struct CallOverlay: View {
             VStack {
                 videoStatusHeader.padding(.top, 54)
                 Spacer()
-                if !callManager.isCameraOff, let local = callManager.localVideoTrack {
-                    HStack {
-                        Spacer()
-                        RTCVideoRenderView(track: local, mirror: callManager.isFrontCamera)
-                            .frame(width: 96, height: 130)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                            .overlay(RoundedRectangle(cornerRadius: 14).stroke(.white.opacity(0.3), lineWidth: 1))
-                            .padding(.trailing, 16)
-                    }
-                }
                 videoButtonsRow.padding(.bottom, 44).padding(.top, 12)
             }
+            if let local {
+                GeometryReader { geo in
+                    pipView(local: local, swapped: swapped)
+                        .position(pipCenter(in: geo.size))
+                        .gesture(
+                            DragGesture()
+                                .onChanged { g in
+                                    let start = pipDragStart ?? pipCenter(in: geo.size)
+                                    if pipDragStart == nil { pipDragStart = start }
+                                    pipPosition = clampPip(CGPoint(x: start.x + g.translation.width,
+                                                                   y: start.y + g.translation.height),
+                                                           in: geo.size)
+                                }
+                                .onEnded { _ in pipDragStart = nil }
+                        )
+                        .onTapGesture { pipSwapped.toggle() }
+                }
+            }
         }
+        .onChange(of: local == nil) { _, gone in if gone { pipSwapped = false } }
+    }
+
+    private static let pipDiameter: CGFloat = 120
+
+    /// The small round picture: the peer when swapped, else the own camera.
+    @ViewBuilder
+    private func pipView(local: RTCVideoTrack, swapped: Bool) -> some View {
+        Group {
+            if swapped {
+                if let remote = callManager.remoteVideoTrack {
+                    RTCVideoRenderView(track: remote)
+                } else {
+                    ZStack {
+                        Color.black
+                        Image(systemName: "person.circle.fill")
+                            .font(.system(size: 44)).foregroundStyle(.white.opacity(0.3))
+                    }
+                }
+            } else {
+                RTCVideoRenderView(track: local, mirror: callManager.isFrontCamera)
+            }
+        }
+        .frame(width: Self.pipDiameter, height: Self.pipDiameter)
+        .clipShape(Circle())
+        .overlay(Circle().stroke(.white.opacity(0.5), lineWidth: 1.5))
+        .shadow(radius: 4)
+        .contentShape(Circle())
+    }
+
+    /// Kept between the status header and the buttons, inside the screen.
+    private func clampPip(_ p: CGPoint, in size: CGSize) -> CGPoint {
+        let r = Self.pipDiameter / 2 + 8
+        let minY = 110 + r
+        let maxY = max(minY, size.height - 170 - r)
+        return CGPoint(x: min(max(p.x, r), max(r, size.width - r)), y: min(max(p.y, minY), maxY))
+    }
+
+    private func pipCenter(in size: CGSize) -> CGPoint {
+        // Default: bottom right, just above the buttons (where the old rectangle was).
+        clampPip(pipPosition ?? CGPoint(x: size.width, y: size.height), in: size)
     }
 
     @ViewBuilder
@@ -415,6 +505,12 @@ private struct RTCVideoRenderView: UIViewRepresentable {
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
+
+    // Swapping the big and small pictures (2026-11-28) builds new views; a removed view must
+    // stop being a renderer of its track, or every swap leaves a hidden one drawing frames.
+    static func dismantleUIView(_ uiView: RTCMTLVideoView, coordinator: Coordinator) {
+        coordinator.attach(track: nil, to: uiView)
+    }
 
     final class Coordinator {
         private weak var currentTrack: RTCVideoTrack?

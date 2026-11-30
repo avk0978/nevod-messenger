@@ -65,7 +65,9 @@ enum NodeCellsBrowser {
         let path = url.path.isEmpty ? "/" : url.path
         let ws = NWWebSocketTask(host: host, port: port, pinnedFingerprint: expectedFingerprint)
         let watchdog = Task {
-            try? await Task.sleep(nanoseconds: 8_000_000_000)
+            // Stopped by the defer below once the exchange is over — not a timeout (the old
+            // try? logged "TIMEOUT after 8s" in the same millisecond, iPad log 2026-11-07).
+            do { try await Task.sleep(nanoseconds: 8_000_000_000) } catch { return }
             nlog("NodeCellsBrowser addr=\(nodeAddr) TIMEOUT after 8s, cancelling")
             ws.cancel()
         }
@@ -118,8 +120,15 @@ enum NodeCellsBrowser {
             nlog("NodeCellsBrowser addr=\(nodeAddr) received type=\(resp.type)")
             return resp
         } catch {
-            nlog("NodeCellsBrowser addr=\(nodeAddr) FAILED error=\(error) "
-                 + "detail=\(fullErrorDetail(error))")
+            // The screen that asked went away (a .task is cancelled with its view) — the
+            // stream then ends at once and receive() reports "closed". Not a network failure
+            // (WORK_PLAN 22, iPad log 2026-11-07).
+            if Task.isCancelled {
+                nlog("NodeCellsBrowser addr=\(nodeAddr) cancelled (screen closed)")
+            } else {
+                nlog("NodeCellsBrowser addr=\(nodeAddr) FAILED error=\(error) "
+                     + "detail=\(fullErrorDetail(error))")
+            }
             throw error
         }
     }

@@ -46,9 +46,15 @@ content itself, never visible to routing nodes.
 
 import argparse
 import asyncio
+import base64
+import binascii
+import contextlib
 import logging
+import os
 import re
 import sys
+import tempfile
+import time
 from pathlib import Path
 from typing import Dict, List, Optional, Set, Tuple
 
@@ -62,11 +68,12 @@ log = logging.getLogger("nevod.bot")
 
 DEFAULT_NAME = "Nevod Bot"
 MAX_HISTORY_MESSAGES = 6  # per-sender, short-term only — not persisted across restarts
+TYPING_INTERVAL = 4.0     # seconds between "typing" signals; the app shows one for ~6 s
 
 DEFAULT_SYSTEM_PROMPT = (
     "You are an assistant reachable on the Nevod messaging network. Keep "
     "replies short — this is a chat, not an essay. You have no ability to "
-    "run code, access files, browse the web, or take any action outside "
+    "run code, browse the web, or take any action outside "
     "this conversation; if asked to do something like that, say plainly "
     "that you can't."
 )
@@ -78,9 +85,10 @@ DEFAULT_SYSTEM_PROMPT = (
 TOLMACH_SYSTEM_PROMPT = (
     'You are "Tolmach" (from Russian «толмач», "interpreter"), a translation '
     "assistant reachable on the Nevod messaging network. Translate whatever "
-    "text the user sends, or answer direct questions about a translation. "
+    "text the user sends — including the text on a photo and what is said in a "
+    "voice message or video — or answer direct questions about a translation. "
     "Keep replies short — this is a chat, not an essay. You have no ability "
-    "to run code, access files, browse the web, or take any action outside "
+    "to run code, browse the web, or take any action outside "
     "this conversation; if asked to do something like that, say plainly "
     "that you can't and that you only translate."
 )
@@ -142,6 +150,108 @@ _CONTROL_PREFIXES = ("delete:", "edit:", "identity_deleted:", "notify:",
                      "chunk:")
 
 
+# ─── files: photos, voice messages, videos (WORK_PLAN 27) ────────────────────
+#   The app streams a file as fragments (AppStore.sendChunkedStream):
+#     "chunk:<tid>:0/<total>/<slot>\n<tag>:<mime>[;name=…]"   header; to a BYOK bot the app
+#                                                             adds "\nai-key:<provider>:<key>"
+#     "chunk:<tid>:<i>/<total>/<slot>\n<base64>"              data, i = 1 … total-1
+#   Fragments may repeat (resume) or arrive out of order. The file is put together in a
+#   temporary file, sent to the provider with the user's key for that one call and deleted —
+#   the node keeps nothing. Extra error codes for the app: unsupported_audio,
+#   unsupported_video, unsupported_file (the provider can't), too_large.
+_CHUNK_RE = re.compile(r"^chunk:([^:\n]{1,100}):(\d+)/(\d+)/(\d+)\n")
+MEDIA_MAX_BYTES = {ai.IMAGE: 20 * 1024 * 1024,    # the app sends 1920 px JPEG, ~1 MB
+                   ai.AUDIO: 15 * 1024 * 1024,    # a 10-minute voice message is ~5 MB
+                   ai.VIDEO: 52 * 1024 * 1024}    # the app's limit is 50 MB
+MEDIA_IDLE_SECONDS = 600            # an unfinished file is dropped after 10 min of silence
+MAX_PENDING_PER_SENDER = 2
+MAX_SLOT = 1024 * 1024
+
+MEDIA_PROMPTS = {
+    ai.IMAGE: "[The user sent a photo without a caption. Respond to it according to your "
+              "role: a translator translates the text visible on it; otherwise describe what "
+              "matters or answer what the user most likely wants.]",
+    ai.AUDIO: "[The user sent a voice message. Start your reply with the transcript of what "
+              "was said, on its own line, prefixed with the word for \"Recognized:\" in the "
+              "language of this conversation (in Russian: «Распознано:»). Then a blank line, "
+              "then respond according to your role: a translator gives the translation.]",
+    ai.VIDEO: "[The user sent a video. Respond to it according to your role: a translator "
+              "translates what is said and the text shown in it; otherwise describe what "
+              "matters.]",
+}
+PHOTO_MEMORY_SECONDS = 600   # the last photo stays for follow-up questions (WORK_PLAN 28)
+LANG_NAMES = {"en": "English", "ru": "Russian", "uk": "Ukrainian", "de": "German",
+              "tr": "Turkish", "es": "Spanish", "it": "Italian", "fr": "French"}
+AI_LANG_PREFIX = "ai-lang:"
+_LANG_RE = re.compile(r"^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8})?$")
+
+
+def take_lang_line(text: str) -> Tuple[Optional[str], str]:
+    """'ai-lang:<code>\n…' (the app's language, right after the key line) -> (code, rest)."""
+    if not text.startswith(AI_LANG_PREFIX):
+        return None, text
+    line, sep, rest = text[len(AI_LANG_PREFIX):].partition("\n")
+    code = line.strip()
+    return (code.lower() if _LANG_RE.match(code) else None), (rest if sep else "")
+
+
+AI_WAIT_PREFIX = "ai-wait:"
+DEFAULT_WAIT_SECONDS = 180          # when the app sends no ai-wait: line (builds before 1.4)
+WAIT_MIN_SECONDS, WAIT_MAX_SECONDS = 30, 900
+RETRY_FIRST_DELAY, RETRY_MAX_DELAY = 3.0, 30.0   # pauses between tries while the provider is overloaded
+
+AI_TOKENS_PREFIX = "ai-tokens:"
+TOKENS_MIN, TOKENS_MAX = 1000, 32000
+
+
+def take_wait_line(text: str) -> Tuple[Optional[int], str]:
+    """'ai-wait:<seconds>\n…' (how long the user is ready to wait for the provider's answer,
+    chosen in the bot's chat settings; right after the ai-lang: line) -> (seconds, rest)."""
+    if not text.startswith(AI_WAIT_PREFIX):
+        return None, text
+    line, sep, rest = text[len(AI_WAIT_PREFIX):].partition("\n")
+    try:
+        secs = max(WAIT_MIN_SECONDS, min(WAIT_MAX_SECONDS, int(line.strip())))
+    except ValueError:
+        secs = None
+    return secs, (rest if sep else "")
+
+
+def take_tokens_line(text: str) -> Tuple[Optional[int], str]:
+    """'ai-tokens:<n>\n…' (the answer's token limit — thinking included — chosen in the app's
+    AI bot settings; right after the ai-wait: line) -> (n clamped, rest). None: no line /
+    builds before it -> ai.MAX_TOKENS (user request 2026-11-27)."""
+    if not text.startswith(AI_TOKENS_PREFIX):
+        return None, text
+    line, sep, rest = text[len(AI_TOKENS_PREFIX):].partition("\n")
+    try:
+        n = max(TOKENS_MIN, min(TOKENS_MAX, int(line.strip())))
+    except ValueError:
+        n = None
+    return n, (rest if sep else "")
+
+
+MEDIA_HISTORY_TEXT = {ai.IMAGE: "[photo]", ai.AUDIO: "[voice message]", ai.VIDEO: "[video]"}
+
+
+class _Assembly:
+    def __init__(self, path: str, total: int, slot: int):
+        self.path = path
+        self.total = total
+        self.slot = slot
+        self.got: Set[int] = set()
+        self.mime: Optional[str] = None
+        self.tag: Optional[str] = None
+        self.provider: Optional[str] = None
+        self.key: Optional[str] = None
+        self.size = 0
+        self.touched = time.monotonic()
+
+    @property
+    def complete(self) -> bool:
+        return self.mime is not None and len(self.got) == self.total
+
+
 def parse_ai_line(text: str, prefix: str) -> Tuple[Optional[str], Optional[str], str]:
     """(provider, key, rest) if `text` starts with `prefix`, else (None, None, text)."""
     if not text.startswith(prefix):
@@ -171,14 +281,24 @@ class NevdBot:
         # at all (avoids confirming to a stranger that this bot exists/is
         # reachable, rather than politely declining).
         self._allowed_cells = allowed_cells
-        self._http = http_client or httpx.AsyncClient(http2=True, timeout=60.0)
+        # Read timeout above the longest wait a user can choose (ai-wait:, up to 15 min) — the
+        # bot cuts each provider call at the user's wait itself (_waited). Was 60 s: a
+        # standalone bot (Tolmach) dropped a slow Gemini answer at 60 s (2026-11-23).
+        self._http = http_client or httpx.AsyncClient(http2=True, timeout=httpx.Timeout(960.0, connect=15.0))
         self._owns_http = http_client is None
         self._known_pubkeys: Dict[str, bytes] = {}   # cell_id -> enc_pubkey
         self._history: Dict[str, List[dict]] = {}    # cell_id -> [{"role", "content"}], RAM only
         self._node_addr: str = ""
         self._tasks: Set[asyncio.Task] = set()
         self._sender_locks: Dict[str, asyncio.Lock] = {}
-        self.client = CellClient(identity, on_message=self._on_message)
+        self._assemblies: Dict[Tuple[str, str], _Assembly] = {}   # (cell_id, tid) -> file in progress
+        self._langs: Dict[str, str] = {}   # cell_id -> app language code (ai-lang: line), RAM only
+        self._waits: Dict[str, int] = {}   # cell_id -> seconds to wait for the provider (ai-wait: line), RAM only
+        self._tokens: Dict[str, int] = {}  # cell_id -> answer token limit (ai-tokens: line), RAM only
+        # Transfers seen to be something else (an avatar): later fragments of it are skipped
+        # instead of opening a new file each time.
+        self._ignored: Dict[Tuple[str, str], float] = {}
+        self.client = CellClient(identity, on_message=self._on_message, on_chunk=self._on_message)
 
     @property
     def card(self) -> str:
@@ -199,9 +319,29 @@ class NevdBot:
     async def close(self):
         for t in list(self._tasks):
             t.cancel()
+        for a in self._assemblies.values():
+            _remove(a.path)
+        self._assemblies.clear()
         await self.client.disconnect()
         if self._owns_http:
             await self._http.aclose()
+
+    @contextlib.asynccontextmanager
+    async def _typing(self, cell_id: str, node_id: str):
+        """While the AI works, the user sees "typing…" (WORK_PLAN 26): a T.TYPING signal at
+        once and every TYPING_INTERVAL seconds until the answer is ready."""
+        async def beat():
+            while True:
+                try:
+                    await self.client.send_typing(cell_id, node_id, self._known_pubkeys[cell_id])
+                except Exception:
+                    return
+                await asyncio.sleep(TYPING_INTERVAL)
+        task = asyncio.create_task(beat())
+        try:
+            yield
+        finally:
+            task.cancel()
 
     async def _reply(self, cell_id: str, node_id: str, text: str, silent: bool = False):
         wrapped = wrap_card(self.client.cell_id, self._node_addr, self.client.node_id,
@@ -245,6 +385,10 @@ class NevdBot:
                         "contact) — can't reply", cell_id[:8])
             return
 
+        if text.startswith("chunk:"):
+            await self._on_file_chunk(cell_id, node_id, text)
+            return
+
         provider, key, _ = parse_ai_line(text, AI_CHECK_PREFIX)
         if provider is not None:
             code = await self._check(provider, key)
@@ -253,6 +397,15 @@ class NevdBot:
             return
 
         provider, key, text = parse_ai_line(text, AI_KEY_PREFIX)
+        lang, text = take_lang_line(text)
+        if lang:
+            self._langs[cell_id] = lang
+        wait, text = take_wait_line(text)
+        if wait:
+            self._waits[cell_id] = wait
+        tokens, text = take_tokens_line(text)
+        if tokens:
+            self._tokens[cell_id] = tokens
         _, text = strip_prefixes(text)   # reply:/slavonic: — the bot answers the bare text
         if not provider or not key:
             if not text.startswith(_CONTROL_PREFIXES):
@@ -262,12 +415,176 @@ class NevdBot:
         # Message text is never logged (same rule as the app's nlog) — only its length.
         log.info("bot: message from %s provider=%s len=%d", cell_id[:8], provider, len(text))
         try:
-            reply_text = await self._ask_ai(cell_id, provider, key, text)
+            async with self._typing(cell_id, node_id):
+                reply_text = await self._ask_ai(cell_id, provider, key, text)
         except ai.AIError as e:
             log.info("bot: %s call for %s failed: %s", provider, cell_id[:8], e.code)
             await self._reply(cell_id, node_id, f"ai-error:{e.code}:{provider}", silent=True)
             return
         await self._reply(cell_id, node_id, reply_text)
+
+    # --- files ---
+
+    async def _on_file_chunk(self, cell_id: str, node_id: str, text: str):
+        m = _CHUNK_RE.match(text)
+        if not m:
+            return
+        tid, index, total, slot = m.group(1), int(m.group(2)), int(m.group(3)), int(m.group(4))
+        body = text[m.end():]
+        self._drop_idle()
+        key_ = (cell_id, tid)
+        if key_ in self._ignored:
+            return
+        a = self._assemblies.get(key_)
+        if a is None:
+            if not (1 < total <= MEDIA_MAX_BYTES[ai.VIDEO] // 1024 + 2) or not (0 < slot <= MAX_SLOT):
+                return
+            if sum(1 for (c, _) in self._assemblies if c == cell_id) >= MAX_PENDING_PER_SENDER:
+                log.info("bot: too many unfinished files from %s — fragment ignored", cell_id[:8])
+                return
+            fd, path = tempfile.mkstemp(prefix="nevod-bot-")
+            os.close(fd)
+            a = self._assemblies[key_] = _Assembly(path, total, slot)
+        if index >= a.total or index in a.got or a.total != total or a.slot != slot:
+            return
+        a.touched = time.monotonic()
+        if index == 0:
+            lines = body.split("\n")
+            tag, _, rest = lines[0].partition(":")
+            a.tag = tag
+            a.mime = rest.split(";", 1)[0].strip().lower()
+            for line in lines[1:]:
+                p, k, _ = parse_ai_line(line, AI_KEY_PREFIX)
+                if p is not None:
+                    a.provider, a.key = p, k
+                lang, _ = take_lang_line(line)
+                if lang:
+                    self._langs[cell_id] = lang
+                wait, _ = take_wait_line(line)
+                if wait:
+                    self._waits[cell_id] = wait
+                tokens, _ = take_tokens_line(line)
+                if tokens:
+                    self._tokens[cell_id] = tokens
+            if tag != "stream":          # an avatar or anything else that isn't a chat file
+                self._forget(key_)
+                self._ignored[key_] = time.monotonic()
+                return
+        else:
+            try:
+                raw = base64.b64decode(body, validate=False)
+            except (binascii.Error, ValueError):
+                self._forget(key_)
+                return
+            a.size += len(raw)
+            if a.size > MEDIA_MAX_BYTES[ai.VIDEO]:
+                self._forget(key_)
+                await self._reply(cell_id, node_id, "ai-error:too_large:", silent=True)
+                return
+            with open(a.path, "r+b") as f:
+                f.seek((index - 1) * a.slot)
+                f.write(raw)
+        a.got.add(index)
+        if a.complete:
+            self._assemblies.pop(key_, None)
+            try:
+                await self._answer_file(cell_id, node_id, a)
+            finally:
+                _remove(a.path)
+
+    async def _answer_file(self, cell_id: str, node_id: str, a: _Assembly):
+        if not a.provider or not a.key:
+            await self._reply(cell_id, node_id, "ai-error:no_key:", silent=True)
+            return
+        kind = ai.media_kind(a.mime or "")
+        if kind is None:
+            await self._reply(cell_id, node_id, f"ai-error:unsupported_file:{a.provider}", silent=True)
+            return
+        if a.size > MEDIA_MAX_BYTES[kind]:
+            await self._reply(cell_id, node_id, f"ai-error:too_large:{a.provider}", silent=True)
+            return
+        if not ai.supports(a.provider, kind):
+            await self._reply(cell_id, node_id, f"ai-error:unsupported_{kind}:{a.provider}", silent=True)
+            return
+        with open(a.path, "rb") as f:
+            data = f.read()
+        log.info("bot: %s from %s provider=%s size=%d", kind, cell_id[:8], a.provider, len(data))
+        try:
+            async with self._typing(cell_id, node_id):
+                reply_text = await self._ask_ai_media(cell_id, a.provider, a.key, kind, a.mime, data)
+        except ai.AIError as e:
+            log.info("bot: %s %s call for %s failed: %s", a.provider, kind, cell_id[:8], e.code)
+            await self._reply(cell_id, node_id, f"ai-error:{e.code}:{a.provider}", silent=True)
+            return
+        await self._reply(cell_id, node_id, reply_text)
+
+    async def _ask_ai_media(self, cell_id: str, provider: str, key: str, kind: str,
+                            mime: str, data: bytes) -> str:
+        if provider not in self._providers:
+            raise ai.AIError("unsupported_provider")
+        model = self._models.get(provider)
+        if not model:
+            model = await ai.check_key(self._http, provider, key, self._preferred.get(provider))
+            self._models[provider] = model
+        history = self._history.setdefault(cell_id, [])
+        reply = await self._waited(cell_id, provider, key, model, lambda m: ai.chat_media(
+            self._http, provider, key, m, self._prompt_for(cell_id),
+            self._wire_history(provider, history), kind, mime, data, MEDIA_PROMPTS[kind],
+            self._tokens.get(cell_id, ai.MAX_TOKENS)))
+        # A voice message or video stays in the history only as a placeholder (the answer
+        # carries the transcript / description). A photo is kept in RAM for follow-up
+        # questions ("translate it into Russian") — the latest one per user only, for at most
+        # PHOTO_MEMORY_SECONDS and while it is within the short history (WORK_PLAN 28).
+        turn = {"role": "user", "content": MEDIA_HISTORY_TEXT[kind]}
+        if kind == ai.IMAGE:
+            for e in history:
+                e.pop("image", None)
+            turn["image"] = (mime, data, time.monotonic())
+        history.append(turn)
+        history.append({"role": "assistant", "content": reply})
+        del history[:-MAX_HISTORY_MESSAGES]
+        return reply
+
+    def _wire_history(self, provider: str, history: List[dict]) -> List[dict]:
+        """The short history as the provider gets it: plain text turns, plus the remembered
+        photo (if still fresh) back in its turn. An expired photo is dropped from RAM here."""
+        now = time.monotonic()
+        out = []
+        for e in history:
+            img = e.get("image")
+            if img and now - img[2] > PHOTO_MEMORY_SECONDS:
+                e.pop("image", None)
+                img = None
+            if img:
+                out.append(ai.image_turn(provider, img[0], img[1], e["content"]))
+            else:
+                out.append({"role": e["role"], "content": e["content"]})
+        return out
+
+    def _prompt_for(self, cell_id: str) -> str:
+        """The bot's instruction + the user's app language (WORK_PLAN 30): answers come in it
+        unless the user asks for another one; a translator translates into it by default."""
+        lang = self._langs.get(cell_id)
+        if not lang:
+            return self._system_prompt
+        name = LANG_NAMES.get(lang, f"the language with code '{lang}'")
+        return (f"{self._system_prompt}\n\nThe user's app is set to {name}. Reply in {name} "
+                f"unless the user asks for another language. If you translate, translate into "
+                f"{name} by default; if the text is already in {name}, translate it into English "
+                f"unless the user asks otherwise.")
+
+    def _forget(self, key_: Tuple[str, str]):
+        a = self._assemblies.pop(key_, None)
+        if a:
+            _remove(a.path)
+
+    def _drop_idle(self):
+        now = time.monotonic()
+        for key_ in [k for k, t in self._ignored.items() if now - t > MEDIA_IDLE_SECONDS]:
+            del self._ignored[key_]
+        for key_ in [k for k, a in self._assemblies.items() if now - a.touched > MEDIA_IDLE_SECONDS]:
+            log.info("bot: unfinished file from %s dropped (idle)", key_[0][:8])
+            self._forget(key_)
 
     async def _check(self, provider: str, key: str) -> str:
         if provider not in self._providers:
@@ -280,6 +597,47 @@ class NevdBot:
         except ai.AIError as e:
             return e.code
         return "ok"
+
+    async def _waited(self, cell_id: str, provider: str, key: str, model: str, call):
+        """call(model) -> the provider call. Runs it within the wait the user chose (ai-wait:).
+        Provider overloaded (503/529, AIError.overloaded) -> repeat after 3, 6, 12… s; once half
+        the wait is gone, one try with the lighter model (Flash-Lite), then the main one again
+        (user decision 2026-11-23, option 2). Out of time -> provider_unavailable, as before."""
+        loop = asyncio.get_running_loop()
+        secs = self._waits.get(cell_id, DEFAULT_WAIT_SECONDS)
+        deadline = loop.time() + secs
+        delay, lite_tried, current = RETRY_FIRST_DELAY, False, model
+        while True:
+            left = deadline - loop.time()
+            if left <= 0:
+                break
+            try:
+                return await asyncio.wait_for(call(current), timeout=left)
+            except asyncio.TimeoutError:
+                break
+            except ai.AIError as e:
+                if not e.overloaded:
+                    raise
+            current = model
+            if not lite_tried and deadline - loop.time() <= secs / 2:
+                lite_tried = True
+                try:
+                    lite = await ai.lite_model(self._http, provider, key)
+                except ai.AIError:
+                    lite = None
+                if lite and lite != model:
+                    log.info("bot: %s %s still overloaded — one try with %s for %s",
+                             provider, model, lite, cell_id[:8])
+                    current = lite
+                    continue
+            pause = min(delay, deadline - loop.time())
+            if pause <= 0:
+                break
+            log.info("bot: %s %s overloaded — again in %.0f s for %s", provider, current, pause, cell_id[:8])
+            await asyncio.sleep(pause)
+            delay = min(delay * 2, RETRY_MAX_DELAY)
+        log.info("bot: %s gave no answer within %d s (user's wait) for %s", provider, secs, cell_id[:8])
+        raise ai.AIError("provider_unavailable")
 
     async def _ask_ai(self, cell_id: str, provider: str, key: str, text: str) -> str:
         """Split out from _on_message so tests can stub this one call without
@@ -294,13 +652,22 @@ class NevdBot:
         history.append({"role": "user", "content": text})
         del history[:-MAX_HISTORY_MESSAGES]
         try:
-            reply = await ai.chat(self._http, provider, key, model, self._system_prompt, history)
+            reply = await self._waited(cell_id, provider, key, model, lambda m: ai.chat(
+                self._http, provider, key, m, self._prompt_for(cell_id),
+                self._wire_history(provider, history), self._tokens.get(cell_id, ai.MAX_TOKENS)))
         except ai.AIError:
             history.pop()   # keep user/assistant turns paired for the next attempt
             raise
         history.append({"role": "assistant", "content": reply})
         del history[:-MAX_HISTORY_MESSAGES]
         return reply
+
+
+def _remove(path: str):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
 
 
 # ─── entrypoint ─────────────────────────────────────────────────────────

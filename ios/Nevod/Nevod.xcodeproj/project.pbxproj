@@ -7,6 +7,13 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		A5A5A5A5A5A5000000000011 /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A5A5A5A5A5000000000002 /* ShareViewController.swift */; };
+		A5A5A5A5A5A5000000000012 /* ShareInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A5A5A5A5A5000000000003 /* ShareInbox.swift */; };
+		A5A5A5A5A5A5000000000013 /* ShareInbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A5A5A5A5A5000000000003 /* ShareInbox.swift */; };
+		A5A5A5A5A5A5000000000014 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = A5A5A5A5A5A5000000000006 /* Localizable.xcstrings */; };
+		A5A5A5A5A5A5000000000015 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A5A5A5A5A5A5000000000007 /* PrivacyInfo.xcprivacy */; };
+		A5A5A5A5A5A5000000000016 /* NevodShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A5A5A5A5A5A5000000000001 /* NevodShare.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		A5A5A5A5A5A5000000000017 /* ShareInboxImport.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5A5A5A5A5A5000000000008 /* ShareInboxImport.swift */; };
 		0390D7E5C3DA1373658354E3 /* ChatSettingsSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94819E8FAE58F276DF7A6BB0 /* ChatSettingsSheet.swift */; };
 		079D7AE7CEEEF933D085D6F7 /* CallsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49B3440937D8806CCD36AA38 /* CallsView.swift */; };
 		1817F22EC32D3A26085B64AA /* NWWebSocketTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6A258BC2FFFDCA903BC01D1 /* NWWebSocketTask.swift */; };
@@ -69,6 +76,13 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		A5A5A5A5A5A5000000000035 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 821A40E82FE5B4BB004B7EA4 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A5A5A5A5A5A5000000000031;
+			remoteInfo = NevodShare;
+		};
 		8222BEB1303D743B00D54EA9 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 821A40E82FE5B4BB004B7EA4 /* Project object */;
@@ -94,6 +108,7 @@
 			files = (
 				82A6AB57303A05B9007AF77F /* SLKey.appex in Embed Foundation Extensions */,
 				8222BEB3303D743B00D54EA9 /* NotificationService.appex in Embed Foundation Extensions */,
+				A5A5A5A5A5A5000000000016 /* NevodShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -101,6 +116,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A5A5A5A5A5A5000000000001 /* NevodShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = NevodShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A5A5A5A5A5A5000000000002 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		A5A5A5A5A5A5000000000003 /* ShareInbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInbox.swift; sourceTree = "<group>"; };
+		A5A5A5A5A5A5000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A5A5A5A5A5A5000000000005 /* NevodShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = NevodShare.entitlements; sourceTree = "<group>"; };
+		A5A5A5A5A5A5000000000006 /* Localizable.xcstrings */ = {isa = PBXFileReference; explicitFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		A5A5A5A5A5A5000000000007 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		A5A5A5A5A5A5000000000008 /* ShareInboxImport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareInboxImport.swift; sourceTree = "<group>"; };
 		016745681FA4A72793BC1205 /* QRCodeScanner.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = QRCodeScanner.swift; sourceTree = "<group>"; };
 		3BF3249C656A501EC0B7BF0D /* NevodAudioDevice.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NevodAudioDevice.swift; sourceTree = "<group>"; };
 		49B3440937D8806CCD36AA38 /* CallsView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = CallsView.swift; sourceTree = "<group>"; };
@@ -168,6 +191,13 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		A5A5A5A5A5A5000000000022 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		821A40ED2FE5B4BB004B7EA4 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -193,12 +223,26 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A5A5A5A5A5A5000000000037 /* NevodShare */ = {
+			isa = PBXGroup;
+			children = (
+				A5A5A5A5A5A5000000000005 /* NevodShare.entitlements */,
+				A5A5A5A5A5A5000000000002 /* ShareViewController.swift */,
+				A5A5A5A5A5A5000000000003 /* ShareInbox.swift */,
+				A5A5A5A5A5A5000000000004 /* Info.plist */,
+				A5A5A5A5A5A5000000000006 /* Localizable.xcstrings */,
+				A5A5A5A5A5A5000000000007 /* PrivacyInfo.xcprivacy */,
+			);
+			path = NevodShare;
+			sourceTree = "<group>";
+		};
 		821A40E72FE5B4BB004B7EA4 = {
 			isa = PBXGroup;
 			children = (
 				821A40F22FE5B4BB004B7EA4 /* Nevod */,
 				82A6AB51303A05B9007AF77F /* SLKey */,
 				8222BEAD303D743B00D54EA9 /* NotificationService */,
+				A5A5A5A5A5A5000000000037 /* NevodShare */,
 				821A40F12FE5B4BB004B7EA4 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -209,6 +253,7 @@
 				821A40F02FE5B4BB004B7EA4 /* Nevod.app */,
 				82A6AB50303A05B9007AF77F /* SLKey.appex */,
 				8222BEAC303D743A00D54EA9 /* NotificationService.appex */,
+				A5A5A5A5A5A5000000000001 /* NevodShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -277,6 +322,7 @@
 				821A41512FF0CEB3004B7EA4 /* Logger.swift */,
 				F6D45DB9A8D1AF8F369D4819 /* ChatLockStore.swift */,
 				E7E7E7E7E7E700000000FF01 /* Safety.swift */,
+				A5A5A5A5A5A5000000000008 /* ShareInboxImport.swift */,
 			);
 			path = Storage;
 			sourceTree = "<group>";
@@ -354,6 +400,23 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A5A5A5A5A5A5000000000031 /* NevodShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A5A5A5A5A5A5000000000032 /* Build configuration list for PBXNativeTarget "NevodShare" */;
+			buildPhases = (
+				A5A5A5A5A5A5000000000021 /* Sources */,
+				A5A5A5A5A5A5000000000022 /* Frameworks */,
+				A5A5A5A5A5A5000000000023 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = NevodShare;
+			productName = NevodShare;
+			productReference = A5A5A5A5A5A5000000000001 /* NevodShare.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		821A40EF2FE5B4BB004B7EA4 /* Nevod */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 821A40FE2FE5B4BE004B7EA4 /* Build configuration list for PBXNativeTarget "Nevod" */;
@@ -368,6 +431,7 @@
 			dependencies = (
 				82A6AB56303A05B9007AF77F /* PBXTargetDependency */,
 				8222BEB2303D743B00D54EA9 /* PBXTargetDependency */,
+				A5A5A5A5A5A5000000000036 /* PBXTargetDependency */,
 			);
 			name = Nevod;
 			packageProductDependencies = (
@@ -430,6 +494,9 @@
 					82A6AB4F303A05B9007AF77F = {
 						CreatedOnToolsVersion = 15.2;
 					};
+					A5A5A5A5A5A5000000000031 = {
+						CreatedOnToolsVersion = 15.2;
+					};
 				};
 			};
 			buildConfigurationList = 821A40EB2FE5B4BB004B7EA4 /* Build configuration list for PBXProject "Nevod" */;
@@ -458,11 +525,21 @@
 				821A40EF2FE5B4BB004B7EA4 /* Nevod */,
 				82A6AB4F303A05B9007AF77F /* SLKey */,
 				8222BEAB303D743A00D54EA9 /* NotificationService */,
+				A5A5A5A5A5A5000000000031 /* NevodShare */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		A5A5A5A5A5A5000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5A5A5A5A5A5000000000014 /* Localizable.xcstrings in Resources */,
+				A5A5A5A5A5A5000000000015 /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		821A40EE2FE5B4BB004B7EA4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -500,6 +577,15 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A5A5A5A5A5A5000000000021 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A5A5A5A5A5A5000000000011 /* ShareViewController.swift in Sources */,
+				A5A5A5A5A5A5000000000012 /* ShareInbox.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		821A410C2FE5CA42004B7EA4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -541,6 +627,8 @@
 				D6D6D6D6D6D6000000000DD06 /* MarkdownPageView.swift in Sources */,
 				2737FD5D58671D5823428933 /* EmojiPickerSheet.swift in Sources */,
 				CF1E328FAE3BFCE802C08BD3 /* MessageActionOverlay.swift in Sources */,
+				A5A5A5A5A5A5000000000013 /* ShareInbox.swift in Sources */,
+				A5A5A5A5A5A5000000000017 /* ShareInboxImport.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -567,6 +655,12 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A5A5A5A5A5A5000000000036 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = A5A5A5A5A5A5000000000031 /* NevodShare */;
+			targetProxy = A5A5A5A5A5A5000000000035 /* PBXContainerItemProxy */;
+		};
 		8222BEB2303D743B00D54EA9 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 8222BEAB303D743A00D54EA9 /* NotificationService */;
@@ -580,6 +674,58 @@
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		A5A5A5A5A5A5000000000033 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NevodShare/NevodShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 152;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NevodShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Nevod;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod.NevodShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A5A5A5A5A5A5000000000034 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = NevodShare/NevodShare.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 152;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = NevodShare/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = Nevod;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.5;
+				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod.NevodShare;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 		821A40FC2FE5B4BE004B7EA4 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -724,7 +870,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -760,7 +906,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -787,7 +933,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod.NotificationService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -814,7 +960,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod.NotificationService;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -841,7 +987,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod.SLKey;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -867,7 +1013,7 @@
 					"@executable_path/Frameworks",
 					"@executable_path/../../Frameworks",
 				);
-				MARKETING_VERSION = 1.3;
+				MARKETING_VERSION = 1.5;
 				PRODUCT_BUNDLE_IDENTIFIER = com.avk.Nevod.SLKey;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -880,6 +1026,15 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A5A5A5A5A5A5000000000032 /* Build configuration list for PBXNativeTarget "NevodShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A5A5A5A5A5A5000000000033 /* Debug */,
+				A5A5A5A5A5A5000000000034 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 		821A40EB2FE5B4BB004B7EA4 /* Build configuration list for PBXProject "Nevod" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (

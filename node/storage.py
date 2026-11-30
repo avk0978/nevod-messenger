@@ -60,7 +60,8 @@ CREATE TABLE IF NOT EXISTS cells (
     registered_at   INTEGER NOT NULL,
     is_home         INTEGER NOT NULL DEFAULT 1,
     display_name    TEXT NOT NULL DEFAULT '',
-    lang            TEXT NOT NULL DEFAULT ''
+    lang            TEXT NOT NULL DEFAULT '',
+    app_version     TEXT NOT NULL DEFAULT ''
 );
 
 -- Admin-curated SUBSET of `cells` this node's operator has explicitly chosen to
@@ -241,6 +242,14 @@ CREATE TABLE IF NOT EXISTS blocked_nodes (
     reason      TEXT NOT NULL DEFAULT '',
     blocked_at  INTEGER NOT NULL
 );
+
+-- Cells the administrator deleted (2026-11-23): a message to one is answered "failed" with
+-- reason "removed", so the sender's app shows "identity deleted" instead of offering to resend
+-- forever. Only the id and the time are kept.
+CREATE TABLE IF NOT EXISTS removed_cells (
+    cell_id     TEXT PRIMARY KEY,
+    removed_at  INTEGER NOT NULL
+);
 """
 
 
@@ -382,6 +391,8 @@ class CellEntry:
     # app 1.3 — so the administrator can write to the person in their language. '' = unknown
     # (older app).
     lang: str = ""
+    # "1.4 (290)", sent with cell_register since app 1.4 (WORK_PLAN 23); '' = older app.
+    app_version: str = ""
 
 
 @dataclass
@@ -445,6 +456,7 @@ class Storage:
             "ALTER TABLE message_buffer ADD COLUMN seq INTEGER NOT NULL DEFAULT 0",
             "ALTER TABLE published_cells ADD COLUMN ai_providers TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE cells ADD COLUMN lang TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE cells ADD COLUMN app_version TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE message_buffer ADD COLUMN kind TEXT NOT NULL DEFAULT ''",
         ]:
             try:
@@ -619,7 +631,8 @@ class Storage:
 
     async def register_cell(self, cell_id: str, signing_pubkey: bytes,
                              enc_pubkey: bytes, is_home: bool = True,
-                             display_name: str = "", lang: str = "") -> bool:
+                             display_name: str = "", lang: str = "",
+                             app_version: str = "") -> bool:
         """Returns True if this cell_id had no prior row (a genuinely new member,
         not just a reconnect/re-register of someone already known here) — callers
         use this to decide whether to announce a new member to already-connected
@@ -629,10 +642,12 @@ class Storage:
             "SELECT 1 FROM cells WHERE cell_id=?", (cell_id,)
         ) as cur:
             is_new = await cur.fetchone() is None
+        # Registered again (the same keys were admitted anew) — no longer "removed".
+        await self._db.execute("DELETE FROM removed_cells WHERE cell_id=?", (cell_id,))
         await self._db.execute(
             """
-            INSERT INTO cells (cell_id, signing_pubkey, enc_pubkey, registered_at, is_home, display_name, lang)
-            VALUES (?,?,?,?,?,?,?)
+            INSERT INTO cells (cell_id, signing_pubkey, enc_pubkey, registered_at, is_home, display_name, lang, app_version)
+            VALUES (?,?,?,?,?,?,?,?)
             ON CONFLICT(cell_id) DO UPDATE SET
                 signing_pubkey = excluded.signing_pubkey,
                 enc_pubkey     = excluded.enc_pubkey,
@@ -641,9 +656,13 @@ class Storage:
                                       ELSE cells.display_name END,
                 lang           = CASE WHEN excluded.lang != ''
                                       THEN excluded.lang
-                                      ELSE cells.lang END
+                                      ELSE cells.lang END,
+                app_version    = CASE WHEN excluded.app_version != ''
+                                      THEN excluded.app_version
+                                      ELSE cells.app_version END
             """,
-            (cell_id, signing_pubkey, enc_pubkey, now, int(is_home), display_name.strip()[:64], lang),
+            (cell_id, signing_pubkey, enc_pubkey, now, int(is_home), display_name.strip()[:64], lang,
+             app_version),
         )
         await self._db.commit()
         return is_new
@@ -669,6 +688,7 @@ class Storage:
                 is_home=bool(row["is_home"]),
                 display_name=row["display_name"] or "",
                 lang=row["lang"] or "",
+                app_version=row["app_version"] or "",
             )
 
     async def get_cell_by_name(self, name: str) -> Optional[str]:
@@ -695,6 +715,7 @@ class Storage:
                 is_home=bool(r["is_home"]),
                 display_name=r["display_name"] or "",
                 lang=r["lang"] or "",
+                app_version=r["app_version"] or "",
             )
             for r in rows
         ]
@@ -868,6 +889,16 @@ class Storage:
             )
             for r in rows
         ]
+
+    async def mark_cell_removed(self, cell_id: str):
+        await self._db.execute(
+            "INSERT OR REPLACE INTO removed_cells (cell_id, removed_at) VALUES (?, ?)",
+            (cell_id, int(time.time())))
+        await self._db.commit()
+
+    async def is_cell_removed(self, cell_id: str) -> bool:
+        async with self._db.execute("SELECT 1 FROM removed_cells WHERE cell_id=?", (cell_id,)) as cur:
+            return await cur.fetchone() is not None
 
     async def delete_cell(self, cell_id: str):
         for table, col in [("cells", "cell_id"), ("presence_table", "cell_id"),

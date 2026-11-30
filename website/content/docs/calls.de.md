@@ -33,7 +33,7 @@ Oben auf dem Bildschirm siehst du, wie die Verbindung läuft — **Anruf läuft�
 
 Das Mikrofon kannst du auch auf dem Anrufbildschirm des iPhone stummschalten (zum Beispiel bei gesperrtem Telefon) — diese Taste und die in Nevod arbeiten zusammen. Kommt während eines Nevod-Anrufs ein normaler Telefonanruf, bietet das iPhone an, den Nevod-Anruf zu beenden und anzunehmen oder den eingehenden Anruf abzulehnen: Halten ist für Nevod-Anrufe nicht möglich.
 
-Ein Videoanruf beginnt wie ein normaler: Ruf an, und wenn der andere annimmt, tippe auf **Video**.
+Ein Videoanruf beginnt wie ein normaler: Ruf an, und wenn der andere annimmt, tippe auf **Video**. Der andere ist im Vollbild zu sehen, du selbst in einem kleinen Kreis. Den Kreis kannst du an jede Stelle des Bildschirms ziehen; tippst du darauf, tauschen die beiden Bilder die Plätze.
 
 **Während eines Anrufs wird die Dateiübertragung pausiert**, damit der Anruf ungestört läuft, und danach fortgesetzt.
 

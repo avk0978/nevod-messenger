@@ -35,12 +35,9 @@ final class NevLogger {
         if let size = try? fileURL.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > 3_000_000 {
             try? FileManager.default.removeItem(at: fileURL)
         }
-        // Create only if absent — NEVER truncate existing content
-        if !FileManager.default.fileExists(atPath: fileURL.path) {
-            FileManager.default.createFile(atPath: fileURL.path, contents: nil)
-        }
-        handle = try? FileHandle(forWritingTo: fileURL)
-        handle?.seekToEndOfFile()
+        // Open now if possible; before the first unlock after a reboot the file can't be opened —
+        // then lines wait in `pending` and openIfNeeded() retries on every write.
+        _ = openIfNeeded()
         // Diagnostic for whether the App Group container resolved — the SLKey extension is a
         // separate process; if its entitlement/provisioning isn't actually wired up despite the
         // .entitlements file looking correct, containerURL(forSecurityApplicationGroupIdentifier:)
@@ -74,7 +71,8 @@ final class NevLogger {
     @discardableResult
     func clear() -> Bool {
         queue.sync {
-            guard let handle = self.handle else { return false }
+            guard self.openIfNeeded(), let handle = self.handle else { return false }
+            self.pending.removeAll()
             do {
                 try handle.truncate(atOffset: 0)
                 try handle.seekToEnd()
@@ -95,6 +93,41 @@ final class NevLogger {
         // without needing "Include Debug/Info Messages" toggled on, and without the message text
         // being redacted as "<private>" (the default for interpolated strings in os.Logger).
         osLogger.error("\(s, privacy: .public)")
+        guard openIfNeeded() else {
+            // Phone not unlocked yet since the reboot — keep the line for later.
+            pending.append(s)
+            if pending.count > Self.pendingLimit { pending.removeFirst(pending.count - Self.pendingLimit) }
+            return
+        }
+        append(s)
+    }
+
+    /// Lines written while the log file couldn't be opened (launch before the first unlock
+    /// after a reboot — 2026-11-23 test: the whole pre-unlock session, and everything after the
+    /// unlock in the same process, was lost because the handle was opened only once, in init).
+    private var pending: [String] = []
+    private static let pendingLimit = 2000
+
+    /// Opens the file if it isn't open yet; on the first successful open after a failure,
+    /// writes the kept lines first. Returns whether the file is open.
+    private func openIfNeeded() -> Bool {
+        if handle != nil { return true }
+        // Create only if absent — NEVER truncate existing content
+        if !FileManager.default.fileExists(atPath: fileURL.path) {
+            FileManager.default.createFile(atPath: fileURL.path, contents: nil)
+        }
+        guard let h = try? FileHandle(forWritingTo: fileURL) else { return false }
+        h.seekToEndOfFile()
+        handle = h
+        if !pending.isEmpty {
+            append("─── log file opened late [\(hms())] — \(pending.count) line(s) kept in memory while it couldn't be opened (phone not unlocked yet) ───\n")
+            pending.forEach(append)
+            pending.removeAll()
+        }
+        return true
+    }
+
+    private func append(_ s: String) {
         guard let data = s.data(using: .utf8) else { return }
         // Re-seek before every write: this file is shared across two independent OS processes
         // (main app + SLKey extension), each holding its own FileHandle with its own internally

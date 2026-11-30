@@ -17,6 +17,16 @@ private func messagePreviewText(_ m: MessageViewData) -> String {
     case .video: return String(localized: "🎬 Video")
     case .file:  return m.mediaName.map { String(localized: "📎 \($0)") } ?? String(localized: "📎 File")
     case .text:  return m.text
+    case .capture: return captureLineText(m.text)
+    }
+}
+
+/// The gray line of a .capture row (WORK_PLAN 31) — also the chat list preview.
+func captureLineText(_ kind: String) -> String {
+    switch kind {
+    case "recording":      return String(localized: "Собеседник начал запись экрана")
+    case "recording_call": return String(localized: "Собеседник начал запись экрана во время звонка")
+    default:               return String(localized: "Собеседник сделал снимок экрана")
     }
 }
 
@@ -93,6 +103,9 @@ struct ChatView: View {
 
     // MessageViewData has NO mediaData — fetching it never triggers SwiftData faults
     @State private var cachedMessages: [MessageViewData] = []
+    // msgIds of the first message of each calendar day — a date header goes above each
+    // (WORK_PLAN 24). Recomputed with cachedMessages in setMessages, not per render.
+    @State private var dayStartIds: Set<String> = []
     // Snapshot taken once, right before markChatRead() clears the unread state — the divider
     // in the message list stays put for this viewing session even as messages below it get
     // marked read, same as Telegram/iMessage. nil once everything was already read on open.
@@ -189,17 +202,33 @@ struct ChatView: View {
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 8) {
                         ForEach(cachedMessages) { msg in
+                            if dayStartIds.contains(msg.msgId) {
+                                dayHeader(msg.timestamp)
+                            }
                             if msg.msgId == firstUnreadMsgId {
                                 unreadDivider
                             }
-                            messageBubbleView(for: msg, proxy: proxy)
-                                .id(msg.msgId)
+                            if msg.type == .capture {
+                                captureRow(msg).id(msg.msgId)
+                            } else {
+                                messageBubbleView(for: msg, proxy: proxy)
+                                    .id(msg.msgId)
+                            }
                         }
                         ForEach(store.incomingTransfers[contact.cellId] ?? [], id: \.rowId) { transfer in
                             IncomingTransferRow(transfer: transfer)
                         }
+                        if isPartnerTyping {
+                            TypingBubble().id("typing-indicator")
+                                .transition(.opacity)
+                        }
                     }
                     .padding()
+                    .animation(.easeInOut(duration: 0.2), value: isPartnerTyping)
+                }
+                .onChange(of: isPartnerTyping) { _, typing in
+                    guard typing else { return }
+                    withAnimation { proxy.scrollTo("typing-indicator", anchor: .bottom) }
                 }
                 .onChange(of: cachedMessages.count) { oldCount, newCount in
                     // Only auto-scroll when the count actually GREW (a new message arrived) —
@@ -222,6 +251,7 @@ struct ChatView: View {
                 // the very bottom, so a burst of missed messages is scrolled TO, not past.
                 .onAppear {
                     loadChat()
+                    store.onScreenChatId = contact.cellId   // WORK_PLAN 31: who a screenshot concerns
                     // Two hops, not one: cachedMessages just went from empty (or stale) to its
                     // real content this same tick, and LazyVStack needs a render pass to actually
                     // create rows for the new ids before scrollTo(id:) can find them — a single
@@ -237,6 +267,9 @@ struct ChatView: View {
                             }
                         }
                     }
+                }
+                .onDisappear {
+                    if store.onScreenChatId == contact.cellId { store.onScreenChatId = nil }
                 }
             }
 
@@ -307,9 +340,16 @@ struct ChatView: View {
                 // Disabling instead of letting the tap fail avoids that dead end; the caption
                 // tells the user why, rather than a greyed-out button with no explanation.
                 if store.connectionStatus != "connected" {
-                    Text(store.connectionStatus == "disconnected" ? "Нет соединения" : "Подключение…")
-                        .font(.caption).foregroundStyle(.secondary)
-                        .padding(.horizontal).padding(.top, 4)
+                    // Same states as the Chats list badge (WORK_PLAN 29): a spinner while the
+                    // app keeps trying, so a long search doesn't look like a frozen app.
+                    HStack(spacing: 6) {
+                        if store.networkAvailable { ProgressView().controlSize(.mini) }
+                        else { Image(systemName: "wifi.exclamationmark").foregroundStyle(.orange) }
+                        Text(store.networkAvailable ? "Подключение…" : "Нет интернета")
+                    }
+                    .font(.caption).foregroundStyle(.secondary)
+                    .padding(.horizontal).padding(.top, 4)
+                    .onAppear { store.startNetworkMonitorIfNeeded() }
                 }
                 if isPreparingVideo {
                     HStack(spacing: 6) {
@@ -335,11 +375,12 @@ struct ChatView: View {
                     // that state stays visible at a glance without needing its own dedicated
                     // button — same idea as the compose field's own font already showing it.
                     Menu {
-                        // An AI bot answers text only (node/bot.py) — no media for it.
+                        // An AI bot takes photos and videos (and voice, the mic below) but no
+                        // other files (node/bot.py, WORK_PLAN 27).
+                        Button { showPhotosPicker = true } label: {
+                            Label("Фото или видео", systemImage: "photo.on.rectangle")
+                        }
                         if !isAIBot {
-                            Button { showPhotosPicker = true } label: {
-                                Label("Фото или видео", systemImage: "photo.on.rectangle")
-                            }
                             Button { showFilePicker = true } label: {
                                 Label("Файл", systemImage: "paperclip")
                             }
@@ -360,18 +401,21 @@ struct ChatView: View {
                                   preferredItemEncoding: .current)
                     TextField("Message", text: $inputText, axis: .vertical)
                         .textFieldStyle(.roundedBorder).lineLimit(1...5)
+                        .onChange(of: inputText) { old, new in
+                            // "typing…" for the partner (WORK_PLAN 26) — only real edits, not
+                            // the field being cleared after a send.
+                            if !new.isEmpty, new != old { store.userIsTyping(in: contact) }
+                        }
                         .font(churchFontEnabled ? .custom("Ponomar-Regular", size: 17) : .body)
                         .focused($composeFieldFocused)
                         .onReceive(NotificationCenter.default.publisher(for: UITextInputMode.currentInputModeDidChangeNotification)) { _ in
                             guard composeFieldFocused else { return }
                             churchFontEnabled = UIResponder.currentFirstResponder?.textInputMode?.primaryLanguage == "cu"
                         }
-                    if !isAIBot {
-                        Button(action: startRecording) {
-                            Image(systemName: "mic.circle.fill").font(.title2).foregroundStyle(.tint)
-                        }
-                        .disabled(store.connectionStatus != "connected")
+                    Button(action: startRecording) {
+                        Image(systemName: "mic.circle.fill").font(.title2).foregroundStyle(.tint)
                     }
+                    .disabled(store.connectionStatus != "connected")
                     Button(action: sendText) {
                         Image(systemName: "arrow.up.circle.fill").font(.title2)
                     }
@@ -401,8 +445,18 @@ struct ChatView: View {
                         Text("Личность удалена").font(.caption2).foregroundStyle(.secondary)
                     }
                 } else {
-                    Text(displayName).font(.headline)
-                    OfficialNameBadge(cellId: contact.cellId, name: displayName)
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 4) {
+                            Text(displayName).font(.headline)
+                            OfficialNameBadge(cellId: contact.cellId, name: displayName)
+                        }
+                        // WORK_PLAN 26: the partner is typing / the AI bot is preparing an answer.
+                        if isPartnerTyping {
+                            Text("печатает…").font(.caption2).foregroundStyle(.secondary)
+                                .transition(.opacity)
+                        }
+                    }
+                    .animation(.easeInOut(duration: 0.2), value: isPartnerTyping)
                 }
             }
             .onAppear { store.loadAvatarIfCached(for: contact.cellId) }
@@ -432,7 +486,7 @@ struct ChatView: View {
     private func withChatAlertsAndChanges<Content: View>(_ content: Content) -> some View {
         content
         .onChange(of: store.messageSeq) { _, _ in
-            cachedMessages = store.messageViewData(for: contact.cellId)
+            setMessages(store.messageViewData(for: contact.cellId))
             // A message arriving while the chat is already open is being watched live, not
             // "left unread and come back to" — doesn't retroactively grow the divider snapshot.
             store.markChatRead(chatId: contact.cellId)
@@ -526,7 +580,7 @@ struct ChatView: View {
                         continue
                     }
                     if let data = try? await item.loadTransferable(type: Data.self),
-                       let compressed = compressImage(data, maxDimension: 1280, quality: 0.72) {
+                       let compressed = MediaSafety.downscaledJPEG(data: data, maxPixels: 1920, quality: 0.72) {
                         do { try await store.send(mediaData: compressed, mime: "image/jpeg", name: nil, to: contact) }
                         catch { errorMsg = String(localized: "Сообщение не отправлено") }
                     }
@@ -560,6 +614,8 @@ struct ChatView: View {
 
     // MARK: - Helpers
 
+    private var isPartnerTyping: Bool { store.typingChats.contains(contact.cellId) }
+
     private var displayName: String {
         if !contact.alias.isEmpty { return contact.alias }
         let member = store.nodeMembers.first(where: { $0.cellId == contact.cellId })
@@ -568,6 +624,57 @@ struct ChatView: View {
 
     private var isSavedContact: Bool {
         store.contacts.contains(where: { $0.cellId == contact.cellId })
+    }
+
+    private func setMessages(_ messages: [MessageViewData]) {
+        cachedMessages = messages
+        let cal = Calendar.current
+        var starts: Set<String> = []
+        var lastDay: Date? = nil
+        for m in messages {
+            let day = cal.startOfDay(for: m.timestamp)
+            if day != lastDay { starts.insert(m.msgId); lastDay = day }
+        }
+        dayStartIds = starts
+    }
+
+    /// "Today", "Yesterday", "10 November" this year, "10 November 2025" for earlier years —
+    /// user decision 2026-11-22. Phone's local time, app language.
+    private func dayHeader(_ date: Date) -> some View {
+        let cal = Calendar.current
+        let label: String
+        if cal.isDateInToday(date) {
+            label = String(localized: "Сегодня")
+        } else if cal.isDateInYesterday(date) {
+            label = String(localized: "Вчера")
+        } else if cal.isDate(date, equalTo: Date(), toGranularity: .year) {
+            label = date.formatted(.dateTime.day().month(.wide))
+        } else {
+            label = date.formatted(.dateTime.day().month(.wide).year())
+        }
+        return Text(label)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.secondary)
+            .padding(.horizontal, 10).padding(.vertical, 3)
+            .background(Capsule().fill(Color(.systemGray6)))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+    }
+
+    /// Screenshot / screen recording by the other person (WORK_PLAN 31): a centered gray line
+    /// like the day header, no menu.
+    private func captureRow(_ msg: MessageViewData) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: msg.text == "screenshot" ? "camera.viewfinder" : "record.circle")
+            Text(captureLineText(msg.text) + " · " + msg.timestamp.formatted(date: .omitted, time: .shortened))
+        }
+        .font(.caption)
+        .foregroundStyle(.secondary)
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, 10).padding(.vertical, 4)
+        .background(Capsule().fill(Color(.systemGray6)))
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 2)
     }
 
     private var unreadDivider: some View {
@@ -625,7 +732,7 @@ struct ChatView: View {
         // Before snapshotting cachedMessages — see this method's own doc comment for why
         // bumpStuckSentMessages alone doesn't catch a message that was already stuck.
         store.reconcileStuckMessages(chatId: contact.cellId)
-        cachedMessages = store.messageViewData(for: contact.cellId)
+        setMessages(store.messageViewData(for: contact.cellId))
         store.markChatRead(chatId: contact.cellId)
         store.markReactionsSeen(chatId: contact.cellId)
     }
@@ -664,6 +771,7 @@ struct ChatView: View {
         let replyId = replyingTo?.msgId
         let usesChurchFont = churchFontEnabled
         inputText = ""; errorMsg = nil; replyingTo = nil
+        store.userStoppedTyping(in: contact)
         Task {
             do { try await store.send(text: text, to: contact, replyTo: replyId, churchFont: usesChurchFont) }
             catch { errorMsg = String(localized: "Сообщение не отправлено") }
@@ -703,6 +811,9 @@ struct ChatView: View {
                     self.isRecording = true
                     self.recordingTimer = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { _ in
                         self.recordingSeconds += 1
+                        // An AI bot takes a voice message of up to 10 minutes (WORK_PLAN 27):
+                        // the recording stops and goes out by itself at 10:00.
+                        if self.isAIBot && self.recordingSeconds >= 600 { self.stopAndSendRecording() }
                     }
                 } catch { self.errorMsg = error.localizedDescription }
             }
@@ -779,7 +890,7 @@ struct ChatView: View {
         defer { try? FileManager.default.removeItem(at: picked.url) }
         let pickedSize = (try? picked.url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
         nlog("video picked ext=\(picked.url.pathExtension) size=\(pickedSize / 1024)KB in \(String(format: "%.1f", Date().timeIntervalSince(pickStart)))s")
-        guard let out = await compressVideo(picked.url) else {
+        guard let out = await Self.compressVideo(picked.url) else {
             errorMsg = String(localized: "Не удалось сжать видео")
             return
         }
@@ -804,7 +915,7 @@ struct ChatView: View {
     /// caller does the final size check. Nil if an export fails (e.g. cut off in the
     /// background) — never an earlier, oversized attempt. Each attempt gets its own tmp
     /// subfolder so the file itself can carry a readable name.
-    private func compressVideo(_ src: URL) async -> URL? {
+    static func compressVideo(_ src: URL) async -> URL? {
         let asset = AVURLAsset(url: src)
         let fmt = DateFormatter()
         fmt.dateFormat = "yyyy-MM-dd_HH-mm-ss"
@@ -853,16 +964,6 @@ struct ChatView: View {
             if size <= maxFileSizeBytes { break }
         }
         return result
-    }
-
-    private func compressImage(_ data: Data, maxDimension: CGFloat, quality: CGFloat) -> Data? {
-        guard let src = UIImage(data: data) else { return nil }
-        let longest = max(src.size.width, src.size.height)
-        let scale   = longest > maxDimension ? maxDimension / longest : 1.0
-        let newSize = CGSize(width: src.size.width * scale, height: src.size.height * scale)
-        let renderer = UIGraphicsImageRenderer(size: newSize)
-        let resized  = renderer.image { _ in src.draw(in: CGRect(origin: .zero, size: newSize)) }
-        return resized.jpegData(compressionQuality: quality)
     }
 }
 
@@ -1042,7 +1143,7 @@ struct MessageBubble: View {
             nlog("task start type=\(message.type.rawValue) file=\(message.mediaFile ?? "nil") id=\(tid)")
 
             switch message.type {
-            case .text:
+            case .text, .capture:
                 return
             case .video:
                 // Poster frame only — the video itself is never loaded into RAM, Quick Look
@@ -1113,7 +1214,7 @@ struct MessageBubble: View {
             case .video: videoBubble
             case .audio: audioBubble
             case .file:  fileBubble
-            case .text:  textBubble
+            case .text, .capture:  textBubble
             }
         }
     }
@@ -1129,21 +1230,22 @@ struct MessageBubble: View {
     }
 
     private var heldMediaPlaceholder: some View {
-        Button(action: onRevealMedia) {
-            VStack(spacing: 6) {
-                Image(systemName: message.type == .video ? "video.fill" : "photo.fill")
-                    .font(.title2)
-                Text(message.type == .video ? LocalizedStringKey("Видео — показать") : LocalizedStringKey("Фото — показать"))
-                    .font(.subheadline.weight(.semibold))
-                Text("От человека не из ваших контактов")
-                    .font(.caption2).foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-            }
-            .padding(12)
-            .frame(width: 200, height: 130)
-            .background(RoundedRectangle(cornerRadius: 14).fill(Color(.systemGray5)))
+        // Tap gesture, not a Button — same reason as fileBubble: the long-press menu must work.
+        VStack(spacing: 6) {
+            Image(systemName: message.type == .video ? "video.fill" : "photo.fill")
+                .font(.title2)
+            Text(message.type == .video ? LocalizedStringKey("Видео — показать") : LocalizedStringKey("Фото — показать"))
+                .font(.subheadline.weight(.semibold))
+            Text("От человека не из ваших контактов")
+                .font(.caption2).foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
         }
-        .buttonStyle(.plain)
+        .padding(12)
+        .frame(width: 200, height: 130)
+        .background(RoundedRectangle(cornerRadius: 14).fill(Color(.systemGray5)))
+        .contentShape(Rectangle())
+        .onTapGesture(perform: onRevealMedia)
+        .accessibilityAddTraits(.isButton)
     }
 
     // MARK: Image
@@ -1288,33 +1390,35 @@ struct MessageBubble: View {
     }
 
     private var fileBubble: some View {
-        Button {
-            // Tap anywhere on the card → Quick Look preview
+        // A tap opens Quick Look — a tap gesture, not a Button: a Button around the card took
+        // the touch for itself, so a long press on a file opened it instead of the message
+        // menu (Delete etc.) — device test 2026-11-22. Photos and videos already work this way.
+        HStack(spacing: 8) {
+            Image(systemName: "doc.fill").font(.title3)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(fileDisplayName)
+                    .font(.subheadline).lineLimit(2)
+                if let sz = message.mediaSize, sz > 0 {
+                    Text(ByteCountFormatter.string(fromByteCount: Int64(sz), countStyle: .file))
+                        .font(.caption2).opacity(0.7)
+                }
+            }
+            Spacer(minLength: 0)
+            Button(action: shareMedia) {
+                Image(systemName: "square.and.arrow.up").font(.title3)
+            }
+            .buttonStyle(.plain)
+            if let p = progress {
+                ProgressView(value: p).frame(width: 40)
+            }
+        }
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .contentShape(Rectangle())
+        .onTapGesture {
             if let filename = message.mediaFile {
                 previewURL = namedURL(forDiskFilename: filename)
             }
-        } label: {
-            HStack(spacing: 8) {
-                Image(systemName: "doc.fill").font(.title3)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(fileDisplayName)
-                        .font(.subheadline).lineLimit(2)
-                    if let sz = message.mediaSize, sz > 0 {
-                        Text(ByteCountFormatter.string(fromByteCount: Int64(sz), countStyle: .file))
-                            .font(.caption2).opacity(0.7)
-                    }
-                }
-                Spacer(minLength: 0)
-                Button(action: shareMedia) {
-                    Image(systemName: "square.and.arrow.up").font(.title3)
-                }
-                if let p = progress {
-                    ProgressView(value: p).frame(width: 40)
-                }
-            }
-            .padding(.horizontal, 12).padding(.vertical, 8)
         }
-        .buttonStyle(.plain)
     }
 
     // Plain Text(String) never makes URLs tappable — user report 2026-09-29: links in chat
@@ -1639,6 +1743,7 @@ struct AIKeySheet: View {
                         .font(.footnote)
                     Toggle("I agree", isOn: $agreed)
                 }
+                AIWaitPicker()
                 if let error {
                     Section { Text(error).foregroundStyle(.red) }
                 }
@@ -1658,7 +1763,14 @@ struct AIKeySheet: View {
             .navigationTitle("AI key")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                // The wait / token pickers save at once (AIWaitPicker), so with no new key typed
+                // there is nothing to cancel: "Done". 2026-11-27: the user changed the token
+                // limit, "Check and save" stayed disabled (no key) and only "Cancel" closed the sheet.
+                if key.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+                } else {
+                    ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                }
             }
             .onChange(of: provider) { _, _ in error = nil; key = "" }
         }
@@ -1679,7 +1791,7 @@ struct AIKeySheet: View {
     }
 }
 
-/// Profile → "AI keys": what's saved on this device, to delete (which also withdraws the consent).
+/// Profile → "AI bot settings": the keys's saved on this device, to delete (which also withdraws the consent).
 struct AIKeysView: View {
     @EnvironmentObject var store: AppStore
     var body: some View {
@@ -1703,8 +1815,39 @@ struct AIKeysView: View {
             } footer: {
                 Text("The key is stored only on this device.")
             }
+            AIWaitPicker()
         }
-        .navigationTitle("AI keys")
+        .navigationTitle("AI bot settings")
+    }
+}
+
+/// How long a BYOK bot waits for the provider's answer (AIWire.waitSeconds) — user request
+/// 2026-11-23: a free Gemini key needed more than the old fixed 60 s. And the answer's token
+/// limit (AIWire.tokenLimit) — user request 2026-11-27.
+struct AIWaitPicker: View {
+    @State private var seconds = AIWire.waitSeconds
+    @State private var tokens = AIWire.tokenLimit
+    var body: some View {
+        Section {
+            Picker("Wait for the answer", selection: $seconds) {
+                ForEach(AIWire.waitChoices, id: \.self) { s in
+                    Text("\(s / 60) min").tag(s)
+                }
+            }
+        } footer: {
+            Text("A free key can answer slowly, especially to voice and video. If the time runs out, the bot reports that the provider did not answer.")
+        }
+        .onChange(of: seconds) { _, v in AIWire.waitSeconds = v }
+        Section {
+            Picker("Answer token limit", selection: $tokens) {
+                ForEach(AIWire.tokenChoices, id: \.self) { n in
+                    Text("\(n) tokens").tag(n)
+                }
+            }
+        } footer: {
+            Text("The model's thinking and its answer share this limit. A hard question may need more; a larger limit can cost more on your key.")
+        }
+        .onChange(of: tokens) { _, v in AIWire.tokenLimit = v }
     }
 }
 
@@ -1738,5 +1881,28 @@ private struct IncomingTransferRow: View {
         .padding(10)
         .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14))
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Three dots pulsing in a grey bubble on the partner's side, like iMessage — shown while they
+/// type or while an AI bot prepares its answer (WORK_PLAN 26).
+private struct TypingBubble: View {
+    var body: some View {
+        TimelineView(.animation(minimumInterval: 0.15)) { context in
+            let t = context.date.timeIntervalSinceReferenceDate
+            HStack(spacing: 5) {
+                ForEach(0..<3, id: \.self) { i in
+                    let phase = (t * 2.2 - Double(i) * 0.35).truncatingRemainder(dividingBy: 1.4)
+                    Circle()
+                        .fill(Color.secondary)
+                        .frame(width: 8, height: 8)
+                        .opacity(phase >= 0 && phase < 0.7 ? 1.0 : 0.35)
+                }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 11)
+            .background(Color(.systemGray5), in: Capsule())
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityLabel(Text("печатает…"))
     }
 }

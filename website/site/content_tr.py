@@ -305,7 +305,7 @@ SUPPORT = """
 PRIVACY = """
 <main class="legal"><div class="wrap">
 <h1>Gizlilik Politikası</h1>
-<p>7 Kasım 2026 tarihli sürüm. Nevod, Kolpakov Andrey tarafından geliştirilmektedir. Verilerle ilgili sorular: <a href="mailto:privacy@nevod.network">privacy@nevod.network</a>.</p>
+<p>27 Kasım 2026 tarihli sürüm. Nevod, Kolpakov Andrey tarafından geliştirilmektedir. Verilerle ilgili sorular: <a href="mailto:privacy@nevod.network">privacy@nevod.network</a>.</p>
 <h2>1. Temel noktalar</h2>
 <p>Nevod, Zero Knowledge Infrastructure ilkesine göre inşa edilmiştir. Mesajlarınızın, fotoğraflarınızın, videolarınızın, sesli mesajlarınızın, dosyalarınızın ve aramalarınızın içeriği uçtan uca şifrelidir ve anahtarlar cihazınızı asla terk etmez. Ne ağ düğümleri ne de geliştirici içeriği okuyabilir. Tek istisna, yapay zekâ botlarına kendi yazdıklarınızdır; bkz. bölüm 5.</p>
 <h2>2. Cihazınızda neler saklanır</h2>
@@ -315,6 +315,7 @@ PRIVACY = """
 <ul>
 <li>Kimliğinizin tanımlayıcısı (cell ID) ve genel anahtarlarınız.</li>
 <li>Seçtiğiniz görünen ad ve telefonunuzun dili (yalnızca dil, ülke değil) — düğüm işletmecisinin size kendi dilinizde yanıt verebilmesi ve uygulamaya hangi dillerin ekleneceğinin görülebilmesi için.</li>
+<li>Uygulama sürümü (örneğin 1.4) — düğüm işletmecisinin üyelerin hangi sürümleri kullandığını görebilmesi için.</li>
 <li>Anlık bildirimler ve aramalar için cihaz belirteçleri.</li>
 <li>Teslim edilene kadar şifreli mesajlar: teslim edilmeyen mesajlar 72 saat sonra silinir.</li>
 <li>Bildirim ayarlarınız ve engellenen kullanıcılar listeniz.</li>
@@ -328,8 +329,8 @@ PRIVACY = """
 <p>Bir düğüm, örneğin bir asistan veya çevirmen gibi yapay zekâ botları sunabilir. Böyle bir bot, seçtiğiniz yapay zekâ sağlayıcısı — Anthropic (Claude), OpenAI (ChatGPT) veya Google (Gemini) — üzerinden, sizin kendi API anahtarınızla yanıt verir. Nevod yapay zekâ erişimi satmaz ve kendi anahtarı yoktur. Nevod'u botlar olmadan da kullanabilirsiniz.</p>
 <ul>
 <li><b>Anahtarınız</b> yalnızca cihazınızda, iOS'un güvenli depolamasında saklanır ve başka cihazlara aktarılmaz. Bota her mesajla birlikte uçtan uca şifrelenmiş olarak gider. Bot onu yalnızca o tek istek için kullanır ve saklamaz.</li>
-<li><b>Bota gönderdiğiniz mesajlar.</b> Bot, yayımlandığı düğümün operatörü tarafından çalıştırılan ayrı bir ağ katılımcısıdır. Yolda, ona giden mesajlar diğerleri gibi uçtan uca şifrelidir; bot yanıt vermek için bunları çözer ve metni seçtiğiniz sağlayıcıya iletir. Bota yalnızca o sağlayıcıyla paylaşmaya razı olduğunuz şeyleri yazın.</li>
-<li><b>Botun sakladıkları:</b> bağlama uygun yanıt verebilmek için yalnızca konuşmanın son birkaç mesajı, bellekte; bot yeniden başlatıldığında silinirler. Botun günlüğüne yalnızca bir istek geldiği, sağlayıcısı ve uzunluğu yazılır — metin veya anahtar asla yazılmaz.</li>
+<li><b>Bota gönderdiğiniz mesajlar.</b> Bot, yayımlandığı düğümün operatörü tarafından çalıştırılan ayrı bir ağ katılımcısıdır. Yolda, ona giden mesajlar diğerleri gibi uçtan uca şifrelidir; bot yanıt vermek için bunları çözer ve metni seçtiğiniz sağlayıcıya iletir. Bota yalnızca o sağlayıcıyla paylaşmaya razı olduğunuz şeyleri yazın. Bir bota gönderdiğiniz fotoğraflar, sesli mesajlar ve videolar da aynı şekilde iletilir. Uygulama anahtarla birlikte bota kendi dilini de bildirir, böylece bot o dilde yanıt verir.</li>
+<li><b>Botun sakladıkları:</b> bağlama uygun yanıt verebilmek için yalnızca konuşmanın son birkaç mesajı, bellekte; bot yeniden başlatıldığında silinirler. Botun günlüğüne yalnızca bir istek geldiği, sağlayıcısı ve uzunluğu yazılır — metin veya anahtar asla yazılmaz. Gönderdiğiniz fotoğraflar, sesli mesajlar ve videolar yalnızca bot yanıtını hazırlarken geçici bir dosyada tutulur ve hemen ardından silinir. Bir fotoğraf hakkında yeniden soru sorabilmeniz için bot son fotoğrafı en fazla 10 dakika bellekte tutar (bot yeniden başlatılınca silinir); sesli mesajlar ve videolar konuşmada yalnızca "[video]" gibi bir not olarak kalır. Gemini için bir video, istek için Google'ın dosya deposuna yüklenir ve yanıttan sonra silinir.</li>
 <li><b>Sağlayıcı</b> mesajlarınızı, konuşmanın son kısmını ve anahtarınızı alır ve bunları kendi koşullarına ve gizlilik politikasına göre işler (<a href="https://www.anthropic.com/legal/privacy">Anthropic</a>, <a href="https://openai.com/policies/privacy-policy">OpenAI</a>, <a href="https://policies.google.com/privacy">Google</a>). İstekler sağlayıcıya sizin cihazınızdan değil, botun sunucusundan gelir.</li>
 <li><b>Onay.</b> Bir anahtar eklemeden önce uygulama, botlara gönderdiğiniz mesajların o sağlayıcıya iletilmesini onaylamanızı ister. Geri çekmek için: Profil → Güvenlik → Yapay zekâ anahtarları → anahtarı silin. "Kimliği sıfırla" da tüm anahtarları siler.</li>
 <li>Botlar yalnızca metin alır: fotoğraflar, dosyalar, sesli mesajlar ve aramalar onlara asla iletilmez.</li>

@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
 
 from aiohttp import web
 
+from . import update_reminder
 from .admin_i18n import COOKIE, LANG_NAMES, LANGS, localize, pick_lang
 from .limits import admin_login_guard
 
@@ -397,11 +398,23 @@ _BODY_OVERVIEW = """
     </span>
   </h2>
   <table>
-    <thead><tr><th>Имя</th><th>cell_id</th><th>Язык</th><th>Статус</th><th>Буфер</th><th>Регистрация</th><th></th></tr></thead>
+    <thead><tr><th>Имя</th><th>cell_id</th><th>Язык</th><th>Версия</th><th>Статус</th><th>Буфер</th><th>Регистрация</th><th></th></tr></thead>
     <tbody id="cells-body"></tbody>
   </table>
   <div id="lang-stat" style="padding:10px 16px;color:#8b949e;font-size:12px;line-height:1.6"></div>
   <div id="cells-err" class="err"></div>
+</section>
+<section>
+  <h2>Напомнить об обновлении</h2>
+  <div style="padding:10px 16px;color:#8b949e;font-size:12px;line-height:1.6">Сообщение от администратора тем, у кого версия приложения ниже указанной: на языке приложения человека, если язык неизвестен — по-английски. Ответ придёт в «Обращения».</div>
+  <div style="padding:0 16px 10px;display:flex;gap:8px;flex-wrap:wrap">
+    <input id="upd-ver" placeholder="Версия в App Store, например 1.4" style="width:260px"
+        onkeydown="if(event.key==='Enter')loadReminder()">
+    <button onclick="loadReminder()">Показать получателей</button>
+    <button id="upd-send" class="btn-warn" style="display:none" onclick="sendReminder()">Отправить выбранным</button>
+  </div>
+  <div id="upd-list"></div>
+  <div id="upd-msg" style="padding:10px 16px;color:#8b949e"></div>
 </section>
 """
 
@@ -439,6 +452,7 @@ async function loadCells(){
           onkeydown="if(event.key==='Enter')saveAlias(this)"></td>
       <td class="cell-id" title="${esc(c.cell_id)}">${shortId(c.cell_id)}</td>
       <td>${langName(c.lang)}</td>
+      <td>${c.app_version ? esc(c.app_version) : '—'}</td>
       <td><span class="dot"></span>${c.online ? 'онлайн' : 'офлайн'}</td>
       <td class="buf">${bufText(c)}</td>
       <td>${ts(c.registered_at)}</td>
@@ -482,6 +496,48 @@ async function fullReset(){
   const r = await fetch('/nevod-admin/api/reset/full', {method:'POST'});
   if(r.ok) loadCells();
   else alert('Ошибка: ' + await r.text());
+}
+
+// Update reminder — node/update_reminder.py.
+let updVersion = '';
+async function loadReminder(){
+  const v = document.getElementById('upd-ver').value.trim();
+  const list = document.getElementById('upd-list');
+  const msg = document.getElementById('upd-msg');
+  const send = document.getElementById('upd-send');
+  list.innerHTML = ''; msg.textContent = ''; send.style.display = 'none';
+  const r = await fetch('/nevod-admin/api/update-reminder?version=' + encodeURIComponent(v));
+  const data = await r.json();
+  if(!data.ok){ msg.textContent = 'Укажите версию, например 1.4'; return; }
+  updVersion = data.version;
+  if(!data.recipients.length){ msg.textContent = 'Некому отправлять: у всех участников эта версия или новее.'; return; }
+  let rows = '';
+  for(const c of data.recipients){
+    rows += `<tr><td><input type="checkbox" class="upd-cb" value="${esc(c.cell_id)}" checked></td>
+      <td>${esc(c.alias)}</td><td class="cell-id" title="${esc(c.cell_id)}">${shortId(c.cell_id)}</td>
+      <td>${langName(c.lang)}</td><td>${c.app_version ? esc(c.app_version) : '—'}</td>
+      <td>${LANG_NAMES[c.message_lang]}</td></tr>`;
+  }
+  list.innerHTML = '<table><thead><tr><th><input type="checkbox" checked onchange="updAll(this.checked)"></th>'
+    + '<th>Имя</th><th>cell_id</th><th>Язык</th><th>Версия</th><th>Язык сообщения</th></tr></thead><tbody>'
+    + rows + '</tbody></table>';
+  send.style.display = '';
+}
+function updAll(on){ for(const cb of document.querySelectorAll('.upd-cb')) cb.checked = on; }
+async function sendReminder(){
+  const ids = [...document.querySelectorAll('.upd-cb')].filter(cb => cb.checked).map(cb => cb.value);
+  const msg = document.getElementById('upd-msg');
+  if(!ids.length){ msg.textContent = 'Никто не выбран.'; return; }
+  if(!confirm('Отправить напоминание выбранным: ' + ids.length + '?')) return;
+  const r = await fetch('/nevod-admin/api/update-reminder', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({version: updVersion, cell_ids: ids})
+  });
+  const data = await r.json();
+  if(!data.ok){ msg.textContent = 'Укажите версию, например 1.4'; return; }
+  document.getElementById('upd-list').innerHTML = '';
+  document.getElementById('upd-send').style.display = 'none';
+  msg.textContent = 'Отправлено: ' + data.sent + (data.failed ? ' · не удалось: ' + data.failed : '');
 }
 
 loadCells();
@@ -1793,6 +1849,50 @@ class AdminServer:
         log.info("admin: appeal reply sent to %s", cell_id[:8])
         return web.json_response({"ok": True})
 
+    async def _update_reminder_recipients(self, target: tuple) -> list:
+        """Home cells with an app older than `target` — see node/update_reminder.py."""
+        node = self._node
+        service = {i.cell_id for i in (node._administrator_identity, node._registrar_identity) if i}
+        out = []
+        for c in await node.storage.list_cells(home_only=True):
+            if c.cell_id in service or not update_reminder.is_older(c.app_version, target):
+                continue
+            if await node.storage.get_ai_bot(c.cell_id):
+                continue
+            out.append(c)
+        return out
+
+    async def _handle_update_reminder_list(self, request: web.Request):
+        version = request.query.get("version", "").strip()
+        target = update_reminder.parse_target(version)
+        if target is None:
+            return web.json_response({"ok": False, "error": "bad version"})
+        cells = await self._update_reminder_recipients(target)
+        return web.json_response({"ok": True, "version": version, "recipients": [
+            {"cell_id": c.cell_id, "alias": c.display_name, "lang": c.lang,
+             "app_version": c.app_version, "message_lang": update_reminder.message_lang(c.lang)}
+            for c in cells]})
+
+    async def _handle_update_reminder_send(self, request: web.Request):
+        data = await request.json()
+        version = str(data.get("version", "")).strip()
+        target = update_reminder.parse_target(version)
+        if target is None:
+            return web.json_response({"ok": False, "error": "bad version"}, status=400)
+        wanted = {str(x) for x in data.get("cell_ids") or []}
+        sent = failed = 0
+        # Only the chosen cells that still qualify — a stale page can't message anyone else.
+        for c in await self._update_reminder_recipients(target):
+            if c.cell_id not in wanted:
+                continue
+            text = update_reminder.message_text(c.lang, version)
+            if await self._node.reply_as_administrator(c.cell_id, text):
+                sent += 1
+            else:
+                failed += 1
+        log.info("admin: update reminder %s sent=%d failed=%d", version, sent, failed)
+        return web.json_response({"ok": True, "sent": sent, "failed": failed})
+
     async def _handle_get_diag_log(self, request: web.Request):
         import zlib
         try:
@@ -1906,6 +2006,7 @@ class AdminServer:
                     "cell_id":       c.cell_id,
                     "alias":         c.display_name,
                     "lang":          c.lang,
+                    "app_version":   c.app_version,
                     "online":        c.cell_id in connected_ids,
                     "buffered":      sum(buf_counts.get(c.cell_id, (0, 0))),
                     "buffered_msgs":    buf_counts.get(c.cell_id, (0, 0))[0],
@@ -1942,6 +2043,7 @@ class AdminServer:
             except Exception:
                 pass
             await conn.close()
+        await self._node.announce_member_removed(cell_id)
         log.info("admin: deleted cell %s", cell_id[:16])
         return web.json_response({"ok": True})
 
@@ -2467,6 +2569,8 @@ class AdminServer:
         app.router.add_get("/nevod-admin/api/appeals",                              self._handle_list_appeals)
         app.router.add_get("/nevod-admin/api/appeals/{cell_id}",                    self._handle_get_appeal_thread)
         app.router.add_post("/nevod-admin/api/appeals/{cell_id}/reply",             self._handle_reply_appeal)
+        app.router.add_get("/nevod-admin/api/update-reminder",                      self._handle_update_reminder_list)
+        app.router.add_post("/nevod-admin/api/update-reminder",                     self._handle_update_reminder_send)
         app.router.add_get("/nevod-admin/api/administrator",                        self._handle_administrator_info)
         app.router.add_get("/nevod-admin/api/diag-logs/{log_id}",                   self._handle_get_diag_log)
         app.router.add_get("/nevod-admin/nodes",                                    self._handle_page_nodes)

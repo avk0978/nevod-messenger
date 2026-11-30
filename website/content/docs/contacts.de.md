@@ -35,6 +35,15 @@ Der Tab **Kontakte** hat zwei Listen:
 
 Was „Auf diesem Node“ zeigt, entscheidet jeder Node selbst. Auf einem privaten Familien- oder Organisations-Node sind meist alle Mitglieder sichtbar. Auf einem öffentlichen Node wie Nevod Open sehen sich die Mitglieder gegenseitig nicht — dort zeigt die Liste nur die Administration des Nodes und Bots.
 
+## Dein Avatar
+
+Deinen Avatar legst du unter **Profil → Avatar** fest. Die App verkleinert das Foto und schickt es **nur an die Menschen in „Meine Kontakte“** — die du selbst hinzugefügt hast. So sehen dein Foto nur die, die du ausgewählt hast.
+
+- Wen du nicht als Kontakt hinzugefügt hast, der bekommt deinen Avatar nicht und sieht stattdessen das Standardsymbol — auch wenn ihr miteinander schreibt. Das gilt auch für Mitglieder in der Liste „Auf diesem Node“ und für Menschen, die dir zuerst geschrieben haben.
+- Damit jemand deinen Avatar sieht, füge ihn zu „Meine Kontakte“ hinzu. Der Avatar geht sofort raus — bist du offline, bei der nächsten Verbindung.
+- Ein neuer Avatar geht wieder an alle deine Kontakte. Blockierte bekommen ihn nicht.
+- Den Avatar deines Gegenübers siehst du erst, wenn er dich als Kontakt hinzufügt.
+
 ## Menschen auf anderen Nodes
 
 Jemand auf einem anderen Node wird genauso hinzugefügt — über seine Karte: Sie nennt seinen Heim-Node, und Nachrichten gehen dorthin. Du musst nicht auf seinen Node wechseln. Hast du eine **Einladung** auf einen anderen Node bekommen, willst aber nur chatten, bitte stattdessen um eine Karte.
@@ -53,4 +62,6 @@ Eine Identität hat einen Heim-Node. Bist du schon registriert und öffnest eine
 
 **Kontakt löschen:** Wische im Tab **Kontakte** die Zeile nach links → **Löschen**. Die Unterhaltung bleibt erhalten. Ist die Person Mitglied deines Nodes, steht statt „Löschen“ **Nach „Auf diesem Node“ verschieben**: Sie kehrt einfach in die Liste der Node-Mitglieder zurück.
 
-> Steht bei einem Kontakt **Identität gelöscht**, hat diese Person ihre Identität zurückgesetzt, oder sie wurde vom Node entfernt. An die alte Karte zu schreiben ist zwecklos — bitte um eine neue.
+> Steht bei einem Kontakt **Identität gelöscht**, hat diese Person ihre Identität zurückgesetzt, oder der Administrator des Nodes hat sie gelöscht. An die alte Karte zu schreiben oder sie anzurufen ist sinnlos — bitte um eine neue.
+
+Ist die Person mit einer neuen Identität zurück, lässt sich der alte Chatverlauf zum neuen Kontakt verschieben: Im Chat mit dem alten Kontakt die Chat-Einstellungen öffnen → **Chatverlauf zu einem anderen Kontakt verschieben…** → den neuen Kontakt wählen und bestätigen. Verschoben werden Nachrichten mit Fotos und Dateien, der Anrufverlauf und die Mitteilungseinstellung; der alte Kontakt wird gelöscht. Einen Chat mit Passwort zuerst öffnen und das Passwort entfernen. Ein Chatverlauf wird nur von Hand verschoben: Unter dem alten Namen kann sich jeder registrieren, also stell sicher, dass es dieselbe Person ist.

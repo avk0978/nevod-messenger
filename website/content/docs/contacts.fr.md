@@ -35,6 +35,15 @@ L'onglet **Contacts** a deux listes :
 
 Ce qu'affiche « Sur ce nœud », chaque nœud le décide. Sur le nœud privé d'une famille ou d'une organisation, tous les membres sont généralement visibles. Sur un nœud public comme Nevod Open, les membres ne se voient pas entre eux : la liste n'affiche que l'administration du nœud et les bots.
 
+## Votre avatar
+
+L'avatar se règle dans **Profil → Avatar**. L'application réduit la photo et l'envoie **uniquement aux personnes de « Mes contacts »**, celles que vous avez ajoutées vous-même. Ainsi, seules les personnes que vous avez choisies voient votre photo.
+
+- Quelqu'un que vous n'avez pas ajouté à vos contacts ne reçoit pas votre avatar et voit l'icône par défaut à la place, même si vous échangez des messages. Cela vaut aussi pour les membres de la liste « Sur ce nœud » et pour les personnes qui vous ont écrit en premier.
+- Pour qu'une personne voie votre avatar, ajoutez-la à « Mes contacts ». L'avatar part tout de suite ou, si vous êtes hors ligne, à votre prochaine connexion.
+- Un nouvel avatar est de nouveau envoyé à tous vos contacts. Les personnes bloquées ne le reçoivent pas.
+- Vous ne verrez l'avatar de l'autre personne qu'une fois qu'elle vous aura ajouté à ses contacts.
+
 ## Les personnes d'autres nœuds
 
 Quelqu'un d'un autre nœud s'ajoute de la même façon, avec sa carte : elle indique son nœud d'attache, et les messages y sont envoyés. Inutile de passer sur son nœud. Si l'on vous a envoyé une **invitation** vers un autre nœud alors que vous voulez seulement discuter, demandez plutôt une carte.
@@ -53,4 +62,6 @@ Ouvrez la discussion avec la personne et touchez la roue dentée en haut à droi
 
 **Supprimer un contact :** dans l'onglet **Contacts**, balayez la ligne vers la gauche → **Supprimer**. La conversation est conservée. Si la personne est membre de votre nœud, au lieu de « Supprimer » vous verrez **Déplacer vers « Sur ce nœud »** : elle retourne simplement dans la liste des membres du nœud.
 
-> Si un contact affiche **Identité supprimée**, cette personne a réinitialisé son identité ou a été retirée du nœud. Écrire à l'ancienne carte ne sert à rien : demandez-en une nouvelle.
+> Si un contact affiche **Identité supprimée**, cette personne a réinitialisé son identité, ou l'administrateur du nœud l'a supprimée. Écrire à l'ancienne carte ou l'appeler ne sert à rien — demandez-en une nouvelle.
+
+Si la personne est revenue avec une nouvelle identité, l'ancienne conversation peut être déplacée vers le nouveau contact : dans la discussion avec l'ancien contact, ouvrez les réglages de la discussion → **Déplacer la conversation vers un autre contact…** → choisissez le nouveau contact et confirmez. Les messages avec photos et fichiers, l'historique des appels et le réglage des notifications sont déplacés ; l'ancien contact est supprimé. Une discussion protégée par mot de passe : ouvrez-la d'abord et retirez le mot de passe. Une conversation ne se déplace qu'à la main : n'importe qui peut s'inscrire sous l'ancien nom, assurez-vous donc qu'il s'agit de la même personne.

@@ -705,3 +705,91 @@ class TestMemberAddedBroadcast:
             if other_client:
                 await other_client.disconnect()
             await node.stop()
+
+
+
+class _CapturingClient(CellClient):
+    """Keeps every packet the node sends (MEMBER_REMOVED and ACK payloads are checked raw)."""
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.packets: list = []
+
+    async def _dispatch(self, pkt):
+        self.packets.append(pkt)
+        await super()._dispatch(pkt)
+
+
+class TestMemberRemoved:
+    """Administrator deletes a cell (2026-11-23): connected home cells get a node-originated
+    MEMBER_REMOVED, and a later message to the deleted cell is answered "failed" with
+    reason "removed" — the app shows "identity deleted" instead of offering to resend forever.
+    A cell that never existed still gets a plain "failed" (no reason), like a block."""
+
+    async def _acks(self, client):
+        out = []
+        for p in client.packets:
+            if p.type == T.ACK:
+                out.append(decode_payload(p.payload))
+        return out
+
+    async def test_announce_reaches_connected_members_not_the_removed_one(self, tmp_path):
+        a_id, gone_id = CellIdentity.generate("A"), CellIdentity.generate("Gone")
+        node = await make_admin_node(tmp_path, 72)
+        await node.start()
+        a = gone = None
+        try:
+            for i in (a_id, gone_id):
+                await node.storage._admit_cell(i.cell_id, "test")
+            a = _CapturingClient(a_id); await a.connect(addr_of(node))
+            gone = _CapturingClient(gone_id); await gone.connect(addr_of(node))
+            await asyncio.sleep(0.15)
+
+            await node.storage.delete_cell(gone_id.cell_id)
+            await node.announce_member_removed(gone_id.cell_id)
+            await asyncio.sleep(0.15)
+
+            got = [decode_payload(p.payload) for p in a.packets if p.type == T.MEMBER_REMOVED]
+            assert got == [{"cell_id": gone_id.cell_id}]
+            assert not [p for p in gone.packets if p.type == T.MEMBER_REMOVED]
+            assert await node.storage.is_cell_removed(gone_id.cell_id)
+        finally:
+            for c in (a, gone):
+                if c:
+                    await c.disconnect()
+            await node.stop()
+
+    async def test_message_to_removed_cell_is_failed_removed(self, tmp_path):
+        a_id, gone_id = CellIdentity.generate("A"), CellIdentity.generate("Gone")
+        never_id = CellIdentity.generate("Never")
+        node = await make_admin_node(tmp_path, 73)
+        await node.start()
+        a = None
+        try:
+            await node.storage._admit_cell(a_id.cell_id, "test")
+            a = _CapturingClient(a_id); await a.connect(addr_of(node))
+            await asyncio.sleep(0.1)
+            await node.storage.mark_cell_removed(gone_id.cell_id)
+
+            m1 = await a.send(gone_id.cell_id, node.identity.node_id, gone_id.encryption.public, b"hi")
+            m2 = await a.send(never_id.cell_id, node.identity.node_id, never_id.encryption.public, b"hi")
+            await asyncio.sleep(0.2)
+
+            acks = {d["message_id"]: d for d in await self._acks(a) if d.get("status") == "failed"}
+            assert acks[m1].get("reason") == "removed"
+            assert "reason" not in acks[m2]
+        finally:
+            if a:
+                await a.disconnect()
+            await node.stop()
+
+    async def test_registering_again_clears_removed(self, tmp_path):
+        node = await make_admin_node(tmp_path, 74)
+        cid = CellIdentity.generate("Back")
+        await node.storage.mark_cell_removed(cid.cell_id)
+        await node.storage.register_cell(cid.cell_id, cid.signing.public, cid.encryption.public)
+        assert not await node.storage.is_cell_removed(cid.cell_id)
+
+    def test_admin_delete_handler_announces(self):
+        import inspect
+        from node.admin import AdminServer
+        assert "announce_member_removed(cell_id)" in inspect.getsource(AdminServer._handle_delete_cell)

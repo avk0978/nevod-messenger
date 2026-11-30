@@ -36,8 +36,11 @@ Solo reimpostando l'identità: **Profilo → Reimposta identità…**, poi apri 
 
 ## Connessione
 
-**Sopra il campo di testo della chat c'è «Nessuna connessione» o a lungo «Connessione…», e non si riesce a inviare.**
-Controlla internet: apri un qualsiasi sito. Se usi una VPN, prova a disattivarla o a cambiare server. Passa dal Wi-Fi alla rete cellulare o viceversa. Se non serve, forse il tuo nodo è temporaneamente irraggiungibile: aspetta qualche minuto; se sei su un nodo privato, avvisa il suo amministratore.
+**Nelle Chat o sopra il campo di testo c'è «Nessuna connessione a internet» o a lungo «Connessione…», e non si riesce a inviare.**
+«Nessuna connessione a internet» vuol dire che il telefono non ha rete. Se «Connessione…» dura a lungo, controlla internet: apri un qualsiasi sito. Se usi una VPN, prova a disattivarla o a cambiare server. Passa dal Wi-Fi alla rete cellulare o viceversa. Se non serve, forse il tuo nodo è temporaneamente irraggiungibile: aspetta qualche minuto; se sei su un nodo privato, avvisa il suo amministratore.
+
+**Dopo il riavvio del telefono Nevod mostra solo un indicatore di caricamento.**
+Finché il telefono non viene sbloccato dopo l'accensione, iOS non permette all'app di leggere chiavi e conversazioni. Nevod aspetta e non cambia nulla. Sblocca il telefono: tutto si carica da solo. Una chiamata arrivata prima dello sblocco compare in **Chiamate**.
 
 **Le notifiche non arrivano quando Nevod è chiuso.**
 - **Impostazioni dell'iPhone → Nevod → Notifiche**: devono essere consentite.
@@ -62,6 +65,9 @@ Al momento dell'invio non c'era connessione. Tocca questa riga quando la conness
 
 **«Impossibile salvare il file: spazio esaurito».**
 I file ricevuti occupano spazio sul telefono entro la quota di Nevod. Aumentala: **Profilo → Spazio di archiviazione → Quota**, oppure elimina le chat che non ti servono (nell'elenco delle chat scorri verso sinistra → **Elimina**).
+
+**L'altra persona non vede il mio avatar.**
+Il tuo avatar va solo alle persone in **I miei contatti**. Aggiungila ai contatti e l'avatar parte subito. Maggiori dettagli in [Contatti](../contacts/).
 
 ## Assistenti IA
 

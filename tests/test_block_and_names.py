@@ -84,7 +84,7 @@ class TestRouterDropsBlocked:
             n.apns = FakeApns()
             await n.storage.set_blocked(recipient, sender, True)
 
-            for t in (T.MSG, T.MSG_SILENT, T.REACT, T.VCALL_OFFER, T.VCALL_SIGNAL):
+            for t in (T.MSG, T.MSG_SILENT, T.REACT, T.SIGNAL, T.VCALL_OFFER, T.VCALL_SIGNAL):
                 await n.router.route(Packet(type=t, payload=b"blob",
                                             from_addr=f"{sender}@{n.identity.node_id}",
                                             to_addr=f"{recipient}@ghost_node_id"))

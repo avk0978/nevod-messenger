@@ -28,7 +28,35 @@ Les assistants IA de Nevod n'ont pas d'accès payant propre à Claude, ChatGPT o
 
 C'est prêt : vous pouvez écrire au bot. Pour changer de fournisseur ou de clé, utilisez le bouton **Modifier** dans la discussion avec le bot. Une clé par fournisseur sert pour tous les bots : si une clé est déjà enregistrée, l'app propose **Utiliser la clé enregistrée**.
 
-**Toutes les clés enregistrées** : **Profil → Sécurité → Clés d'IA**. **Supprimer la clé** s'y trouve aussi.
+## Photos, messages vocaux et vidéos
+
+Vous pouvez envoyer à un assistant IA autre chose que du texte. **⊕ → Photo ou vidéo** et le micro fonctionnent dans la discussion avec un bot comme avec une personne.
+
+| Quoi | Claude | ChatGPT | Gemini |
+|---|---|---|---|
+| Photo | ✓ | ✓ | ✓ |
+| Message vocal (jusqu'à 10 minutes) | — | ✓ | ✓ |
+| Vidéo (jusqu'à 50 Mo) | — | — | ✓ |
+
+À un message vocal, le bot répond ainsi : d'abord « Reconnu : … » — ce qu'il a entendu —, puis la réponse en dessous. Si votre fournisseur ne comprend pas ce type de message, le bot vous dit de quel fournisseur il faut la clé. Les documents ne peuvent pas être envoyés à un bot via **Fichier**.
+
+Le bot se souvient de la dernière photo pendant 10 minutes : vous pouvez poser d'autres questions à son sujet sans la renvoyer.
+
+## Comment le bot répond
+
+- Le bot répond dans la langue de l'app, sauf si vous en demandez une autre. Le traducteur Tolmach traduit vers la langue de l'app, et un texte qui est déjà dans cette langue, vers l'anglais.
+- Pendant que le bot prépare sa réponse, le haut de la discussion affiche « écrit… ».
+- Les réponses de l'IA peuvent prendre du temps, surtout aux messages vocaux et aux vidéos avec une clé gratuite. Si le fournisseur n'a pas répondu dans le délai choisi, le bot indique que le fournisseur d'IA ne répond pas.
+
+## Réglages des bots d'IA
+
+**Profil → Sécurité → Réglages des bots d'IA**. Le délai d'attente et la limite de jetons peuvent aussi être modifiés dans la fenêtre de la clé, dans la discussion avec le bot (bouton **Modifier**).
+
+- **Clés enregistrées.** Balayez une clé vers la gauche → **Supprimer la clé**.
+- **Attendre la réponse** — 1, 3, 5 ou 10 minutes : combien de temps le bot attend la réponse du fournisseur.
+- **Limite de jetons par réponse** — de 1000 à 16 000, 8000 par défaut. La réflexion du modèle et sa réponse partagent cette limite. Si une réponse n'y tient pas, le bot le dit : augmentez la limite. Une limite plus élevée peut coûter plus cher avec votre clé.
+
+Les réglages sont communs à tous les bots et sont enregistrés aussitôt.
 
 ## Combien ça coûte
 
@@ -40,6 +68,8 @@ C'est là que réside la différence avec une conversation ordinaire.
 
 - **Votre clé** n'est conservée que sur votre téléphone. À chaque message, elle part chiffrée vers le bot ; le bot l'utilise pour une requête au fournisseur et ne la conserve pas.
 - **Vos messages au bot** sont déchiffrés par le nœud sur lequel tourne le bot et transmis au fournisseur choisi, sans quoi l'IA ne pourrait pas répondre. **Le fournisseur (Anthropic, OpenAI ou Google) voit votre conversation avec le bot** et la traite selon ses propres règles.
+- **Les photos, messages vocaux et vidéos** ne sont gardés par le bot dans un fichier temporaire que jusqu'à sa réponse. Pour Gemini, une vidéo est déposée pendant ce temps dans le stockage de Google et supprimée après la réponse. Le bot garde la dernière photo en mémoire jusqu'à 10 minutes et ne l'écrit jamais sur disque.
+- Avec la clé, l'app indique au bot la langue de l'app, pour qu'il réponde dans cette langue.
 - Entre personnes, rien ne change : les conversations entre personnes ne sont visibles ni par les nœuds ni par les fournisseurs d'IA.
 
 N'envoyez donc pas aux bots IA ce que vous ne voulez pas montrer au fournisseur : mots de passe, numéros de carte, données personnelles d'autrui. Plus de détails dans la [Politique de confidentialité](../../privacy/), section 5.

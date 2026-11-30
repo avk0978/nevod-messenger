@@ -34,7 +34,7 @@ from .protocol import (Packet, T, pack, unpack, encode_payload, decode_payload,
                         make_node_register, make_node_cert, make_push_relay_request,
                         make_node_list_response, make_reachability_probe,
                         make_reachability_result, make_node_cells_response,
-                        make_join_request_ack, make_join_request_resolved,
+                        make_join_request_ack, make_join_request_resolved, make_member_removed,
                         node_admin_message)
 from .crypto import sign
 from . import push as _push
@@ -50,6 +50,18 @@ RESUMABLE_CHUNK_PREFIX = "u-r-"
 # app in English, so the administrator writes to them in English (the panel says so).
 CELL_LANGS = ("en", "uk", "ru", "de", "tr", "es", "it", "fr")
 _LANG_CODE = re.compile(r"^[a-z]{2,3}$")
+
+
+# "1.4 (290)": CFBundleShortVersionString + " (" + CFBundleVersion + ")" (WORK_PLAN 23).
+_APP_VERSION = re.compile(r"^[0-9][0-9A-Za-z.\-]{0,15}( \([0-9]{1,8}\))?$")
+
+
+def cell_app_version(value) -> str:
+    """cell_register's "app_version" as stored (app 1.4+, WORK_PLAN 23 — for the administrator:
+    which app versions the members run). Anything else, and no field (app before 1.4) → ''
+    (shown as "—"). Only shown, never used to refuse a cell (user decision 2026-11-12)."""
+    v = str(value or "").strip()
+    return v if _APP_VERSION.match(v) else ""
 
 
 def cell_lang(value) -> str:
@@ -448,6 +460,10 @@ class Node:
         elif t == T.VCALL_SIGNAL:
             await self.router.route(pkt)
 
+        elif t == T.TYPING:
+            if not self._is_service_address(pkt.to_addr):
+                await self.router.route(pkt)
+
         elif t == T.ACK:
             # Confirm delivery — remove from inflight tracking. This bookkeeping must
             # run regardless of where the ACK is headed (it's about the SENDER's own
@@ -467,9 +483,9 @@ class Node:
             if not self._is_service_address(pkt.to_addr):
                 await self.router.route(pkt)
 
-        elif t == T.REACT:
-            # No inflight-tracking hook needed (unlike ACK) — a reaction isn't correlated
-            # against a pending send, it's just routed straight through like anything else.
+        elif t == T.REACT or t == T.SIGNAL:
+            # No inflight-tracking hook needed (unlike ACK) — a reaction or signal isn't
+            # correlated against a pending send, it's just routed straight through.
             if not self._is_service_address(pkt.to_addr):
                 await self.router.route(pkt)
 
@@ -778,6 +794,8 @@ class Node:
             # App 1.3+: the interface language, for the administrator (see CellEntry.lang).
             # The real phone language, also outside the app's 8 (see cell_lang).
             lang = cell_lang(data.get("lang"))
+            # App 1.4+: "1.4 (290)", shown in the admin panel (WORK_PLAN 23).
+            app_version = cell_app_version(data.get("app_version"))
         except Exception:
             return
 
@@ -841,7 +859,7 @@ class Node:
             return
 
         is_new = await self.storage.register_cell(
-            cell_id, signing_pub, enc_pub, is_home, display_name, lang)
+            cell_id, signing_pub, enc_pub, is_home, display_name, lang, app_version)
         await self.storage.update_presence(
             cell_id,
             home_node_id=self.identity.node_id,
@@ -935,6 +953,26 @@ class Node:
             except ValueError:
                 log.warning("registrar: admin_cell_id %s has no enc_pubkey here, skipping",
                             admin_id[:8])
+
+    async def announce_member_removed(self, removed_cell_id: str):
+        """The administrator deleted a home cell: remember it (storage.removed_cells, so a
+        later message to it is answered "failed"/"removed") and tell every connected home cell
+        with a node-originated MEMBER_REMOVED, so a contact pointing at it turns "identity
+        deleted" at once (device test 2026-11-22: the old chat kept offering to resend into a
+        deleted cell). Node-originated: a cell can't forge this type, the node never routes it.
+        Reveals nothing a member couldn't already see in the member list."""
+        await self.storage.mark_cell_removed(removed_cell_id)
+        for conn in await self.transport.connections.all():
+            if conn.peer_node_id == removed_cell_id:
+                continue
+            cell = await self.storage.get_cell(conn.peer_node_id)
+            if not cell or not cell.is_home:
+                continue
+            try:
+                await self.transport.send_via(
+                    conn, make_member_removed(self.identity.node_id, conn.peer_node_id, removed_cell_id))
+            except Exception:
+                pass
 
     async def _broadcast_member_added(self, new_cell_id: str):
         """A brand-new home cell just registered — nudge every OTHER currently-

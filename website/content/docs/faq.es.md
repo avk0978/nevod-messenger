@@ -36,8 +36,11 @@ Solo restableciendo la identidad: **Perfil → Restablecer identidad…** y lueg
 
 ## Conexión
 
-**Encima del campo de texto del chat pone «Sin conexión» o «Conectando…» durante mucho tiempo, y no puedes enviar.**
-Comprueba tu conexión a internet: abre cualquier web. Si usas una VPN, prueba a desactivarla o a cambiar de servidor. Cambia entre Wi-Fi y datos móviles. Si no sirve, puede que tu nodo no esté disponible temporalmente: espera unos minutos; si estás en un nodo privado, avisa a su administrador.
+**En Chats o encima del campo de texto pone «Sin internet» o «Conectando…» durante mucho tiempo, y no puedes enviar.**
+«Sin internet» significa que el teléfono no tiene red. Si «Conectando…» dura mucho, comprueba tu conexión a internet: abre cualquier web. Si usas una VPN, prueba a desactivarla o a cambiar de servidor. Cambia entre Wi-Fi y datos móviles. Si no sirve, puede que tu nodo no esté disponible temporalmente: espera unos minutos; si estás en un nodo privado, avisa a su administrador.
+
+**Después de reiniciar el teléfono, Nevod solo muestra un indicador de carga.**
+Hasta que el teléfono se desbloquea tras encenderlo, iOS no deja a la app leer sus claves y conversaciones. Nevod espera y no cambia nada. Desbloquea el teléfono: todo se carga solo. Una llamada que llegó antes del desbloqueo aparece en **Llamadas**.
 
 **No llegan notificaciones con Nevod cerrado.**
 - **Ajustes del iPhone → Nevod → Notificaciones**: deben estar permitidas.
@@ -62,6 +65,9 @@ No había conexión al enviarlo. Toca esa línea cuando vuelva la conexión.
 
 **«No se pudo guardar el archivo: almacenamiento lleno».**
 Los archivos recibidos ocupan espacio en el teléfono dentro de la cuota de Nevod. Auméntala: **Perfil → Almacenamiento → Cuota**, o elimina chats que no necesites (en la lista de chats, desliza a la izquierda → **Eliminar**).
+
+**La otra persona no ve mi avatar.**
+Tu avatar solo se envía a las personas de **Mis contactos**. Añádela a tus contactos y el avatar se enviará enseguida. Más en [Contactos](../contacts/).
 
 ## Asistentes de IA
 

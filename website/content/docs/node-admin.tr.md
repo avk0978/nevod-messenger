@@ -17,6 +17,7 @@ Düğüme kayıtlı tüm hücrelerin (kullanıcılar ve botlar) listesi.
 | Ad | Bu hücre için kendi notunuz — yalnızca siz, panelde görürsünüz. Yazın ve ✓ ya da Enter'a basın. Kullanıcının kendi seçtiği adı değiştirmez. |
 | `cell_id` | Hücrenin kimliği. Tamamı ipucu balonunda. |
 | Dil | Kullanıcının telefon dili — ona bu dilde yazın. "Magyar → English": Nevod’da bu dil yok, kişi uygulamayı İngilizce görür — İngilizce yazın. "—": 1.3’ten eski uygulama. |
+| Sürüm | Kullanıcının uygulama sürümü, örneğin "1.4 (290)". "—" — 1.4'ten eski bir uygulama. |
 | Durum | Çevrimiçi veya çevrimdışı — uygulamanın şu anda bağlı olup olmadığı. |
 | Arabellek | Kullanıcının çevrimiçi olmasını bekleyenler (72 saate kadar saklanır): **msg** — mesajlar ve dosya parçaları, **hizmet** — "teslim edildi/okundu" işaretleri, tepkiler ve sinyaller. Hizmet öğeleri kişi uygulamayı açtığında ulaşır. |
 | Kayıt | Hücrenin ne zaman kaydolduğu. |
@@ -25,7 +26,7 @@ Tablonun altında — **Üyelerin dilleri**: her dili kaç kişinin kullandığ�
 
 Düğmeler:
 
-- Satırdaki **✕** — hücreyi silmek. Bu, kabulünü tamamen iptal eder: kayıt, teslim edilmemiş mesajlar ve bildirim belirteçleri silinir, ad serbest kalır. Geri dönmek için kişinin yeni bir davet koduna veya yeni bir isteğe ihtiyacı olur. Düğüm hücreleri asla kendiliğinden silmez — yalnızca siz silersiniz.
+- Satırdaki **✕** — hücreyi silmek. Bu, kabulünü tamamen iptal eder: kayıt, teslim edilmemiş mesajlar ve bildirim belirteçleri silinir, ad serbest kalır. Geri dönmek için kişinin yeni bir davet koduna veya yeni bir isteğe ihtiyacı olur. Düğüm hücreleri asla kendiliğinden silmez — yalnızca siz silersiniz. Bu kişiyi kişilerinde bulunduran düğüm üyeleri onda "Kimlik silindi" işaretini görür.
 - **Kayıtları sıfırla** — tüm hücreler bir sonraki bağlantıda yeniden kaydolur; kodu yeniden girmek gerekmez.
 - **Tam sıfırlama** — geri alınamaz: tüm üyelerin bir davet koduyla yeniden giriş yapması gerekir. Uygulamada yalnızca taşınırken veya düğümün üyeleri tamamen değişirken gerekir.
 
@@ -91,7 +92,7 @@ Bu listeyi kimin göreceği "Ayarlar" → "Yayınlanan hücrelerin görünürlü
 
 Doğrudan düğümün içinde çalışan ve Claude, ChatGPT veya Gemini aracılığıyla **kullanıcının anahtarıyla** yanıt veren yapay zekâ botları: kişi anahtarını botla sohbette ekler, anahtar her mesajla gelir ve bot tarafından saklanmaz. Düğümün kendi anahtarları yoktur ve yapay zekâ için ödeme yapmaz.
 
-**Bot ekle** — bir ad, açıklama, model için bir talimat ve sağlayıcıları belirleyin ya da hazır bir şablon alın (AI Assistant, çevirmen Tolmach) ve düzenleyin. Etkin bir bot, düğümün kullanıcılarına "Bu düğümde" listesinde görünür. Devre dışı bırakılan bot durdurulur ve gizlenir, adını korur. Silme kalıcıdır: botun anahtarları ve adı silinir, yazışmalar kullanıcılarda kalır.
+**Bot ekle** — bir ad, açıklama, model için bir talimat ve sağlayıcıları belirleyin ya da hazır bir şablon alın (AI Assistant, çevirmen Tolmach) ve düzenleyin. Etkin bir bot, düğümün kullanıcılarına "Bu düğümde" listesinde görünür. Devre dışı bırakılan bot durdurulur ve gizlenir, adını korur. Silme kalıcıdır: botun anahtarları ve adı silinir, yazışmalar kullanıcılarda kalır. Botlar metin, fotoğraf, sesli mesaj ve video alır (hangisini alacağı kullanıcının sağlayıcısına bağlıdır) ve kullanıcının uygulamasının dilinde yanıt verir.
 
 > Bir yapay zekâ botuyla yazışmaları düğümünüzdeki kod çözer ve seçilen sağlayıcıya iletir. Kullanıcılar bu konuda [Gizlilik Politikası](../../privacy/) (5. bölüm) ile uyarılır. Yapay zekâ botlarını açarsanız, düğüm sahibi olarak bu aktarıma siz de katılırsınız.
 

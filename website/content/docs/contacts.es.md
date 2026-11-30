@@ -35,6 +35,15 @@ La pestaña **Contactos** tiene dos listas:
 
 Qué muestra «En este nodo» lo decide cada nodo. En un nodo privado de una familia u organización suelen verse todos los miembros. En un nodo público como Nevod Open los miembros no se ven entre sí: la lista muestra solo la administración del nodo y los bots.
 
+## Tu avatar
+
+El avatar se pone en **Perfil → Avatar**. La app reduce la foto y la envía **solo a las personas de «Mis contactos»**, las que añadiste tú. Así, tu foto solo la ven quienes tú elegiste.
+
+- Quien no esté en tus contactos no recibe tu avatar y ve en su lugar el icono predeterminado, aunque os escribáis. Esto incluye a los miembros de la lista «En este nodo» y a las personas que te escribieron primero.
+- Para que alguien vea tu avatar, añádelo a «Mis contactos». El avatar se envía enseguida o, si no estás conectado, en tu próxima conexión.
+- Un avatar nuevo vuelve a enviarse a todos tus contactos. A los bloqueados no se les envía.
+- Verás el avatar de la otra persona solo cuando ella te añada a sus contactos.
+
 ## Personas de otros nodos
 
 A alguien de otro nodo se le añade igual, por su tarjeta: en ella figura su nodo de origen y los mensajes van allí. No necesitas cambiarte a su nodo. Si te enviaron una **invitación** a otro nodo pero solo quieres chatear, pide una tarjeta en su lugar.
@@ -53,4 +62,6 @@ Abre el chat con la persona y toca el engranaje arriba a la derecha: se abren lo
 
 **Eliminar un contacto:** en la pestaña **Contactos**, desliza la fila a la izquierda → **Eliminar**. La conversación se conserva. Si la persona es miembro de tu nodo, en lugar de «Eliminar» verás **Mover a «En este nodo»**: simplemente vuelve a la lista de miembros del nodo.
 
-> Si un contacto muestra **Identidad eliminada**, esa persona restableció su identidad o la eliminaron del nodo. Escribir a la tarjeta antigua no sirve: pide una nueva.
+> Si un contacto muestra **Identidad eliminada**, esa persona restableció su identidad o la eliminó el administrador del nodo. Escribir o llamar a la tarjeta antigua no sirve de nada: pide una nueva.
+
+Si la persona ha vuelto con una identidad nueva, la conversación antigua se puede mover al contacto nuevo: en el chat con el contacto antiguo abre los ajustes del chat → **Mover la conversación a otro contacto…** → elige el contacto nuevo y confirma. Se mueven los mensajes con fotos y archivos, el historial de llamadas y el ajuste de notificaciones; el contacto antiguo se elimina. Un chat con contraseña ábrelo primero y quítale la contraseña. La conversación solo se mueve a mano: cualquiera puede registrarse con el nombre antiguo, así que asegúrate de que es la misma persona.

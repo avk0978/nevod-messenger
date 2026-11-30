@@ -10,6 +10,10 @@ Mesajınızı sohbetin altındaki **Mesaj** alanına yazın ve mavi oka dokunun.
 
 Karşınızdaki çevrimdışıysa mesaj 72 saate kadar düğümde onu bekler ve bağlandığı anda teslim edilir.
 
+Karşınızdaki size yazarken sohbetin üstünde adının altında "yazıyor…", yazışmanın altında ise üç noktalı bir balon görünür. Her günün ilk mesajının üstünde tarih vardır: "Bugün", "Dün" ya da tarih.
+
+Bağlantı durumu **Sohbetler**'de görünür: yeşil nokta — bağlı; dönen simgeyle "Bağlanıyor…" — uygulama düğüme bağlanıyor; "İnternet yok" — telefonun ağı yok. Bağlantı yokken aynısı sohbette mesaj alanının üstünde de yazar.
+
 ## Simgelerin anlamı
 
 | Simge | Anlamı |
@@ -31,7 +35,7 @@ Giriş alanının solundaki **⊕**'ya dokunun:
 
 Göndermeden önce ne olur:
 
-- **fotoğraflar** uzun kenarı 1280 piksel olacak şekilde küçültülür — böylece hızlı gider ve karşı tarafta yer kaplamaz;
+- **fotoğraflar** uzun kenarı 1920 piksel olacak şekilde küçültülür — böylece hızlı gider ve karşı tarafta yer kaplamaz;
 - arşivdeki **videolar** MP4 720p'ye sıkıştırılır. Klip bundan sonra da 50 MB'tan büyükse uygulama daha düşük bir kalite dener;
 - **dosyalar** olduğu gibi gönderilir.
 
@@ -42,6 +46,18 @@ Büyük bir dosya parçalar hâlinde gönderilir ve ilerlemeyi mesajın altında
 Sohbetteki mesajlar gönderdiğiniz sırayla ulaşır: bir fotoğraf veya videodan sonra gönderilen açıklama ya da sesli yorum ondan sonra gelir.
 
 > Büyük bir dosya gönderilirken Nevod'u kapatmayın ve telefonu uzun süre kilitli bırakmayın: iOS arka plandaki bir uygulamayı bir süre sonra durdurur ve gönderim ancak Nevod'u yeniden açtığınızda devam eder.
+
+## Başka bir uygulamadan gönderme
+
+Fotoğraf, video, dosya, bağlantı ya da metni doğrudan başka bir uygulamadan — Fotoğraflar, Dosyalar, Safari vb. — Nevod'a gönderebilirsiniz:
+
+1. **Paylaş**'a dokunun ve **Nevod**'u seçin (listede yoksa — **Diğer** ve Nevod'u açın).
+2. Bir kişi seçin — listede arama vardır.
+3. "Nevod'u açtığınızda gönderilecek" görünür → **Tamam**.
+
+Nevod'u açın — her şey seçilen kişiye gider ve onunla sohbet açılır. Bir seferde bir kişiye en fazla 10 fotoğraf ve video ya da en fazla 10 dosya gönderebilirsiniz. 50 MB'tan büyük dosya gönderilmez — pencere bunu önceden söyler.
+
+## Açma ve kaydetme
 
 Alınan bir fotoğrafı, videoyu veya dosyayı **açmak** için ona dokunun. **Kaydetmek** veya iletmek için — uzun basın → **Paylaş**.
 

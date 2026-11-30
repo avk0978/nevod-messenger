@@ -36,8 +36,11 @@ Uniquement en réinitialisant l'identité : **Profil → Réinitialiser l'identi
 
 ## Connexion
 
-**Au-dessus du champ de saisie, la discussion affiche « Pas de connexion » ou longtemps « Connexion… », et rien ne part.**
-Vérifiez votre connexion Internet : ouvrez n'importe quel site. Si vous utilisez un VPN, essayez de le désactiver ou de changer de serveur. Passez du Wi-Fi aux données mobiles ou inversement. Si cela n'aide pas, votre nœud est peut-être momentanément indisponible : patientez quelques minutes ; si vous êtes sur un nœud privé, prévenez son administrateur.
+**Dans Discussions ou au-dessus du champ de saisie, « Pas d'internet » ou longtemps « Connexion… » s'affiche, et rien ne part.**
+« Pas d'internet » signifie que le téléphone n'a pas de réseau. Si « Connexion… » dure longtemps, vérifiez votre connexion Internet : ouvrez n'importe quel site. Si vous utilisez un VPN, essayez de le désactiver ou de changer de serveur. Passez du Wi-Fi aux données mobiles ou inversement. Si cela n'aide pas, votre nœud est peut-être momentanément indisponible : patientez quelques minutes ; si vous êtes sur un nœud privé, prévenez son administrateur.
+
+**Après un redémarrage du téléphone, Nevod n'affiche qu'un indicateur de chargement.**
+Tant que le téléphone n'a pas été déverrouillé après l'allumage, iOS ne laisse pas l'app lire ses clés et ses conversations. Nevod attend et ne change rien. Déverrouillez le téléphone : tout se charge tout seul. Un appel reçu avant le déverrouillage apparaît dans **Appels**.
 
 **Les notifications n'arrivent pas quand Nevod est fermé.**
 - **Réglages de l'iPhone → Nevod → Notifications** : elles doivent être autorisées.
@@ -62,6 +65,9 @@ Il n'y avait pas de connexion au moment de l'envoi. Touchez cette ligne quand la
 
 **« Impossible d'enregistrer le fichier : stockage plein ».**
 Les fichiers reçus occupent de la place sur le téléphone, dans la limite du quota de Nevod. Augmentez-le : **Profil → Stockage → Quota**, ou supprimez les discussions inutiles (dans la liste des discussions, balayez vers la gauche → **Supprimer**).
+
+**Mon interlocuteur ne voit pas mon avatar.**
+Votre avatar n'est envoyé qu'aux personnes de **Mes contacts**. Ajoutez-la à vos contacts et l'avatar part tout de suite. Plus de détails dans [Contacts](../contacts/).
 
 ## Assistants IA
 

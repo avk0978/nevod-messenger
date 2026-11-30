@@ -174,7 +174,7 @@ struct ProfileView: View {
                     Toggle("Звонки только от контактов", isOn: $store.callsOnlyFromContacts)
                     Toggle("Картинки от незнакомых — по нажатию", isOn: $store.strangerMediaOnTap)
                     NavigationLink("Заблокированные") { BlockedUsersView() }
-                    NavigationLink("AI keys") { AIKeysView() }
+                    NavigationLink("AI bot settings") { AIKeysView() }
                     Link("Условия использования", destination: NevodLinks.terms)
                     Link("Конфиденциальность", destination: NevodLinks.privacy)
                     Button {
@@ -254,9 +254,8 @@ struct ProfileView: View {
             .onChange(of: avatarPickerItem) { _, item in
                 guard let item else { return }
                 Task {
-                    if let data = try? await item.loadTransferable(type: Data.self),
-                       let img = UIImage(data: data) {
-                        await store.setOwnAvatar(img)
+                    if let data = try? await item.loadTransferable(type: Data.self) {
+                        await store.setOwnAvatar(data)
                     }
                     avatarPickerItem = nil
                 }

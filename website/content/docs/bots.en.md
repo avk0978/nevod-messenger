@@ -28,7 +28,35 @@ AI assistants in Nevod have no paid access of their own to Claude, ChatGPT or Ge
 
 Done — you can write to the bot. To change the provider or key, use the **Change** button in the chat with the bot. One key per provider works for all bots: if a key is already saved, the app offers **Use saved key**.
 
-**All saved keys** — **Profile → Security → AI keys**. **Delete key** is there too.
+## Photos, voice messages and videos
+
+You can send an AI assistant more than text. **⊕ → Photo or video** and the microphone work in a bot's chat the same way as with a person.
+
+| What | Claude | ChatGPT | Gemini |
+|---|---|---|---|
+| Photo | ✓ | ✓ | ✓ |
+| Voice message (up to 10 minutes) | — | ✓ | ✓ |
+| Video (up to 50 MB) | — | — | ✓ |
+
+To a voice message the bot answers like this: first "Recognized: …" — what it heard — and the answer below. If your provider doesn't understand such a message, the bot tells you which provider's key it needs. Documents can't be sent to a bot through **File**.
+
+The bot remembers the last photo for 10 minutes: you can ask follow-up questions about it without sending it again.
+
+## How the bot answers
+
+- The bot answers in the app's language unless you ask for another. Tolmach the translator translates into the app's language, and text that is already in it — into English.
+- While the bot prepares an answer, the top of the chat shows "typing…".
+- AI answers can take a while, especially to voice messages and videos with a free key. If the provider hasn't answered within the chosen time, the bot says the AI provider isn't responding.
+
+## AI bot settings
+
+**Profile → Security → AI bot settings**. The waiting time and the token limit can also be changed in the key window in a bot's chat (the **Change** button).
+
+- **Saved keys.** Swipe a key left → **Delete key**.
+- **Wait for the answer** — 1, 3, 5 or 10 minutes: how long the bot waits for the provider's answer.
+- **Answer token limit** — from 1000 to 16,000, 8000 by default. The model's thinking and its answer share this limit. If an answer doesn't fit, the bot says so — raise the limit. A larger limit can cost more on your key.
+
+The settings are shared by all bots and are saved at once.
 
 ## What it costs
 
@@ -40,6 +68,8 @@ This is where it differs from ordinary messaging.
 
 - **Your key** is stored only on your phone. With each message it goes to the bot encrypted; the bot uses it for one request to the provider and doesn't keep it.
 - **Your messages to the bot** are decrypted by the node the bot runs on and passed to the chosen provider — otherwise the AI couldn't answer. **The provider (Anthropic, OpenAI or Google) sees your conversation with the bot** and processes it under its own rules.
+- **Photos, voice messages and videos** are kept by the bot in a temporary file only until it answers. For Gemini, a video is uploaded to Google's storage for that time and deleted after the answer. The bot keeps the last photo in memory for up to 10 minutes and never writes it to disk.
+- Together with the key, the app tells the bot the app's language, so it answers in it.
 - Between people nothing changes: neither nodes nor AI providers see conversations between people.
 
 So don't send AI bots anything you aren't ready to show the provider: passwords, card numbers, other people's personal data. More in the [Privacy Policy](../../privacy/), section 5.

@@ -71,9 +71,7 @@ struct ChatsListView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
-                    Circle()
-                        .fill(store.client?.isConnected == true ? Color.green : Color.red)
-                        .frame(width: 10, height: 10)
+                    ConnectionBadge()
                 }
             }
             .overlay {
@@ -171,6 +169,7 @@ struct ChatRowView: View {
         case .video: return "🎥 " + String(localized: "Видео")
         case .audio: return "🎤 " + String(localized: "Голосовое сообщение")
         case .file:  return "📎 " + (msg.mediaName ?? String(localized: "Файл"))
+        case .capture: return captureLineText(msg.text)
         case .text:
             let plain = (try? AttributedString(markdown: msg.text, options: .init(
                 interpretedSyntax: .inlineOnlyPreservingWhitespace))).map { String($0.characters) } ?? msg.text
@@ -182,5 +181,39 @@ struct ChatRowView: View {
         let all = store.visibleMessages(for: contact.cellId)
         lastMsg = all.last
         unreadCount = all.filter { !$0.fromMe && !$0.readAckSent }.count
+    }
+}
+
+/// Connection to the home node at a glance (WORK_PLAN 29, user decision 2026-11-22): a green
+/// dot while connected; otherwise a capsule that says what is going on, with a spinner while
+/// the app keeps trying — a lone red dot during a long search looked like a frozen app.
+struct ConnectionBadge: View {
+    @EnvironmentObject var store: AppStore
+
+    var body: some View {
+        Group {
+            if store.client?.isConnected == true && store.connectionStatus == "connected" {
+                Circle().fill(Color.green).frame(width: 10, height: 10)
+                    .accessibilityLabel(Text("Подключено"))
+            } else if !store.networkAvailable {
+                Label("Нет интернета", systemImage: "wifi.exclamationmark")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.orange)
+                    .padding(.horizontal, 10).padding(.vertical, 5)
+                    .background(Capsule().fill(Color.orange.opacity(0.15)))
+            } else {
+                HStack(spacing: 6) {
+                    ProgressView().controlSize(.mini)
+                    Text("Подключение…")
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 10).padding(.vertical, 5)
+                .background(Capsule().fill(Color(.systemGray5)))
+            }
+        }
+        .animation(.easeInOut(duration: 0.2), value: store.connectionStatus)
+        .animation(.easeInOut(duration: 0.2), value: store.networkAvailable)
+        .onAppear { store.startNetworkMonitorIfNeeded() }
     }
 }

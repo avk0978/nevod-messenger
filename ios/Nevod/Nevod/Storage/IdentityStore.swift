@@ -16,6 +16,20 @@ enum IdentityStore {
         return try? JSONDecoder().decode(NevdIdentity.self, from: data)
     }
 
+    /// Keychain status of the identity item without decoding it: errSecSuccess = there,
+    /// errSecItemNotFound = genuinely absent (the ONLY case where a new identity may be
+    /// generated), anything else — errSecInteractionNotAllowed before the first unlock after a
+    /// reboot — means "can't tell yet" (incident 2026-11-22: a launch before the first unlock
+    /// read "absent", generated a new identity and the registration was lost).
+    static func keychainStatus() -> OSStatus {
+        let query: [CFString: Any] = [
+            kSecClass: kSecClassGenericPassword, kSecAttrAccount: keychainKey,
+            kSecReturnData: true, kSecMatchLimit: kSecMatchLimitOne,
+        ]
+        var result: AnyObject?
+        return SecItemCopyMatching(query as CFDictionary, &result)
+    }
+
     static func save(_ identity: NevdIdentity) throws {
         let data = try JSONEncoder().encode(identity)
         try keychainSave(key: keychainKey, data: data)
@@ -127,15 +141,26 @@ enum AIKeyStore {
     static func deleteAll() { AIProvider.allCases.forEach(delete) }
 }
 
+// Add, or update in place when the item exists. Was delete-then-add: if the add then failed
+// (e.g. the Keychain not yet available after a reboot) the old item — the identity keys — was
+// already gone.
 private func keychainSave(key: String, data: Data) throws {
     let query: [CFString: Any] = [kSecClass: kSecClassGenericPassword, kSecAttrAccount: key]
-    SecItemDelete(query as CFDictionary)
     let attrs: [CFString: Any] = [
         kSecClass: kSecClassGenericPassword, kSecAttrAccount: key,
         kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
     ]
-    let status = SecItemAdd(attrs as CFDictionary, nil)
-    guard status == errSecSuccess else { throw KeychainError.saveFailed(status) }
+    var status = SecItemAdd(attrs as CFDictionary, nil)
+    if status == errSecDuplicateItem {
+        let update: [CFString: Any] = [
+            kSecValueData: data, kSecAttrAccessible: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
+        ]
+        status = SecItemUpdate(query as CFDictionary, update as CFDictionary)
+    }
+    guard status == errSecSuccess else {
+        nlog("keychain: save \(key) FAILED status=\(status)")
+        throw KeychainError.saveFailed(status)
+    }
 }
 
 // ZKI: the identity keys must never leave this phone — including via the system iCloud /
@@ -190,19 +215,77 @@ final class LocalDefaults: @unchecked Sendable {
     private let lock = NSLock()
     private let url: URL
     private var values: [String: Any]
+    // True while the file exists but can't be read (before the first unlock after a reboot the
+    // file's key isn't available), or while AppStore holds off until the phone is unlocked.
+    // Writes are refused then: writing the in-memory (empty) values would overwrite every
+    // setting on the phone — incident 2026-11-22, the name, contacts and node address were lost
+    // this way. reload() lifts it.
+    private var writesBlocked = false
+
+    /// Whether the settings file exists but can't be opened right now (checked live, not cached:
+    /// AppStore asks again on every unlock until it can).
+    var isUnreadable: Bool {
+        guard FileManager.default.fileExists(atPath: url.path) else { return false }
+        guard let handle = try? FileHandle(forReadingFrom: url) else { return true }
+        try? handle.close()
+        return false
+    }
+    var fileURL: URL { url }
+    var keyCount: Int { lock.withLock { values.count } }
 
     private init() {
         let fm = FileManager.default
         let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? fm.createDirectory(at: support, withIntermediateDirectories: true)
         url = support.appendingPathComponent("nevod-local.plist")
-        if let data = try? Data(contentsOf: url),
-           let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] {
+        values = [:]
+        if readFile() { moveOutOfUserDefaults() }
+    }
+
+    /// Caller holds the lock (or is init). false = the file is there but unreadable → writes
+    /// blocked. A file that reads but doesn't parse is moved aside (never deleted) and the app
+    /// starts from empty settings, as before.
+    @discardableResult
+    private func readFile() -> Bool {
+        guard FileManager.default.fileExists(atPath: url.path) else {
+            values = [:]; writesBlocked = false
+            return true
+        }
+        let data: Data
+        do {
+            data = try Data(contentsOf: url)
+        } catch {
+            values = [:]; writesBlocked = true
+            nlog("LocalDefaults: file exists but can't be read (\(error.localizedDescription)) — writes blocked")
+            return false
+        }
+        if let dict = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any] {
             values = dict
         } else {
+            let aside = url.deletingLastPathComponent()
+                .appendingPathComponent("nevod-local-unreadable-\(Int(Date().timeIntervalSince1970)).plist")
+            try? FileManager.default.moveItem(at: url, to: aside)
+            nlog("LocalDefaults: file didn't parse (\(data.count) bytes) — moved aside to \(aside.lastPathComponent)")
             values = [:]
         }
-        moveOutOfUserDefaults()
+        writesBlocked = false
+        return true
+    }
+
+    /// AppStore found the phone not yet unlocked since the reboot: keep everything off the disk
+    /// until reload().
+    func blockWritesUntilReload() { lock.withLock { writesBlocked = true } }
+
+    /// Re-reads the file once the phone is unlocked. Whatever was set in memory meanwhile is
+    /// dropped — it was based on empty values. Returns false while the file still can't be read.
+    @discardableResult
+    func reload() -> Bool {
+        let ok = lock.withLock { readFile() }
+        if ok {
+            nlog("LocalDefaults: reloaded, \(keyCount) key(s)")
+            moveOutOfUserDefaults()
+        }
+        return ok
     }
 
     func object(forKey key: String) -> Any? { lock.withLock { values[key] } }
@@ -225,6 +308,10 @@ final class LocalDefaults: @unchecked Sendable {
     /// Caller holds the lock. Readable after the first unlock since boot, like UserDefaults —
     /// a call arriving on a locked phone after a cold start must be able to read contacts.
     private func write() -> Bool {
+        guard !writesBlocked else {
+            nlog("LocalDefaults: write refused — settings not loaded yet (phone not unlocked since reboot)")
+            return false
+        }
         do {
             let data = try PropertyListSerialization.data(fromPropertyList: values, format: .binary, options: 0)
             try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
@@ -242,6 +329,7 @@ final class LocalDefaults: @unchecked Sendable {
         }
         guard !legacy.isEmpty else { return }
         lock.withLock {
+            guard !writesBlocked else { return }
             for (key, value) in legacy where values[key] == nil { values[key] = value }
             guard write() else { return }   // keep the UserDefaults copy if the file isn't there
             for key in legacy.keys { ud.removeObject(forKey: key) }
@@ -275,6 +363,17 @@ enum SharedContactNames {
         }
         // The old copy (full contacts in the App Group's UserDefaults, which is backed up).
         UserDefaults(suiteName: group)?.removeObject(forKey: "nevod.contacts")
+    }
+
+    /// cellId → alias as last written. Read once at launch to bring contact names back after the
+    /// app's own settings were lost (AppStore.captureRecoveredAliasesIfNeeded).
+    static func read() -> [String: String] {
+        guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
+              let data = try? Data(contentsOf: dir.appendingPathComponent(fileName)),
+              let entries = try? JSONDecoder().decode([Entry].self, from: data) else { return [:] }
+        var out: [String: String] = [:]
+        for e in entries where !e.alias.isEmpty { out[e.cellId] = e.alias }
+        return out
     }
 
     static func remove() {

@@ -116,6 +116,11 @@ struct ChatSettings: Codable {
     }
     enum MessageType:   String {
         case text, image, audio, file, video
+        // capture: a gray line in the chat, not a bubble — the other person took a screenshot
+        // or started a screen recording (WORK_PLAN 31). text = "screenshot" | "recording" |
+        // "recording_call". Only ever created locally from a "signal" packet, never sent.
+        // Stored as a string, so no schema change; an older build would read it back as .text.
+        case capture
 
         /// Single source of truth for "what kind of bubble does this MIME get" — used on both
         /// the send and receive paths. An older build receiving video/* has no .video case and
@@ -354,6 +359,32 @@ enum AIProvider: String, CaseIterable, Identifiable {
 /// must match node/bot.py byte-for-byte.
 enum AIWire {
     static let keyPrefix = "ai-key:"                    // + provider:key\n, on every message
+    static let langPrefix = "ai-lang:"                  // + app language code\n, right after the key line
+    /// The language the app runs in (one of its 8) — bots answer in it by default (WORK_PLAN 30).
+    static var appLanguage: String { Bundle.main.preferredLocalizations.first ?? "en" }
+    /// The wire-only lines that go in front of what a BYOK bot receives.
+    static func wireLines(provider: String, key: String) -> String {
+        "\(keyPrefix)\(provider):\(key)\n\(langPrefix)\(appLanguage)\n\(waitPrefix)\(waitSeconds)\n"
+            + "\(tokensPrefix)\(tokenLimit)\n"
+    }
+    static let waitPrefix = "ai-wait:"                  // + seconds\n, right after the ai-lang line
+    /// How long the bot waits for the provider's answer — the user's choice (AIWaitPicker),
+    /// one for all bots. A free key can take minutes (2026-11-22/23); the bot clamps 30–900 s.
+    static let waitChoices = [60, 180, 300, 600]
+    private static let waitKey = "nevod.aiWaitSeconds"
+    static var waitSeconds: Int {
+        get { let v = LocalDefaults.shared.integer(forKey: waitKey); return waitChoices.contains(v) ? v : 180 }
+        set { LocalDefaults.shared.set(newValue, forKey: waitKey) }
+    }
+    static let tokensPrefix = "ai-tokens:"              // + n\n, right after the ai-wait line
+    /// The answer's token limit, thinking included — the user's choice (AIWaitPicker), one for
+    /// all bots. 1024 ran out on thinking and the user got "…" (2026-11-27); the bot clamps.
+    static let tokenChoices = [1000, 2000, 4000, 8000, 16000]
+    private static let tokensKey = "nevod.aiTokenLimit"
+    static var tokenLimit: Int {
+        get { let v = LocalDefaults.shared.integer(forKey: tokensKey); return tokenChoices.contains(v) ? v : 8000 }
+        set { LocalDefaults.shared.set(newValue, forKey: tokensKey) }
+    }
     static let checkPrefix = "ai-check:"                // + provider:key, silent
     static let checkResultPrefix = "ai-check-result:"   // + provider:code, silent, from the bot
     static let errorPrefix = "ai-error:"                // + code:provider, silent, from the bot
@@ -581,6 +612,28 @@ enum MediaSafety {
         guard let dest = CGImageDestinationCreateWithData(out as CFMutableData, "public.jpeg" as CFString, 1, nil) else { return nil }
         CGImageDestinationAddImage(dest, thumb, [kCGImageDestinationLossyCompressionQuality: 0.85] as CFDictionary)
         guard CGImageDestinationFinalize(dest) else { return nil }
+        return out as Data
+    }
+
+    /// Our own outgoing picture (photo or avatar) -> JPEG at most `maxPixels` on the long side,
+    /// in real pixels. Replaces UIGraphicsImageRenderer(size:), whose default format draws at the
+    /// screen scale: "1280" came out as 3840 px on an iPhone and 2560 on an iPad (WORK_PLAN 20).
+    /// ImageIO decodes straight to the reduced size (a 48 MP photo is never held in memory whole),
+    /// applies the EXIF orientation, never upscales, and writes no metadata (no GPS, no EXIF).
+    static func downscaledJPEG(data: Data, maxPixels: Int, quality: CGFloat) -> Data? {
+        let opts = [kCGImageSourceShouldCache: false] as CFDictionary
+        guard let src = CGImageSourceCreateWithData(data as CFData, opts),
+              CGImageSourceGetCount(src) >= 1 else { return nil }
+        let thumbOpts: [CFString: Any] = [kCGImageSourceCreateThumbnailFromImageAlways: true,
+                         kCGImageSourceCreateThumbnailWithTransform: true,
+                         kCGImageSourceShouldCacheImmediately: true,
+                         kCGImageSourceThumbnailMaxPixelSize: maxPixels]
+        guard let img = CGImageSourceCreateThumbnailAtIndex(src, 0, thumbOpts as CFDictionary) else { return nil }
+        let out = NSMutableData()
+        guard let dest = CGImageDestinationCreateWithData(out as CFMutableData, "public.jpeg" as CFString, 1, nil) else { return nil }
+        CGImageDestinationAddImage(dest, img, [kCGImageDestinationLossyCompressionQuality: quality] as CFDictionary)
+        guard CGImageDestinationFinalize(dest) else { return nil }
+        nlog("downscaledJPEG \(img.width)x\(img.height) bytes=\(out.length) (source \(data.count))")
         return out as Data
     }
 }

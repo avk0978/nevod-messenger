@@ -24,6 +24,7 @@ struct ChatSettingsSheet: View {
     @State private var reportTarget: ReportTarget? = nil
     @State private var confirmBlock = false
     @State private var idCopied = false
+    @State private var showMergePicker = false
 
     var body: some View {
         NavigationStack {
@@ -80,6 +81,15 @@ struct ChatSettingsSheet: View {
                         Text("Оба пароля должны быть заданы и отличаться друг от друга.")
                     }
                 }
+                // The person's cell is gone (reset or deleted by the node's administrator): their
+                // history can move to the contact they have now (user decision 2026-11-23).
+                if store.isIdentityDeleted(cellId: contact.cellId) {
+                    Section {
+                        Button("Перенести переписку в другой контакт…") { showMergePicker = true }
+                    } footer: {
+                        Text("Если этот человек зарегистрировался заново, перенесите старую переписку в его новый контакт. Делайте это, только если уверены, что это тот же человек.")
+                    }
+                }
                 // App Store Guideline 1.2: report + block reachable from every chat.
                 Section {
                     Button("Пожаловаться") {
@@ -112,6 +122,9 @@ struct ChatSettingsSheet: View {
                 }
             }
             .sheet(item: $reportTarget) { target in ReportSheet(target: target) }
+            .sheet(isPresented: $showMergePicker) {
+                MergeChatPicker(oldContact: contact) { dismiss() }
+            }
             .confirmationDialog("Заблокировать пользователя?", isPresented: $confirmBlock,
                                 titleVisibility: .visible) {
                 Button("Заблокировать", role: .destructive) { store.setBlocked(contact.cellId, true) }
@@ -191,5 +204,78 @@ struct ChatSettingsSheet: View {
         store.updateChatLock(chatId: contact.cellId, isLocked: true)
         unlockPassword = ""; duressPassword = ""
         lockError = nil; showPasswordFields = false
+    }
+}
+
+/// Picks the contact a deleted person's conversation moves to (AppStore.mergeChat): saved
+/// contacts and node members, except deleted ones and the old contact itself. The id prefix is
+/// shown so two people with the same name can be told apart.
+struct MergeChatPicker: View {
+    let oldContact: Contact
+    let onDone: () -> Void
+    @EnvironmentObject var store: AppStore
+    @Environment(\.dismiss) var dismiss
+    @State private var target: Contact?
+    @State private var showLocked = false
+
+    private var candidates: [Contact] {
+        let saved = store.contacts.filter {
+            $0.cellId != oldContact.cellId && !store.isIdentityDeleted(cellId: $0.cellId)
+        }
+        let known = Set(saved.map(\.cellId))
+        let members = store.nodeMembers
+            .filter { $0.cellId != oldContact.cellId && !known.contains($0.cellId) }
+            .map { store.memberAsContact($0) }
+        return (saved + members).sorted {
+            store.displayName(for: $0.cellId).localizedCaseInsensitiveCompare(store.displayName(for: $1.cellId)) == .orderedAscending
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List(candidates) { c in
+                Button { target = c } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(store.displayName(for: c.cellId))
+                        Text(String(c.cellId.prefix(12)) + "…")
+                            .font(.caption.monospaced()).foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .overlay {
+                if candidates.isEmpty {
+                    ContentUnavailableView("Нет контактов, куда можно перенести переписку", systemImage: "person.2")
+                }
+            }
+            .navigationTitle("Куда перенести переписку")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
+            }
+            .alert("Перенести переписку?", isPresented: Binding(
+                get: { target != nil }, set: { if !$0 { target = nil } })) {
+                Button("Перенести") { merge() }
+                Button("Отмена", role: .cancel) { target = nil }
+            } message: {
+                Text("Переписка с «\(store.displayName(for: oldContact.cellId))» будет перенесена в чат с «\(target.map { store.displayName(for: $0.cellId) } ?? "")». Старый контакт будет удалён.")
+            }
+            .alert("Снимите защиту паролем с этого чата, чтобы перенести переписку.", isPresented: $showLocked) {
+                Button("OK", role: .cancel) {}
+            }
+        }
+    }
+
+    private func merge() {
+        guard let t = target else { return }
+        target = nil
+        switch store.mergeChat(from: oldContact.cellId, into: t) {
+        case .done:
+            dismiss()
+            onDone()
+        case .locked:
+            showLocked = true
+        case .nothing:
+            break
+        }
     }
 }

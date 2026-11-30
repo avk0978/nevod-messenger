@@ -10,6 +10,10 @@ Type your message in the **Message** field at the bottom of the chat and tap the
 
 If the other person is offline, the message waits for them on the node for up to 72 hours and is delivered as soon as they connect.
 
+While the other person is writing to you, "typing…" shows under their name at the top of the chat, and a bubble with three dots at the bottom of the conversation. Above the first message of each day there is a date: "Today", "Yesterday" or the date.
+
+The connection status is shown in **Chats**: a green dot — connected; "Connecting…" with a spinner — the app is connecting to the node; "No internet" — the phone has no network. While there is no connection, the same is shown above the message field in a chat.
+
 ## What the icons mean
 
 | Icon | Meaning |
@@ -31,7 +35,7 @@ Tap **⊕** to the left of the input field:
 
 What happens before sending:
 
-- **photos** are scaled down to 1280 pixels on the long side — so they go out fast and don't take up space on the other person's phone;
+- **photos** are scaled down to 1920 pixels on the long side — so they go out fast and don't take up space on the other person's phone;
 - **videos** from the library are compressed to 720p MP4. If the clip is still larger than 50 MB, the app tries a lower quality;
 - **files** are sent as they are.
 
@@ -42,6 +46,18 @@ A large file is sent in parts, and you can see the progress under the message. I
 Messages in a chat arrive in the order you sent them: a caption or voice comment sent after a photo or video arrives after it.
 
 > While a large file is being sent, don't close Nevod or leave the phone locked for long: iOS stops an app in the background after a while, and sending will continue only when you open Nevod again.
+
+## Send from another app
+
+You can send a photo, video, file, link or text to Nevod straight from another app — Photos, Files, Safari and so on:
+
+1. Tap **Share** and choose **Nevod** (if it isn't in the list — **More**, and turn Nevod on).
+2. Choose a contact — the list has a search.
+3. You'll see "It will be sent when you open Nevod" → **Done**.
+
+Open Nevod — everything goes to the chosen contact, and the chat with them opens. At once you can send up to 10 photos and videos or up to 10 files, to one contact. A file over 50 MB won't be sent — the window tells you so in advance.
+
+## Open and save
 
 To **open** a received photo, video or file, tap it. To **save** it or forward it — long-press → **Share**.
 

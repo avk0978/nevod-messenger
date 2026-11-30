@@ -17,6 +17,7 @@ Eine Liste aller Zellen (Nutzer und Bots), die auf dem Node registriert sind.
 | Name | Deine eigene Bezeichnung für diese Zelle — nur du siehst sie, im Panel. Eintippen und ✓ oder Enter drücken. Den vom Nutzer gewählten Namen ändert sie nicht. |
 | `cell_id` | Die Kennung der Zelle. Vollständig im Tooltip. |
 | Sprache | Die Telefonsprache des Nutzers — schreib ihm darin. „Magyar → English“: Nevod hat diese Sprache nicht, die Person sieht die App auf Englisch — schreib auf Englisch. „—“: App älter als 1.3. |
+| Version | Die App-Version des Nutzers, zum Beispiel „1.4 (290)“. „—“ — eine App älter als 1.4. |
 | Status | Online oder offline — ob die App gerade verbunden ist. |
 | Puffer | Was darauf wartet, dass der Nutzer online kommt (bis zu 72 Stunden aufbewahrt): **msg** — Nachrichten und Dateiteile, **Dienst** — „zugestellt/gelesen“-Markierungen, Reaktionen und Signale. Dienstpakete kommen an, wenn die Person die App öffnet. |
 | Registrierung | Wann sich die Zelle registriert hat. |
@@ -25,7 +26,7 @@ Unter der Tabelle — **Sprachen der Mitglieder**: wie viele Personen welche Spr
 
 Tasten:
 
-- **✕** in einer Zeile — die Zelle löschen. Das widerruft ihre Zulassung vollständig: Registrierung, nicht zugestellte Nachrichten und Mitteilungs-Tokens werden gelöscht, der Name wird frei. Um zurückzukommen, braucht die Person einen neuen Einladungscode oder eine neue Anfrage. Der Node löscht Zellen nie selbst — nur du.
+- **✕** in einer Zeile — die Zelle löschen. Das widerruft ihre Zulassung vollständig: Registrierung, nicht zugestellte Nachrichten und Mitteilungs-Tokens werden gelöscht, der Name wird frei. Um zurückzukommen, braucht die Person einen neuen Einladungscode oder eine neue Anfrage. Der Node löscht Zellen nie selbst — nur du. Mitglieder des Nodes, die diese Person in ihren Kontakten haben, sehen bei ihr die Markierung „Identität gelöscht“.
 - **Registrierungen zurücksetzen** — alle Zellen registrieren sich bei der nächsten Verbindung neu; ein Code muss nicht erneut eingegeben werden.
 - **Vollständig zurücksetzen** — unumkehrbar: Alle Mitglieder müssen sich erneut mit einem Einladungscode anmelden. In der Praxis nur nötig beim Umzug oder bei einem kompletten Wechsel der Mitglieder.
 
@@ -91,7 +92,7 @@ Wer diese Liste sieht, legst du unter „Einstellungen“ → „Sichtbarkeit ve
 
 KI-Bots, die direkt im Node laufen und über Claude, ChatGPT oder Gemini **mit dem Schlüssel des Nutzers** antworten: Die Person fügt ihren Schlüssel im Chat mit dem Bot hinzu, der Schlüssel kommt mit jeder Nachricht und wird vom Bot nicht gespeichert. Der Node hat keine eigenen Schlüssel und bezahlt nicht für KI.
 
-**Bot hinzufügen** — leg Name, Beschreibung, eine Anweisung für das Modell und die Anbieter fest oder nimm eine fertige Vorlage (AI Assistant, Tolmach der Übersetzer) und pass sie an. Ein eingeschalteter Bot erscheint bei den Nutzern des Nodes in der Liste „Auf diesem Node“. Ein ausgeschalteter ist gestoppt und verborgen und behält seinen Namen. Löschen ist endgültig: Schlüssel und Name des Bots werden gelöscht, die Unterhaltungen bleiben bei den Nutzern.
+**Bot hinzufügen** — leg Name, Beschreibung, eine Anweisung für das Modell und die Anbieter fest oder nimm eine fertige Vorlage (AI Assistant, Tolmach der Übersetzer) und pass sie an. Ein eingeschalteter Bot erscheint bei den Nutzern des Nodes in der Liste „Auf diesem Node“. Ein ausgeschalteter ist gestoppt und verborgen und behält seinen Namen. Löschen ist endgültig: Schlüssel und Name des Bots werden gelöscht, die Unterhaltungen bleiben bei den Nutzern. Bots nehmen Text, Fotos, Sprachnachrichten und Videos an (was genau, hängt vom Anbieter des Nutzers ab) und antworten in der Sprache der App des Nutzers.
 
 > Unterhaltungen mit einem KI-Bot entschlüsselt Code auf deinem Node und gibt sie an den gewählten Anbieter weiter. Nutzer werden darauf in der [Datenschutzerklärung](../../privacy/) (Abschnitt 5) hingewiesen. Schaltest du KI-Bots ein, bist du als Betreiber des Nodes an dieser Weitergabe beteiligt.
 

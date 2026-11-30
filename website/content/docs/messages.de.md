@@ -10,6 +10,10 @@ Schreib deine Nachricht im Feld **Nachricht** unten im Chat und tippe auf den bl
 
 Ist dein Gesprächspartner offline, wartet die Nachricht bis zu 72 Stunden auf dem Node und wird zugestellt, sobald er sich verbindet.
 
+Während dein Gegenüber dir schreibt, steht unter seinem Namen oben im Chat „schreibt…“, und unten im Verlauf erscheint eine Blase mit drei Punkten. Über der ersten Nachricht jedes Tages steht das Datum: „Heute“, „Gestern“ oder der Tag.
+
+Den Verbindungsstatus siehst du in den **Chats**: grüner Punkt — verbunden; „Verbindung wird hergestellt…“ mit Ladeanzeige — die App verbindet sich mit dem Node; „Kein Internet“ — das Telefon hat kein Netz. Solange keine Verbindung besteht, steht dasselbe über dem Eingabefeld im Chat.
+
 ## Was die Symbole bedeuten
 
 | Symbol | Bedeutung |
@@ -31,7 +35,7 @@ Tippe auf **⊕** links vom Eingabefeld:
 
 Was vor dem Senden passiert:
 
-- **Fotos** werden auf 1280 Pixel an der langen Seite verkleinert — so gehen sie schnell raus und belegen beim Empfänger keinen Platz;
+- **Fotos** werden auf 1920 Pixel an der langen Seite verkleinert — so gehen sie schnell raus und belegen beim Empfänger keinen Platz;
 - **Videos** aus der Mediathek werden in MP4 720p komprimiert. Ist der Clip danach immer noch größer als 50 MB, versucht die App eine geringere Qualität;
 - **Dateien** werden unverändert gesendet.
 
@@ -42,6 +46,18 @@ Eine große Datei wird in Teilen gesendet, und du siehst den Fortschritt unter d
 Nachrichten in einem Chat kommen in der Reihenfolge an, in der du sie gesendet hast: Eine Bildunterschrift oder ein Sprachkommentar nach einem Foto oder Video kommt danach an.
 
 > Während eine große Datei gesendet wird, schließ Nevod nicht und lass das Telefon nicht lange gesperrt: iOS stoppt eine App im Hintergrund nach einer Weile, und das Senden geht erst weiter, wenn du Nevod wieder öffnest.
+
+## Aus einer anderen App senden
+
+Ein Foto, Video, eine Datei, einen Link oder Text kannst du direkt aus einer anderen App an Nevod senden — aus Fotos, Dateien, Safari usw.:
+
+1. Tippe auf **Teilen** und wähle **Nevod** (fehlt es in der Liste — **Mehr** und Nevod einschalten).
+2. Wähle einen Kontakt — die Liste hat eine Suche.
+3. Es erscheint „Wird gesendet, wenn du Nevod öffnest“ → **Fertig**.
+
+Öffne Nevod — alles geht an den gewählten Kontakt, und der Chat mit ihm öffnet sich. Auf einmal kannst du bis zu 10 Fotos und Videos oder bis zu 10 Dateien senden, an einen Kontakt. Eine Datei über 50 MB wird nicht gesendet — das Fenster sagt es dir vorher.
+
+## Öffnen und speichern
 
 Ein empfangenes Foto, Video oder eine Datei **öffnest** du durch Antippen. Zum **Speichern** oder Weiterleiten — lange drücken → **Teilen**.
 

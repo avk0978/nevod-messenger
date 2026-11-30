@@ -12,6 +12,7 @@ struct NodesView: View {
     @State private var isLoading = false
     @State private var searchText = ""
     @State private var showSetup = false
+    @State private var showDiagnostics = false
     @State private var showGuide = false
     @State private var setupAfterGuide = false
     // The first-registration guide (RegistrationGuideView) opens by itself once, on the first
@@ -124,6 +125,13 @@ struct NodesView: View {
                             Label("Как зарегистрироваться", systemImage: "questionmark.circle")
                         }
                     }
+                    // The log can be sent before registering too — after lost settings this
+                    // is the only screen there is (incident 2026-11-22).
+                    ToolbarItem(placement: .topBarLeading) {
+                        Button { showDiagnostics = true } label: {
+                            Label("Диагностика", systemImage: "stethoscope")
+                        }
+                    }
                 }
             }
             .navigationDestination(for: ExploreNode.self) { node in
@@ -132,6 +140,7 @@ struct NodesView: View {
             .refreshable { await refresh() }
             .task { await refresh() }
             .sheet(isPresented: $showSetup) { SetupView() }
+            .sheet(isPresented: $showDiagnostics) { NavigationStack { DiagnosticsView() } }
             .sheet(isPresented: $showGuide, onDismiss: {
                 guideSeen = true
                 if setupAfterGuide { setupAfterGuide = false; showSetup = true }

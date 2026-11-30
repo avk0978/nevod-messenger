@@ -36,8 +36,11 @@ Nur über das Zurücksetzen der Identität: **Profil → Identität zurücksetze
 
 ## Verbindung
 
-**Über dem Eingabefeld steht „Keine Verbindung“ oder lange „Verbindung wird hergestellt…“, und du kannst nichts senden.**
-Prüfe dein Internet: Öffne irgendeine Website. Nutzt du ein VPN, schalte es aus oder wechsle den Server. Wechsle zwischen WLAN und Mobilfunk. Hilft das nicht, ist dein Node vielleicht vorübergehend nicht erreichbar — warte ein paar Minuten; bist du auf einem privaten Node, sag seinem Administrator Bescheid.
+**In den Chats oder über dem Eingabefeld steht „Kein Internet“ oder lange „Verbindung wird hergestellt…“, und du kannst nichts senden.**
+„Kein Internet“ heißt: Das Telefon hat kein Netz. Bei langem „Verbindung wird hergestellt…“ prüfe dein Internet: Öffne irgendeine Website. Nutzt du ein VPN, schalte es aus oder wechsle den Server. Wechsle zwischen WLAN und Mobilfunk. Hilft das nicht, ist dein Node vielleicht vorübergehend nicht erreichbar — warte ein paar Minuten; bist du auf einem privaten Node, sag seinem Administrator Bescheid.
+
+**Nach einem Neustart des Telefons zeigt Nevod nur eine Ladeanzeige.**
+Bis das Telefon nach dem Einschalten entsperrt ist, lässt iOS die App ihre Schlüssel und Chats nicht lesen. Nevod wartet und ändert nichts. Entsperre das Telefon — alles lädt von selbst. Ein Anruf, der vor dem Entsperren kam, erscheint unter **Anrufe**.
 
 **Mitteilungen kommen nicht an, solange Nevod geschlossen ist.**
 - **iPhone-Einstellungen → Nevod → Mitteilungen** — sie müssen erlaubt sein.
@@ -62,6 +65,9 @@ Beim Senden gab es keine Verbindung. Tippe auf diese Zeile, wenn die Verbindung 
 
 **„Datei konnte nicht gespeichert werden: Speicher voll“.**
 Empfangene Dateien belegen auf dem Telefon Platz im Rahmen des Nevod-Kontingents. Erhöhe es: **Profil → Speicher → Kontingent** — oder lösche Chats, die du nicht brauchst (in der Chatliste nach links wischen → **Löschen**).
+
+**Mein Gegenüber sieht meinen Avatar nicht.**
+Dein Avatar geht nur an die Menschen in **Meine Kontakte**. Füge die Person als Kontakt hinzu — der Avatar geht sofort raus. Mehr unter [Kontakte](../contacts/).
 
 ## KI-Assistenten
 

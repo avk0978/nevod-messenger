@@ -153,7 +153,7 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 
 <main class="legal"><div class="wrap">
 <h1>Informativa sulla privacy</h1>
-<p>Versione del 7 novembre 2026. Nevod è sviluppato da Kolpakov Andrey. Domande sui dati: <a href="mailto:privacy@nevod.network">privacy@nevod.network</a>.</p>
+<p>Versione del 27 novembre 2026. Nevod è sviluppato da Kolpakov Andrey. Domande sui dati: <a href="mailto:privacy@nevod.network">privacy@nevod.network</a>.</p>
 <h2>1. In sintesi</h2>
 <p>Nevod è costruito secondo il principio della Zero Knowledge Infrastructure. Il contenuto di messaggi, foto, video, messaggi vocali, file e chiamate è cifrato end-to-end e le chiavi non lasciano mai il tuo dispositivo. Né i nodi della rete né lo sviluppatore possono leggere il contenuto. L'unica eccezione è ciò che scrivi tu stesso ai bot IA: vedi la sezione 5.</p>
 <h2>2. Cosa è conservato sul tuo dispositivo</h2>
@@ -163,6 +163,7 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <ul>
 <li>L'identificativo della tua identità (cell ID) e le tue chiavi pubbliche.</li>
 <li>Il nome visualizzato che scegli e la lingua del tuo telefono (solo la lingua, non il paese), perché l’operatore del nodo possa risponderti nella tua lingua e per sapere quali lingue aggiungere all’app.</li>
+<li>La versione dell’app (per esempio 1.4), perché l’operatore del nodo veda quali versioni usano i membri.</li>
 <li>Token del dispositivo per notifiche push e chiamate.</li>
 <li>Messaggi cifrati fino alla consegna: i messaggi non consegnati vengono eliminati dopo 72 ore.</li>
 <li>Le tue impostazioni di notifica e l'elenco degli utenti bloccati.</li>
@@ -176,8 +177,8 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <p>Un nodo può offrire bot IA, ad esempio un assistente o un traduttore. Un bot di questo tipo risponde tramite il fornitore di IA che scegli tu — Anthropic (Claude), OpenAI (ChatGPT) o Google (Gemini) — con la tua chiave API. Nevod non vende accesso all'IA e non ha chiavi proprie. Puoi usare Nevod anche senza bot.</p>
 <ul>
 <li><b>La tua chiave</b> è conservata solo sul tuo dispositivo, nell'archivio sicuro di iOS, e non passa ad altri dispositivi. Arriva al bot cifrata end-to-end, insieme a ogni messaggio. Il bot la usa solo per quella richiesta e non la salva.</li>
-<li><b>I tuoi messaggi a un bot.</b> Un bot è un partecipante a sé della rete, gestito dall'operatore del nodo su cui è pubblicato. Lungo il percorso i messaggi che gli invii sono cifrati end-to-end come tutti gli altri; il bot li decifra per rispondere e passa il testo al fornitore che hai scelto. Scrivi a un bot solo ciò che sei disposto a condividere con quel fornitore.</li>
-<li><b>Cosa conserva il bot:</b> solo gli ultimi messaggi della conversazione, in memoria, per rispondere nel contesto; spariscono al riavvio del bot. Nel registro del bot finiscono solo il fatto che c'è stata una richiesta, il fornitore e la lunghezza — mai il testo o la chiave.</li>
+<li><b>I tuoi messaggi a un bot.</b> Un bot è un partecipante a sé della rete, gestito dall'operatore del nodo su cui è pubblicato. Lungo il percorso i messaggi che gli invii sono cifrati end-to-end come tutti gli altri; il bot li decifra per rispondere e passa il testo al fornitore che hai scelto. Scrivi a un bot solo ciò che sei disposto a condividere con quel fornitore. Lo stesso vale per le foto, i messaggi vocali e i video che invii a un bot. Insieme alla chiave, l'app comunica al bot la propria lingua, così che risponda in essa.</li>
+<li><b>Cosa conserva il bot:</b> solo gli ultimi messaggi della conversazione, in memoria, per rispondere nel contesto; spariscono al riavvio del bot. Nel registro del bot finiscono solo il fatto che c'è stata una richiesta, il fornitore e la lunghezza — mai il testo o la chiave. Le foto, i messaggi vocali e i video che invii restano in un file temporaneo solo mentre il bot prepara la risposta e vengono eliminati subito dopo. Perché tu possa fare un'altra domanda su una foto, il bot tiene l'ultima in memoria fino a 10 minuti (sparisce al riavvio del bot); i messaggi vocali e i video restano nella conversazione solo come una nota come «[video]». Un video per Gemini viene caricato nello spazio file di Google per la richiesta ed eliminato dopo la risposta.</li>
 <li><b>Il fornitore</b> riceve i tuoi messaggi, la parte recente della conversazione e la tua chiave e li tratta secondo i propri termini e la propria informativa sulla privacy (<a href="https://www.anthropic.com/legal/privacy">Anthropic</a>, <a href="https://openai.com/policies/privacy-policy">OpenAI</a>, <a href="https://policies.google.com/privacy">Google</a>). Le richieste gli arrivano dal server del bot, non dal tuo dispositivo.</li>
 <li><b>Consenso.</b> Prima di aggiungere una chiave, l'app ti chiede di accettare che i tuoi messaggi ai bot vengano inviati a quel fornitore. Per revocarlo: Profilo → Sicurezza → Chiavi IA → elimina la chiave. Anche «Reimposta identità» elimina tutte le chiavi.</li>
 <li>I bot ricevono solo testo: foto, file, messaggi vocali e chiamate non vengono mai passati a loro.</li>

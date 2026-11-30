@@ -109,9 +109,14 @@ class _Harness:
         self.sent = []   # (text, silent) of everything the bot sent
         real_send = self.bot.client.send
 
-        async def spy(to_cell, to_node, pub, plaintext, silent=False):
-            self.sent.append((strip_prefixes(plaintext.decode())[1], silent))
-            return await real_send(to_cell, to_node, pub, plaintext, silent=silent)
+        self.typing_sent = 0
+
+        async def spy(to_cell, to_node, pub, plaintext, silent=False, ptype=None):
+            if ptype:
+                self.typing_sent += 1
+            else:
+                self.sent.append((strip_prefixes(plaintext.decode())[1], silent))
+            return await real_send(to_cell, to_node, pub, plaintext, silent=silent, ptype=ptype)
         self.bot.client.send = spy
         await self.bot.connect(addr(self.offset))
         self.user_identity = CellIdentity.generate(name="User")
@@ -250,3 +255,324 @@ class TestParseAiLine:
 
     def test_other_text(self):
         assert parse_ai_line("hello", "ai-key:") == (None, None, "hello")
+
+
+class TestFiles:
+    """WORK_PLAN 27: photos, voice messages and videos to a BYOK bot. The app streams a file
+    as fragments; the key rides on the header fragment. The provider call is stubbed."""
+
+    @staticmethod
+    async def send_file(h, data: bytes, mime: str, key_line="ai-key:gemini:k", slot=4, tid="t9",
+                        order=None, tag="stream"):
+        import base64 as b64
+        parts = [data[i:i + slot] for i in range(0, len(data), slot)] or [b""]
+        total = len(parts) + 1
+        header = f"{tag}:{mime}" + (f"\n{key_line}" if key_line else "")
+        frags = [(0, header)] + [(i + 1, b64.b64encode(p).decode()) for i, p in enumerate(parts)]
+        for idx in (order or range(total)):
+            i, body = frags[idx]
+            await h.say(f"chunk:{tid}:{i}/{total}/{slot}\n{body}")
+
+    async def test_photo_is_assembled_and_answered(self, tmp_path, monkeypatch):
+        async with _Harness(tmp_path, 40) as h:
+            calls = []
+
+            async def fake(cell_id, provider, key, kind, mime, data):
+                calls.append((provider, key, kind, mime, data))
+                return "translated"
+            monkeypatch.setattr(h.bot, "_ask_ai_media", fake)
+            # out of order and with a repeated fragment (resume)
+            await self.send_file(h, b"0123456789", "image/jpeg", order=[2, 0, 1, 1, 3])
+            await h.wait_reply()
+            assert calls == [("gemini", "k", "image", "image/jpeg", b"0123456789")]
+            assert h.sent == [("translated", False)]
+            assert h.bot._assemblies == {}
+
+    async def test_voice_with_claude_key_says_unsupported(self, tmp_path):
+        async with _Harness(tmp_path, 42) as h:
+            await self.send_file(h, b"abcdefgh", "audio/m4a", key_line="ai-key:anthropic:k")
+            await h.wait_reply()
+            assert h.sent == [("ai-error:unsupported_audio:anthropic", True)]
+
+    async def test_video_with_openai_key_says_unsupported(self, tmp_path):
+        async with _Harness(tmp_path, 44) as h:
+            await self.send_file(h, b"abcdefgh", "video/mp4", key_line="ai-key:openai:k")
+            await h.wait_reply()
+            assert h.sent == [("ai-error:unsupported_video:openai", True)]
+
+    async def test_file_without_key_gets_no_key(self, tmp_path):
+        async with _Harness(tmp_path, 46) as h:
+            await self.send_file(h, b"abcdefgh", "image/jpeg", key_line=None)
+            await h.wait_reply()
+            assert h.sent == [("ai-error:no_key:", True)]
+
+    async def test_avatar_is_ignored(self, tmp_path):
+        async with _Harness(tmp_path, 48) as h:
+            await self.send_file(h, b"abcdefgh", "image/jpeg", tag="avatar", order=[1, 0, 2])
+            await asyncio.sleep(0.5)
+            assert h.sent == []
+            assert h.bot._assemblies == {}
+
+    async def test_pdf_says_unsupported_file(self, tmp_path):
+        async with _Harness(tmp_path, 50) as h:
+            await self.send_file(h, b"%PDF-1.4", "application/pdf")
+            await h.wait_reply()
+            assert h.sent == [("ai-error:unsupported_file:gemini", True)]
+
+
+class TestChatMediaPayloads:
+    """The request each provider gets for a photo / voice message (HTTP stubbed)."""
+
+    class FakeHTTP:
+        def __init__(self):
+            self.calls = []
+
+        async def request(self, method, url, headers=None, json=None):
+            self.calls.append((url, json))
+            import httpx
+            if "anthropic" in url:
+                body = {"content": [{"type": "text", "text": "ok"}]}
+            elif "openai" in url:
+                body = {"choices": [{"message": {"content": "ok"}}]}
+            else:
+                body = {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+            return httpx.Response(200, json=body)
+
+        async def post(self, url, headers=None, data=None, files=None, **kw):
+            import httpx
+            self.calls.append((url, data))
+            return httpx.Response(200, json={"text": "privet"})
+
+    async def test_claude_photo(self):
+        http = self.FakeHTTP()
+        out = await ai_providers.chat_media(http, "anthropic", "k", "m", "sys", [], "image",
+                                            "image/jpeg", b"\xff\xd8", "p")
+        assert out == "ok"
+        msg = http.calls[0][1]["messages"][-1]
+        assert msg["content"][0]["source"]["media_type"] == "image/jpeg"
+
+    async def test_gemini_voice_inline_as_audio_mp4(self):
+        http = self.FakeHTTP()
+        await ai_providers.chat_media(http, "gemini", "k", "m", "sys",
+                                      [{"role": "user", "content": "hi"}], "audio",
+                                      "audio/m4a", b"abc", "p")
+        contents = http.calls[0][1]["contents"]
+        assert contents[0]["parts"] == [{"text": "hi"}]
+        assert contents[-1]["parts"][0]["inline_data"]["mime_type"] == "audio/mp4"
+
+    async def test_openai_voice_transcribed_then_chat(self):
+        http = self.FakeHTTP()
+        await ai_providers.chat_media(http, "openai", "k", "m", "sys", [], "audio",
+                                      "audio/m4a", b"abc", "p")
+        assert "audio/transcriptions" in http.calls[0][0]
+        assert "privet" in http.calls[1][1]["messages"][-1]["content"]
+
+
+class TestTyping:
+    """WORK_PLAN 26: "typing…" while the AI works; the node delivers it only live."""
+
+    async def test_bot_sends_typing_while_answering(self, tmp_path, monkeypatch):
+        async with _Harness(tmp_path, 60) as h:
+            got = []
+            h.user._dispatch_orig = h.user._dispatch
+
+            async def watch(pkt):
+                if pkt.type == "typing":
+                    got.append(pkt)
+                await h.user._dispatch_orig(pkt)
+            h.user._dispatch = watch
+
+            async def slow(cell_id, provider, key, text):
+                await asyncio.sleep(0.3)
+                return "done"
+            monkeypatch.setattr(h.bot, "_ask_ai", slow)
+            await h.say("ai-key:gemini:k\nhi")
+            await h.wait_reply()
+            for _ in range(20):
+                if got:
+                    break
+                await asyncio.sleep(0.05)
+            assert h.typing_sent >= 1
+            assert got, "the user never received the typing signal"
+            assert h.sent == [("done", False)]
+
+    async def test_typing_to_offline_cell_is_not_buffered(self, tmp_path):
+        node = await make_node(tmp_path, 62)
+        await node.start()
+        try:
+            a_id, b_id = CellIdentity.generate(name="A"), CellIdentity.generate(name="B")
+            a, b = CellClient(a_id), CellClient(b_id)
+            await a.connect(addr(62))
+            await b.connect(addr(62))
+            await b.disconnect()             # B is registered here but offline now
+            await asyncio.sleep(0.2)
+            await a.send_typing(b_id.cell_id, node.identity.node_id, b_id.encryption.public)
+            msg_id = await a.send(b_id.cell_id, node.identity.node_id, b_id.encryption.public, b"hello")
+            await asyncio.sleep(0.5)
+            import sqlite3
+            con = sqlite3.connect(str(tmp_path / "n62.db"))
+            ids = [r[0] for r in con.execute("SELECT message_id FROM message_buffer WHERE to_cell=?",
+                                             (b_id.cell_id,))]
+            con.close()
+            assert ids == [msg_id]          # the message waits; the typing signal is gone
+            await a.disconnect()
+        finally:
+            await node.stop()
+
+
+class TestPhotoMemoryAndLanguage:
+    """WORK_PLAN 28: the last photo comes back on a follow-up question (RAM, 10 minutes).
+    WORK_PLAN 30: the app's language goes into the instruction."""
+
+    def make_bot(self, monkeypatch):
+        bot = NevdBot(CellIdentity.generate(name="T"))
+        bot._models = {"anthropic": "m", "gemini": "m"}
+        calls = []
+
+        async def fake_chat(http, provider, key, model, system, history, max_tokens=None):
+            calls.append((system, history))
+            return "ok"
+        monkeypatch.setattr(ai_providers, "chat", fake_chat)
+        return bot, calls
+
+    async def test_follow_up_carries_the_photo(self, monkeypatch):
+        bot, calls = self.make_bot(monkeypatch)
+        await bot._ask_ai_media("c1", "anthropic", "k", "image", "image/jpeg", b"\xff\xd8jpg")
+        await bot._ask_ai("c1", "anthropic", "k", "translate it into Russian")
+        follow = calls[-1][1]
+        assert follow[0]["content"][0]["type"] == "image"          # the photo is back
+        assert follow[-1] == {"role": "user", "content": "translate it into Russian"}
+        assert all("image" not in t for t in follow)                 # no RAM-only keys on the wire
+
+    async def test_photo_forgotten_after_ten_minutes(self, monkeypatch):
+        import node.bot as botmod
+        bot, calls = self.make_bot(monkeypatch)
+        await bot._ask_ai_media("c1", "gemini", "k", "image", "image/jpeg", b"jpg")
+        bot._history["c1"][0]["image"] = ("image/jpeg", b"jpg", 0.0)   # long ago
+        monkeypatch.setattr(botmod, "PHOTO_MEMORY_SECONDS", 1)
+        await bot._ask_ai("c1", "gemini", "k", "and now?")
+        assert calls[-1][1][0] == {"role": "user", "content": "[photo]"}
+        assert "image" not in bot._history["c1"][0]
+
+    async def test_only_the_latest_photo_is_kept(self, monkeypatch):
+        bot, _ = self.make_bot(monkeypatch)
+        await bot._ask_ai_media("c1", "gemini", "k", "image", "image/jpeg", b"one")
+        await bot._ask_ai_media("c1", "gemini", "k", "image", "image/jpeg", b"two")
+        kept = [e["image"][1] for e in bot._history["c1"] if "image" in e]
+        assert kept == [b"two"]
+
+    def test_lang_line(self):
+        from node.bot import take_lang_line
+        assert take_lang_line("ai-lang:ru\nhello") == ("ru", "hello")
+        assert take_lang_line("ai-lang:<bad>\nhello") == (None, "hello")
+        assert take_lang_line("hello") == (None, "hello")
+
+    def test_wait_line(self):
+        from node.bot import take_wait_line
+        assert take_wait_line("ai-wait:300\nhello") == (300, "hello")
+        assert take_wait_line("ai-wait:5\nhello") == (30, "hello")        # clamped up
+        assert take_wait_line("ai-wait:99999\nhello") == (900, "hello")   # clamped down
+        assert take_wait_line("ai-wait:x\nhello") == (None, "hello")
+        assert take_wait_line("hello") == (None, "hello")
+
+    def test_tokens_line(self):
+        from node.bot import take_tokens_line
+        assert take_tokens_line("ai-tokens:4000\nhello") == (4000, "hello")
+        assert take_tokens_line("ai-tokens:10\nhello") == (1000, "hello")         # clamped up
+        assert take_tokens_line("ai-tokens:999999\nhello") == (32000, "hello")    # clamped down
+        assert take_tokens_line("ai-tokens:x\nhello") == (None, "hello")
+        assert take_tokens_line("hello") == (None, "hello")
+
+    async def test_user_token_limit_reaches_the_provider(self, tmp_path, monkeypatch):
+        async with _Harness(tmp_path, 66) as h:
+            limits = []
+
+            async def fake_chat(http, provider, key, model, system, history, max_tokens=None):
+                limits.append(max_tokens)
+                assert history[-1]["content"] in ("привет", "ещё")   # the wire lines are not in the text
+                return "ok"
+            monkeypatch.setattr(ai_providers, "chat", fake_chat)
+            h.bot._models["gemini"] = "m"
+            await h.say("ai-key:gemini:k\nai-lang:ru\nai-wait:60\nai-tokens:16000\nпривет")
+            await h.wait_reply()
+            assert limits == [16000]
+            h.sent.clear()
+            await h.say("ai-key:gemini:k\nai-lang:ru\nещё")        # an older build: no line
+            await h.wait_reply()
+            assert limits[-1] == 16000                              # remembered for this user
+
+    async def test_user_wait_cuts_off_the_provider(self, tmp_path, monkeypatch):
+        import asyncio as _a
+        from node import bot as bot_mod
+        monkeypatch.setattr(bot_mod, "WAIT_MIN_SECONDS", 0)
+        async with _Harness(tmp_path, 64) as h:
+            async def slow_chat(http, provider, key, model, system, history, max_tokens=None):
+                await _a.sleep(30)
+                return "late"
+            monkeypatch.setattr(ai_providers, "chat", slow_chat)
+            h.bot._models["gemini"] = "m"
+            await h.say("ai-key:gemini:k\nai-lang:ru\nai-wait:1\nпривет")
+            await h.wait_reply()
+            assert h.sent == [("ai-error:provider_unavailable:gemini", True)]
+
+    async def test_overloaded_provider_is_retried(self, tmp_path, monkeypatch):
+        from node import bot as bot_mod
+        monkeypatch.setattr(bot_mod, "RETRY_FIRST_DELAY", 0.01)
+        async with _Harness(tmp_path, 64) as h:
+            tries = []
+
+            async def busy_then_ok(http, provider, key, model, system, history, max_tokens=None):
+                tries.append(model)
+                if len(tries) < 3:
+                    raise ai_providers.AIError("provider_unavailable", overloaded=True)
+                return "ok"
+            monkeypatch.setattr(ai_providers, "chat", busy_then_ok)
+            h.bot._models["gemini"] = "main"
+            await h.say("ai-key:gemini:k\nai-lang:ru\nпривет")
+            await h.wait_reply()
+            assert tries == ["main", "main", "main"]
+            assert h.sent == [("ok", False)]
+
+    async def test_lite_model_tried_once_when_still_overloaded(self, tmp_path, monkeypatch):
+        from node import bot as bot_mod
+        monkeypatch.setattr(bot_mod, "WAIT_MIN_SECONDS", 0)
+        monkeypatch.setattr(bot_mod, "RETRY_FIRST_DELAY", 0.3)
+        async with _Harness(tmp_path, 64) as h:
+            tries = []
+
+            async def busy(http, provider, key, model, system, history, max_tokens=None):
+                tries.append(model)
+                if model == "gemini-flash-lite-latest":
+                    return "lite ok"
+                raise ai_providers.AIError("provider_unavailable", overloaded=True)
+
+            async def models(http, provider, key):
+                return ["gemini-flash-latest", "gemini-flash-lite-latest"]
+            monkeypatch.setattr(ai_providers, "chat", busy)
+            monkeypatch.setattr(ai_providers, "list_models", models)
+            h.bot._models["gemini"] = "gemini-flash-latest"
+            await h.say("ai-key:gemini:k\nai-lang:ru\nai-wait:1\nпривет")
+            await h.wait_reply()
+            assert tries[-1] == "gemini-flash-lite-latest"
+            assert tries.count("gemini-flash-lite-latest") == 1
+            assert h.sent == [("lite ok", False)]
+
+    def test_pick_lite_model(self):
+        assert ai_providers.pick_lite_model("gemini", ["gemini-flash-lite-latest"]) == "gemini-flash-lite-latest"
+        assert ai_providers.pick_lite_model("gemini", ["gemini-2.5-flash-lite", "gemini-3.0-flash-lite",
+                                                        "gemini-3.1-flash-lite-preview"]) == "gemini-3.0-flash-lite"
+        assert ai_providers.pick_lite_model("anthropic", ["claude-haiku-5"]) is None
+
+    async def test_language_goes_into_the_instruction(self, tmp_path, monkeypatch):
+        async with _Harness(tmp_path, 64) as h:
+            seen = []
+
+            async def fake_chat(http, provider, key, model, system, history, max_tokens=None):
+                seen.append(system)
+                return "ok"
+            monkeypatch.setattr(ai_providers, "chat", fake_chat)
+            h.bot._models["gemini"] = "m"
+            await h.say("ai-key:gemini:k\nai-lang:ru\nпривет")
+            await h.wait_reply()
+            assert "set to Russian" in seen[0]
+            assert h.sent == [("ok", False)]

@@ -61,6 +61,12 @@ ACK_RESEND_WINDOW_SECS = 90
 # 2026-10-13: three acks re-sent 4 times in 2 minutes). Each one is re-sent at most this
 # many times.
 ACK_MAX_RESENDS = 3
+# After writing ACKs the node pings the client; the pong proves the client has read every
+# byte written before the ping, so those ACKs are dropped from _recent_acks and never re-sent.
+# Without it every drop within the window re-sent ACKs the client already had — on the
+# 11 Pro Max (log 2026-11-23, build 288) the same three acks came back on each of 3 reconnects
+# (WORK_PLAN 21). A pong that doesn't come within this long settles nothing.
+ACK_CONFIRM_WAIT_SECS = ACK_RESEND_WINDOW_SECS
 
 
 def parse_addr(addr: str):
@@ -80,6 +86,7 @@ class Router:
         self._recent_acks: Dict[str, List[Tuple[float, Packet, int]]] = {}
         # ACK packet id → (times re-sent, monotonic time of the last one) — see ACK_MAX_RESENDS
         self._ack_resends: Dict[str, Tuple[int, float]] = {}
+        self._ack_confirm_tasks: Dict[str, "asyncio.Task"] = {}   # see _confirm_acks
         self._last_seq = 0
         # (recipient_cell_id, sender_cell_id) → monotonic time of last push sent
         self._push_times: Dict[tuple, float] = {}
@@ -152,6 +159,9 @@ class Router:
             log.info("router: dropping %s %s — recipient's node is blocked", pkt.type, pkt.id[:8])
             await self._notify_undeliverable(pkt)
             return
+        if pkt.type == T.TYPING:
+            await self._route_typing(pkt, cell_id, to_node_id, presence)
+            return
         if pkt.type == T.MSG:
             log.info("router: routing MSG id=%s from=%s to=%s presence=%s",
                      pkt.id[:8], pkt.from_addr[:24], pkt.to_addr[:24],
@@ -193,7 +203,8 @@ class Router:
                 if ack_tag:
                     log.info("router: ACK %s — unknown cell %s, DROPPED", ack_tag, cell_id[:8])
                 else:
-                    await self._notify_undeliverable(pkt)
+                    removed = await self.node.storage.is_cell_removed(cell_id)
+                    await self._notify_undeliverable(pkt, reason="removed" if removed else None)
             return
 
         # try visiting node first
@@ -230,6 +241,24 @@ class Router:
             await self._send_voip_push(cell_id, pkt)
         # VCALL_SIGNAL: buffered above, no push — see the other buffering branch's comment.
 
+    async def _route_typing(self, pkt: Packet, cell_id: str, to_node_id: Optional[str], presence):
+        """T.TYPING: over connections that exist right now, or not at all — no buffering, no
+        push, no ack, no in-flight tracking, no new node connection. Not logged per packet
+        (one every few seconds while someone types)."""
+        my_id = self.node.identity.node_id
+        if presence is None:
+            if await self.node.storage.get_cell(cell_id):
+                targets = [my_id]
+            elif to_node_id and to_node_id != my_id:
+                targets = [to_node_id]
+            else:
+                return
+        else:
+            targets = [n for n in (presence.visiting_node_id, presence.home_node_id) if n]
+        for node_id in targets:
+            if await self.node.transport.send_to(cell_id if node_id == my_id else node_id, pkt):
+                return
+
     async def _notify_offline(self, pkt: Packet):
         """Tell the original sender their message is queued, not delivered yet. Fires
         whenever we have to buffer — including when a push was also sent, since APNs
@@ -257,7 +286,7 @@ class Router:
         )
         await self.route(notice)
 
-    async def _notify_undeliverable(self, pkt: Packet):
+    async def _notify_undeliverable(self, pkt: Packet, reason: Optional[str] = None):
         """Tell the sender their message will NEVER be delivered — the recipient cell
         doesn't exist here at all (self-deregistered/identity reset, or never registered),
         as opposed to _notify_offline's "queued, will retry" case. Without this, an
@@ -271,9 +300,15 @@ class Router:
         # practice (its recipient not existing at all, vs. just being offline).
         if self.node._is_service_address(pkt.from_addr):
             return
+        # reason "removed" only for a cell the administrator deleted (storage.removed_cells) -
+        # the app shows "identity deleted". A block stays a plain "failed" with no reason
+        # (user decision 2026-09-28): a blocked recipient is a live cell, never "removed".
+        body = {"message_id": pkt.id, "status": "failed"}
+        if reason:
+            body["reason"] = reason
         notice = Packet(
             type=T.ACK,
-            payload=encode_payload({"message_id": pkt.id, "status": "failed"}),
+            payload=encode_payload(body),
             from_addr=pkt.to_addr,
             to_addr=pkt.from_addr,
         )
@@ -407,6 +442,32 @@ class Router:
                   if now - e[0] < ACK_RESEND_WINDOW_SECS]
         recent.append((now, pkt, seq))
         self._recent_acks[cell_id] = recent
+        task = self._ack_confirm_tasks.get(cell_id)
+        if task is None or task.done():
+            self._ack_confirm_tasks[cell_id] = asyncio.create_task(self._confirm_acks(cell_id))
+
+    async def _confirm_acks(self, cell_id: str):
+        """Pings cell_id; when the pong arrives, the ACKs written before the ping have been
+        read by the client — forget them (see ACK_CONFIRM_WAIT_SECS). ACKs written while
+        waiting get a ping of their own on the next round."""
+        try:
+            while self._recent_acks.get(cell_id):
+                mark = time.monotonic()
+                waiter = await self.node.transport.ping(cell_id)
+                if waiter is None:
+                    return
+                try:
+                    await asyncio.wait_for(waiter, timeout=ACK_CONFIRM_WAIT_SECS)
+                except Exception:
+                    return   # no pong (link dead, closed): on_connection_lost re-sends them
+                left = [e for e in self._recent_acks.get(cell_id, []) if e[0] > mark]
+                if left:
+                    self._recent_acks[cell_id] = left
+                else:
+                    self._recent_acks.pop(cell_id, None)
+        finally:
+            if self._ack_confirm_tasks.get(cell_id) is asyncio.current_task():
+                self._ack_confirm_tasks.pop(cell_id, None)
 
     async def on_connection_lost(self, cell_id: str):
         """Called when connection to cell_id drops — buffer any unACKed messages, plus

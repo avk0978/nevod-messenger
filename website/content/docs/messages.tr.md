@@ -89,6 +89,17 @@ Bir mesaja dokunup basılı tutun — bir menü açılır:
 
 Herkesten silinen mesajların yerinde "Mesaj silindi" yazısını görmek istemiyorsanız **Profil → Sohbetler → "Mesaj silindi" göster** seçeneğini kapatın.
 
+## Ekran görüntüleri ve ekran kaydı
+
+Karşınızdaki, sizinle olan sohbet açıkken ekran görüntüsü alırsa veya ekran kaydını başlatırsa, sohbetinizde gri bir satır belirir: “Karşınızdaki ekran görüntüsü aldı” veya “Karşınızdaki ekran kaydını başlattı” — ne zaman olduğuyla birlikte. O sırada çevrimdışıysanız satır, bağlandığınızda görünür. Kendi ekran görüntüleriniz hakkında size hiçbir şey gösterilmez — satırı yalnızca karşınızdaki görür.
+
+- Satırlar yalnızca ikinizde de Nevod 1.5 veya daha yenisi varsa görünür.
+- Karşınızdaki yalnızca onunla açık sohbette veya onunla yapılan arama sırasında alınan görüntülerden ve kayıtlardan haberdar olur. Sohbet listesinin veya profilin ekran görüntüsü kimseye bildirilmez, AI botlarına da.
+- Ekran kaydı bir kez, başladığında bildirilir; sohbet her açıldığında değil.
+- Nevod yalnızca iPhone'un kendisinin bildirdiğini bilir. Ekranın başka bir telefonla veya kamerayla çekilmesi fark edilemez — hiçbir mesajlaşma uygulamasında.
+
+Bu satırları birinden görmek istemiyorsanız, sohbet ayarlarında (sağ üstteki dişli) **Ekran görüntüleri ve ekran kaydı** seçeneğini kapatın. Bu, satırları ve aramadaki uyarıyı yalnızca sizde gizler. Kendi ekran görüntüleriniz hakkında karşınızdakine giden bildirim kapatılamaz.
+
 ## Mesaj bildirimleri
 
 Nevod kapalıyken yeni bir mesaj, gönderenin adıyla — kişilerinizde kayıtlı olduğu hâliyle — "Yeni mesaj" bildirimi getirir. Bildirimde mesaj metni yoktur: metin şifrelidir ve ne düğüm ne de Apple onu görebilir.

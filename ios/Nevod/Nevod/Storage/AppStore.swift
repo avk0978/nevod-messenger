@@ -239,6 +239,7 @@ final class AppStore: ObservableObject {
             let container = try ModelContainer(for: schema, migrationPlan: NevodMigrationPlan.self,
                                                configurations: config)
             nlog("message store: opened, schema \(NevodSchemaV1.versionIdentifier) via migration plan")
+            clearStaleStoreNotices()
             return container
         } catch {
             nlog("message store: open/migration FAILED — \(error)")
@@ -249,6 +250,7 @@ final class AppStore: ObservableObject {
         do {
             let container = try ModelContainer(for: schema, configurations: config)
             nlog("message store: opened WITHOUT the migration plan (pre-versioning store)")
+            clearStaleStoreNotices()
             return container
         } catch {
             nlog("message store: plain open FAILED too — \(error)")
@@ -259,6 +261,16 @@ final class AppStore: ObservableObject {
            (try? FileHandle(forReadingFrom: url)) == nil {
             nlog("message store: file not readable yet — kept in place, history in memory for this launch")
             let memory = ModelConfiguration("nevod-messages-unreadable", schema: schema, isStoredInMemoryOnly: true)
+            return try! ModelContainer(for: schema, configurations: memory)
+        }
+        // A full phone is NOT a broken store either (incident 2026-12-01, a tester's 11 Pro Max:
+        // "No space left on device", all three opens failed, the history-recovery alert was
+        // shown a day later although the store was fine). Nothing is moved; this launch keeps
+        // the history in memory and the user is asked to free space.
+        if isOutOfDiskSpace() {
+            nlog("message store: phone storage is full — store kept in place, history in memory for this launch")
+            UserDefaults.standard.set(true, forKey: storeDiskFullKey)
+            let memory = ModelConfiguration("nevod-messages-diskfull", schema: schema, isStoredInMemoryOnly: true)
             return try! ModelContainer(for: schema, configurations: memory)
         }
         moveMessageStoreAside()
@@ -308,6 +320,7 @@ final class AppStore: ObservableObject {
             try? fm.removeItem(at: dir)
         }
         UserDefaults.standard.removeObject(forKey: storeRecoveryKey)
+        UserDefaults.standard.removeObject(forKey: storeDiskFullKey)
         LocalDefaults.shared.removeObject(forKey: restoreTriedKey)
     }
 
@@ -380,6 +393,57 @@ final class AppStore: ObservableObject {
     }
 
     static let storeRecoveryKey = "nevod.storeRecoveryNotice"
+    static let storeDiskFullKey = "nevod.storeDiskFullNotice"
+
+    /// The store opened normally: an alert left by an earlier launch no longer applies. The
+    /// "history set aside" alert stays only while a set-aside folder really exists (it is
+    /// cleared when that history is brought back or on Reset identity); the "storage full"
+    /// alert always goes — this launch could open the store, so there is space again.
+    private static func clearStaleStoreNotices() {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: storeDiskFullKey) {
+            defaults.removeObject(forKey: storeDiskFullKey)
+            nlog("message store: storage-full alert from an earlier launch cleared")
+        }
+        guard defaults.bool(forKey: storeRecoveryKey) else { return }
+        let fm = FileManager.default
+        let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        let hasAside = support.map { dir in
+            ((try? fm.contentsOfDirectory(at: dir, includingPropertiesForKeys: nil)) ?? [])
+                .contains { $0.lastPathComponent.hasPrefix("nevod-messages-unopened-") }
+        } ?? false
+        if !hasAside {
+            defaults.removeObject(forKey: storeRecoveryKey)
+            nlog("message store: history alert from an earlier launch cleared (nothing set aside)")
+        }
+    }
+
+    /// True when the phone has (almost) no free space: a probe write fails with ENOSPC, or
+    /// the volume reports under 1 MB available.
+    private static func isOutOfDiskSpace() -> Bool {
+        let fm = FileManager.default
+        guard let support = fm.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        else { return false }
+        if let free = (try? support.resourceValues(forKeys: [.volumeAvailableCapacityKey]))?
+            .volumeAvailableCapacity, free < 1_000_000 {
+            nlog("message store: volume free \(free) bytes")
+            return true
+        }
+        let probe = support.appendingPathComponent(".nevod-space-probe")
+        defer { try? fm.removeItem(at: probe) }
+        do {
+            try Data(count: 64 * 1024).write(to: probe)
+            return false
+        } catch {
+            let ns = error as NSError
+            let underlying = ns.userInfo[NSUnderlyingErrorKey] as? NSError
+            let full = ns.code == NSFileWriteOutOfSpaceError
+                || (ns.domain == NSPOSIXErrorDomain && ns.code == Int(ENOSPC))
+                || (underlying?.domain == NSPOSIXErrorDomain && underlying?.code == Int(ENOSPC))
+            nlog("message store: space probe failed full=\(full) — \(error)")
+            return full
+        }
+    }
 
     // Media and avatars are unreadable while the phone is locked (Apple's Data Protection
     // class "complete unless open"): the files are encrypted with a key iOS discards ~10 s
@@ -432,6 +496,12 @@ final class AppStore: ObservableObject {
     /// Chat-line events made while offline, sent on connect.
     fileprivate var pendingCaptureSignals: [(cellId: String, event: String)] = []
     fileprivate var captureObservers: [NSObjectProtocol] = []
+    // iOS 27 posts userDidTakeScreenshotNotification twice per screenshot (log 2026-12-02,
+    // iPhone 13 on 27.2.1: two "screenshot taken" 3 ms apart) — the second one is dropped.
+    fileprivate var lastScreenshotAt: Date = .distantPast
+    // Receiving side: the same event from the same sender with the same send time is shown once
+    // (a 1.5 build without the fix above sends every screenshot twice).
+    fileprivate var recentCaptureKeys: [String] = []
     fileprivate var isScreenCaptured = false
 
     #if os(iOS)
@@ -3216,6 +3286,15 @@ final class AppStore: ObservableObject {
         client?.sendChatPrefs(peerCellId: chatId, soundEnabled: enabled)
     }
 
+    func updateCaptureNotices(chatId: String, enabled: Bool) {
+        var s = settings(for: chatId)
+        s.captureNotices = enabled
+        chatSettings[chatId] = s
+        saveChatSettings()
+        if !enabled { peerRecordingCellIds.remove(chatId) }
+        nlog("capture: notices in chat \(chatId.prefix(8)) enabled=\(enabled)")
+    }
+
     func updateChatLock(chatId: String, isLocked: Bool) {
         var s = settings(for: chatId)
         s.isLocked = isLocked
@@ -3520,7 +3599,8 @@ final class AppStore: ObservableObject {
 // A screenshot or a screen recording / AirPlay mirroring on THIS phone is reported to the person
 // it concerns: the peer of a connected call, else the chat on screen while the app is in front.
 // Nobody else (chat list, profile, …), never an AI bot, a blocked or deleted identity. It can't
-// be turned off. The other side gets a gray line in the chat (nothing on our own side) and,
+// be turned off on the sending side; the receiver may hide them per chat (ChatSettings.captureNotices,
+// user decision 2026-12-02). The other side gets a gray line in the chat (nothing on our own side) and,
 // during a call, a banner while the recording lasts. Wire: a "signal" packet with
 // "capture:<event>" inside (NevdClient.onCapture). Only what iOS reports on this phone — a second
 // camera, another recorder or a modified app are invisible; both sides need 1.5+.
@@ -3571,6 +3651,12 @@ extension AppStore {
     }
 
     private func screenshotTaken() {
+        let now = Date()
+        guard now.timeIntervalSince(lastScreenshotAt) > 1 else {
+            nlog("capture: screenshot notification repeated — ignored")
+            return
+        }
+        lastScreenshotAt = now
         nlog("capture: screenshot taken")
         guard let target = captureTarget() else { return }
         nlog("capture: screenshot -> \(target.cellId.prefix(8))")
@@ -3647,6 +3733,19 @@ extension AppStore {
             return
         }
         let age = Int64(Date().timeIntervalSince1970) - sentAt
+        if event != "recording:off" {
+            let key = "\(chatId)|\(event)|\(sentAt)"
+            guard !recentCaptureKeys.contains(key) else {
+                nlog("capture: \(event) from=\(chatId.prefix(8)) duplicate — ignored")
+                return
+            }
+            recentCaptureKeys.append(key)
+            if recentCaptureKeys.count > 50 { recentCaptureKeys.removeFirst() }
+            guard settings(for: chatId).captureNotices else {
+                nlog("capture: \(event) from=\(chatId.prefix(8)) not shown (turned off in chat settings)")
+                return
+            }
+        }
         nlog("capture: \(event) from=\(chatId.prefix(8)) age=\(age)s")
         switch event {
         case "screenshot":

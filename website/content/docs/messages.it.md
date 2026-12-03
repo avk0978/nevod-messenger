@@ -89,6 +89,17 @@ Tieni premuto un messaggio e compare un menu:
 
 Per non vedere «Messaggio eliminato» al posto dei messaggi eliminati per tutti, disattiva **Profilo → Chat → Mostra «Messaggio eliminato»**.
 
+## Screenshot e registrazione dello schermo
+
+Se l'altra persona fa uno screenshot o avvia la registrazione dello schermo mentre ha aperta la chat con te, nella tua chat compare una riga grigia «L’altra persona ha fatto uno screenshot» o «L’altra persona ha avviato la registrazione dello schermo», con l'ora in cui è successo. Se in quel momento non sei in linea, la riga compare quando ti colleghi. Dei tuoi screenshot non ti viene mostrato nulla: la riga la vede solo l'altra persona.
+
+- Le righe compaiono solo se avete entrambi Nevod 1.5 o più recente.
+- L'altra persona viene informata solo degli screenshot e delle registrazioni fatti nella chat aperta con lei o durante una chiamata con lei. Uno screenshot dell'elenco delle chat o del profilo non viene comunicato a nessuno, nemmeno ai bot AI.
+- Una registrazione dello schermo viene comunicata una volta, quando inizia, non a ogni apertura della chat.
+- Nevod sa solo ciò che comunica l'iPhone stesso. Una foto dello schermo fatta con un altro telefono o una fotocamera non si può rilevare, in nessun messenger.
+
+Se non vuoi vedere queste righe da qualcuno, disattiva **Screenshot e registrazione dello schermo** nelle impostazioni della chat (l'ingranaggio in alto a destra). Così righe e avviso nella chiamata si nascondono solo per te. L'avviso che l'altra persona riceve sui tuoi screenshot non si può disattivare.
+
 ## Notifiche dei messaggi
 
 Quando Nevod è chiuso, un nuovo messaggio porta la notifica «Nuovo messaggio» con il nome del mittente, così come è salvato nei tuoi contatti. La notifica non contiene il testo del messaggio: è cifrato, e né il nodo né Apple possono vederlo.

@@ -7,6 +7,9 @@ struct RootView: View {
     // Set by AppStore.openMessageStore when the history store couldn't be opened and was
     // moved aside; dismissing the alert clears it, so it's shown once.
     @AppStorage(AppStore.storeRecoveryKey) private var storeRecoveryNotice = false
+    // Set by AppStore.openMessageStore when the store couldn't be opened because the phone's
+    // storage is full (nothing is moved then); cleared once the store opens normally again.
+    @AppStorage(AppStore.storeDiskFullKey) private var storeDiskFullNotice = false
 
     var body: some View {
         ZStack {
@@ -100,6 +103,11 @@ struct RootView: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text("Your message history couldn't be opened after the update. It hasn't been deleted: it's kept on this device, and a later update will bring it back. New messages are saved as usual.")
+        }
+        .alert(Text("Phone storage is full"), isPresented: $storeDiskFullNotice) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("There's no free space left on this phone, so Nevod can't save messages right now. Your message history is safe. Free up some space (Settings → General → iPhone Storage) and open Nevod again.")
         }
     }
 

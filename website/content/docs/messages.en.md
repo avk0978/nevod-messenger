@@ -89,6 +89,17 @@ Touch and hold a message — a menu appears:
 
 To stop seeing “Message deleted” in place of messages deleted for everyone, turn off **Profile → Chats → Show “Message deleted”**.
 
+## Screenshots and screen recording
+
+If the other person takes a screenshot or starts recording the screen while your chat is open on their phone, a gray line appears in your chat: “The other person took a screenshot” or “The other person started recording the screen”, with the time it happened. If you are offline at that moment, the line appears when you connect. You are shown nothing about your own screenshots — only the other person sees the line.
+
+- The lines appear only if both of you have Nevod 1.5 or newer.
+- The other person is told only about screenshots and recordings made in the open chat with them or during a call with them. A screenshot of the chat list or the profile isn't reported to anyone, and AI bots aren't told either.
+- A screen recording is reported once, when it starts, not every time the chat is opened.
+- Nevod only knows what the iPhone itself reports. A photo of the screen taken with another phone or camera can't be detected — by any messenger.
+
+If you don't want to see these lines from someone, turn off **Screenshots and screen recording** in chat settings (the gear at the top right). This hides the lines and the call banner only for you. The notice the other person gets about your own screenshots can't be turned off.
+
 ## Message notifications
 
 When Nevod is closed, a new message brings a "New message" notification with the sender's name — as it is saved in your contacts. The notification contains no message text: it is encrypted, and neither the node nor Apple can see it.

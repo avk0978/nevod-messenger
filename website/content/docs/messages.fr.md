@@ -89,6 +89,17 @@ Maintenez le doigt sur un message : un menu apparaît.
 
 Pour ne plus voir « Message supprimé » à la place des messages supprimés pour tous, désactivez **Profil → Discussions → Afficher « Message supprimé »**.
 
+## Captures et enregistrement d'écran
+
+Si votre interlocuteur fait une capture d'écran ou lance un enregistrement de l'écran alors que la discussion avec vous est ouverte chez lui, une ligne grise apparaît dans votre discussion : « Votre interlocuteur a fait une capture d’écran » ou « Votre interlocuteur a lancé un enregistrement de l’écran », avec l'heure. Si vous êtes hors ligne à ce moment-là, la ligne apparaît quand vous vous connectez. Rien ne vous est montré pour vos propres captures : seul votre interlocuteur voit la ligne.
+
+- Les lignes n'apparaissent que si vous avez tous les deux Nevod 1.5 ou plus récent.
+- Votre interlocuteur n'est prévenu que des captures et enregistrements faits dans la discussion ouverte avec lui ou pendant un appel avec lui. Une capture de la liste des discussions ou du profil n'est signalée à personne, pas non plus aux bots IA.
+- Un enregistrement de l'écran est signalé une fois, quand il commence, et non à chaque ouverture de la discussion.
+- Nevod ne sait que ce que l'iPhone lui-même signale. Une photo de l'écran prise avec un autre téléphone ou un appareil photo ne peut pas être détectée, par aucune messagerie.
+
+Si vous ne voulez pas voir ces lignes pour quelqu'un, désactivez **Captures et enregistrement d'écran** dans les réglages de la discussion (la roue dentée en haut à droite). Les lignes et le bandeau d'appel sont alors masqués pour vous seul. L'avis envoyé à votre interlocuteur sur vos propres captures ne peut pas être désactivé.
+
 ## Notifications de messages
 
 Quand Nevod est fermé, un nouveau message déclenche la notification « Nouveau message » avec le nom de l'expéditeur, tel qu'il est enregistré dans vos contacts. La notification ne contient pas le texte du message : il est chiffré, et ni le nœud ni Apple ne peuvent le voir.

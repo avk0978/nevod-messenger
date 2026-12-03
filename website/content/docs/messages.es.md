@@ -89,6 +89,17 @@ Mantén pulsado un mensaje y aparece un menú:
 
 Para no ver «Mensaje eliminado» en lugar de los mensajes eliminados para todos, desactiva **Perfil → Chats → Mostrar «Mensaje eliminado»**.
 
+## Capturas y grabación de pantalla
+
+Si la otra persona hace una captura de pantalla o empieza a grabar la pantalla mientras tiene abierto el chat contigo, en tu chat aparece una línea gris «La otra persona hizo una captura de pantalla» o «La otra persona empezó a grabar la pantalla», con la hora en que ocurrió. Si en ese momento no estás conectado, la línea aparece cuando te conectes. De tus propias capturas no se te muestra nada: la línea solo la ve la otra persona.
+
+- Las líneas aparecen solo si los dos tenéis Nevod 1.5 o posterior.
+- La otra persona solo se entera de las capturas y grabaciones hechas en el chat abierto con ella o durante una llamada con ella. Una captura de la lista de chats o del perfil no se comunica a nadie, tampoco a los bots de IA.
+- Una grabación de pantalla se comunica una vez, cuando empieza, no cada vez que se abre el chat.
+- Nevod solo sabe lo que le comunica el propio iPhone. Una foto de la pantalla hecha con otro teléfono o una cámara no se puede detectar, en ningún mensajero.
+
+Si no quieres ver estas líneas de alguien, desactiva **Capturas y grabación de pantalla** en los ajustes del chat (el engranaje arriba a la derecha). Así se ocultan las líneas y el aviso de la llamada solo para ti. El aviso que recibe la otra persona sobre tus propias capturas no se puede desactivar.
+
 ## Notificaciones de mensajes
 
 Con Nevod cerrado, un mensaje nuevo trae la notificación «Mensaje nuevo» con el nombre del remitente, tal como lo tienes guardado en tus contactos. La notificación no contiene el texto del mensaje: está cifrado, y ni el nodo ni Apple pueden verlo.

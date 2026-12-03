@@ -18930,6 +18930,216 @@
           }
         }
       }
+    },
+    "Phone storage is full" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Phone storage is full"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Память телефона заполнена"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пам’ять телефона заповнена"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Speicher des Telefons ist voll"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Telefonun depolama alanı dolu"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El almacenamiento del teléfono está lleno"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La memoria del telefono è piena"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Le stockage du téléphone est plein"
+          }
+        }
+      }
+    },
+    "There's no free space left on this phone, so Nevod can't save messages right now. Your message history is safe. Free up some space (Settings → General → iPhone Storage) and open Nevod again." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's no free space left on this phone, so Nevod can't save messages right now. Your message history is safe. Free up some space (Settings → General → iPhone Storage) and open Nevod again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На телефоне не осталось свободного места, поэтому Nevod сейчас не может сохранять сообщения. История сообщений в сохранности. Освободите место (Настройки → Основные → Хранилище iPhone) и откройте Nevod снова."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На телефоні не залишилося вільного місця, тому Nevod зараз не може зберігати повідомлення. Історія повідомлень у збереженні. Звільніть місце (Параметри → Загальні → Сховище iPhone) і відкрийте Nevod знову."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf diesem Telefon ist kein Speicherplatz mehr frei, deshalb kann Nevod gerade keine Nachrichten speichern. Ihr Nachrichtenverlauf ist sicher. Geben Sie Speicherplatz frei (Einstellungen → Allgemein → iPhone-Speicher) und öffnen Sie Nevod erneut."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bu telefonda boş alan kalmadı, bu yüzden Nevod şu anda mesajları kaydedemiyor. Mesaj geçmişiniz güvende. Biraz yer açın (Ayarlar → Genel → iPhone Saklama Alanı) ve Nevod'u yeniden açın."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No queda espacio libre en este teléfono, por lo que Nevod no puede guardar mensajes ahora. Tu historial de mensajes está a salvo. Libera espacio (Ajustes → General → Almacenamiento del iPhone) y vuelve a abrir Nevod."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Su questo telefono non c'è più spazio libero, quindi Nevod ora non può salvare i messaggi. La cronologia dei messaggi è al sicuro. Libera un po' di spazio (Impostazioni → Generali → Spazio iPhone) e riapri Nevod."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il ne reste plus d'espace libre sur ce téléphone, Nevod ne peut donc pas enregistrer de messages pour le moment. Votre historique de messages est en sécurité. Libérez de l'espace (Réglages → Général → Stockage iPhone) et rouvrez Nevod."
+          }
+        }
+      }
+    },
+    "Снимки и запись экрана" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirmfotos und Bildschirmaufnahme"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshots and screen recording"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Capturas y grabación de pantalla"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Captures et enregistrement d'écran"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Screenshot e registrazione dello schermo"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Снимки и запись экрана"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ekran görüntüleri ve ekran kaydı"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знімки та запис екрана"
+          }
+        }
+      }
+    },
+    "Показывать в чате, когда собеседник делает снимок экрана или записывает экран, и плашку во время звонка." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Chat anzeigen, wenn die andere Person ein Bildschirmfoto macht oder den Bildschirm aufnimmt, und während eines Anrufs einen Hinweis einblenden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Show in the chat when the other person takes a screenshot or records the screen, and a banner during a call."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar en el chat cuando la otra persona haga una captura o grabe la pantalla, y un aviso durante la llamada."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Afficher dans la discussion quand l'autre personne fait une capture ou enregistre l'écran, et un bandeau pendant un appel."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostra nella chat quando l'altra persona fa uno screenshot o registra lo schermo, e un avviso durante la chiamata."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показывать в чате, когда собеседник делает снимок экрана или записывает экран, и плашку во время звонка."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Karşı taraf ekran görüntüsü aldığında veya ekranı kaydettiğinde sohbette göster; arama sırasında bir uyarı göster."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Показувати в чаті, коли співрозмовник робить знімок екрана або записує екран, і плашку під час дзвінка."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

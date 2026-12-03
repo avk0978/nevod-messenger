@@ -37,6 +37,8 @@ Görüntülü arama normal bir arama gibi başlar: arayın, karşınızdaki yan�
 
 **Arama sırasında dosya aktarımı duraklatılır**, böylece arama aksamaz; aramadan sonra devam eder.
 
+Karşınızdaki arama sırasında ekran kaydını veya ekran yansıtmayı (örneğin AirPlay ile) başlatırsa, kayıt sürdüğü sürece arama ekranınızda “Karşınızdaki ekranı kaydediyor veya yayınlıyor” uyarısı görünür ve sohbete “Karşınızdaki arama sırasında ekran kaydını başlattı” satırı eklenir. Ayrıntılar: [Mesajlar ve dosyalar](../messages/), “Ekran görüntüleri ve ekran kaydı”. Arama sesi iPhone ekran kaydına girmez: testimizde karşı tarafın sesi kayıtta yoktu. Ancak konuşmanın ikinci bir cihazla — yakındaki bir ses kaydediciyle veya başka bir telefonla — kaydedilmesine karşı hiçbir mesajlaşma uygulaması koruma sağlamaz.
+
 ## Arama bağlanmazsa
 
 | Ne görüyorsunuz | Ne yapmalı |

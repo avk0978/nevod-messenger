@@ -37,6 +37,8 @@ A video call starts as a regular one: call, and when the other person answers, t
 
 **During a call, file transfer is paused** so the call isn't disturbed, and it resumes after the call.
 
+If the other person starts recording or mirroring their screen during a call (for example, with AirPlay), your call screen shows the banner “The other person is recording or sharing their screen” while the recording lasts, and the chat gets the line “The other person started recording the screen during the call”. More in [Messages and files](../messages/), “Screenshots and screen recording”. Call audio doesn't get into an iPhone screen recording: in our test the other person's voice wasn't on the recording. But no messenger protects a conversation from being recorded by a second device — a voice recorder or another phone nearby.
+
 ## If a call doesn't connect
 
 | What you see | What to do |

@@ -13,6 +13,7 @@ struct ChatSettingsSheet: View {
 
     @State private var aliasInput = ""
     @State private var soundEnabled = true
+    @State private var captureNotices = true
     @State private var lockToggleOn = false
     // Only shown when actually entering/changing passwords — if the chat is already locked,
     // opening settings shows a plain "passwords are set" state instead of blank fields you'd
@@ -45,6 +46,14 @@ struct ChatSettingsSheet: View {
                     Text("Уведомления")
                 } footer: {
                     Text("Выключено — для этого чата не будет ни звука, ни push-уведомлений.")
+                }
+                Section {
+                    Toggle("Снимки и запись экрана", isOn: $captureNotices)
+                        .onChange(of: captureNotices) { _, new in
+                            store.updateCaptureNotices(chatId: contact.cellId, enabled: new)
+                        }
+                } footer: {
+                    Text("Показывать в чате, когда собеседник делает снимок экрана или записывает экран, и плашку во время звонка.")
                 }
                 Section {
                     Toggle("Защита паролем", isOn: $lockToggleOn)
@@ -147,6 +156,7 @@ struct ChatSettingsSheet: View {
                 aliasInput = contact.alias
                 let s = store.settings(for: contact.cellId)
                 soundEnabled = s.soundEnabled
+                captureNotices = s.captureNotices
                 lockToggleOn = s.isLocked
                 showPasswordFields = !s.isLocked
             }

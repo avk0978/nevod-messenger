@@ -209,7 +209,7 @@ final class LocalDefaults: @unchecked Sendable {
     static let shared = LocalDefaults()
 
     private static let staysInUserDefaults: Set<String> = [
-        "nevod.termsAcceptedVersion", "nevod.storeRecoveryNotice",
+        "nevod.termsAcceptedVersion", "nevod.storeRecoveryNotice", "nevod.storeDiskFullNotice",
     ]
 
     private let lock = NSLock()

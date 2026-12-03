@@ -37,6 +37,8 @@ Ein Videoanruf beginnt wie ein normaler: Ruf an, und wenn der andere annimmt, ti
 
 **Während eines Anrufs wird die Dateiübertragung pausiert**, damit der Anruf ungestört läuft, und danach fortgesetzt.
 
+Startet die andere Person während eines Anrufs eine Bildschirmaufnahme oder Bildschirmsynchronisierung (zum Beispiel per AirPlay), zeigt dein Anrufbildschirm den Hinweis „Die andere Person nimmt den Bildschirm auf oder überträgt ihn“, solange die Aufnahme läuft, und im Chat erscheint die Zeile „Die andere Person hat während des Anrufs eine Bildschirmaufnahme gestartet“. Mehr unter [Nachrichten und Dateien](../messages/), „Bildschirmfotos und Bildschirmaufnahme“. Der Ton des Anrufs gelangt nicht in eine Bildschirmaufnahme des iPhone: In unserem Test war die Stimme der anderen Person nicht auf der Aufnahme. Vor einer Aufnahme des Gesprächs mit einem zweiten Gerät – einem Diktiergerät oder einem anderen Telefon daneben – schützt aber kein Messenger.
+
 ## Wenn ein Anruf nicht zustande kommt
 
 | Was du siehst | Was zu tun ist |

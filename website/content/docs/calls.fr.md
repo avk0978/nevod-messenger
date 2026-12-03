@@ -37,6 +37,8 @@ Un appel vidéo commence comme un appel normal : appelez, et quand votre interlo
 
 **Pendant un appel, le transfert de fichiers est suspendu** pour ne pas gêner l'appel, puis il reprend.
 
+Si votre interlocuteur lance un enregistrement ou une recopie de son écran pendant un appel (par exemple avec AirPlay), votre écran d'appel affiche le bandeau « Votre interlocuteur enregistre ou diffuse son écran » tant que l'enregistrement dure, et la discussion reçoit la ligne « Votre interlocuteur a lancé un enregistrement de l’écran pendant l’appel ». Plus de détails dans [Messages et fichiers](../messages/), « Captures et enregistrement d'écran ». Le son de l'appel n'entre pas dans un enregistrement d'écran de l'iPhone : lors de notre test, la voix de l'interlocuteur n'y était pas. Mais aucune messagerie ne protège une conversation contre un enregistrement par un second appareil, comme un dictaphone ou un autre téléphone à proximité.
+
 ## Si un appel ne s'établit pas
 
 | Ce que vous voyez | Que faire |

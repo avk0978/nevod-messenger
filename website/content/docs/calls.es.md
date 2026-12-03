@@ -37,6 +37,8 @@ Una videollamada empieza como una llamada normal: llama y, cuando la otra person
 
 **Durante una llamada, la transferencia de archivos se pausa** para que la llamada no se resienta, y se reanuda después.
 
+Si la otra persona empieza a grabar o duplicar su pantalla durante una llamada (por ejemplo, con AirPlay), en tu pantalla de llamada aparece el aviso «La otra persona está grabando o transmitiendo su pantalla» mientras dure la grabación, y en el chat la línea «La otra persona empezó a grabar la pantalla durante la llamada». Más en [Mensajes y archivos](../messages/), «Capturas y grabación de pantalla». El sonido de la llamada no entra en una grabación de pantalla del iPhone: en nuestra prueba la voz de la otra persona no estaba en la grabación. Pero ningún mensajero protege una conversación de que la grabe un segundo dispositivo, como una grabadora u otro teléfono cerca.
+
 ## Si una llamada no se conecta
 
 | Qué ves | Qué hacer |

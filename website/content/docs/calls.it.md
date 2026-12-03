@@ -37,6 +37,8 @@ Una videochiamata comincia come una chiamata normale: chiama e, quando l'altra p
 
 **Durante una chiamata il trasferimento dei file è in pausa**, perché la chiamata non ne risenta, e riprende dopo.
 
+Se durante una chiamata l'altra persona avvia la registrazione o la duplicazione dello schermo (per esempio con AirPlay), sulla tua schermata di chiamata compare l'avviso «L’altra persona sta registrando o trasmettendo lo schermo» finché la registrazione dura, e nella chat la riga «L’altra persona ha avviato la registrazione dello schermo durante la chiamata». Altro in [Messaggi e file](../messages/), «Screenshot e registrazione dello schermo». L'audio della chiamata non finisce in una registrazione dello schermo dell'iPhone: nella nostra prova la voce dell'altra persona non c'era. Ma nessun messenger protegge una conversazione dalla registrazione con un secondo dispositivo, come un registratore o un altro telefono vicino.
+
 ## Se una chiamata non si collega
 
 | Cosa vedi | Cosa fare |

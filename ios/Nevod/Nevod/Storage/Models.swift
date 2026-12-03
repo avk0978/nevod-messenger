@@ -27,6 +27,24 @@ struct ChatSettings: Codable {
     var chatId: String
     var soundEnabled: Bool = true
     var isLocked: Bool = false
+    // Gray "the other person took a screenshot / is recording the screen" lines and the call
+    // banner in this chat (WORK_PLAN 31; user decision 2026-12-02: the receiver may turn them
+    // off per chat, on by default). Sending our own notices can't be turned off.
+    var captureNotices: Bool = true
+}
+
+extension ChatSettings {
+    // Decoded by hand so a field added later (captureNotices) is optional in the saved JSON —
+    // the synthesized decoder would fail on the old data and drop every chat's settings.
+    enum CodingKeys: String, CodingKey { case chatId, soundEnabled, isLocked, captureNotices }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        chatId = try c.decode(String.self, forKey: .chatId)
+        soundEnabled = try c.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
+        isLocked = try c.decodeIfPresent(Bool.self, forKey: .isLocked) ?? false
+        captureNotices = try c.decodeIfPresent(Bool.self, forKey: .captureNotices) ?? true
+    }
 }
 
 @Model final class Message {

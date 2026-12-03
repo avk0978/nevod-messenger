@@ -89,6 +89,17 @@ Halte eine Nachricht gedrückt — ein Menü erscheint:
 
 Damit an Stelle von für alle gelöschten Nachrichten nicht „Nachricht gelöscht“ steht, schalte **Profil → Chats → „Nachricht gelöscht“ anzeigen** aus.
 
+## Bildschirmfotos und Bildschirmaufnahme
+
+Wenn die andere Person ein Bildschirmfoto macht oder eine Bildschirmaufnahme startet, während sie den Chat mit dir geöffnet hat, erscheint in deinem Chat eine graue Zeile „Die andere Person hat einen Screenshot gemacht“ oder „Die andere Person hat eine Bildschirmaufnahme gestartet“ – mit der Uhrzeit. Bist du in dem Moment offline, erscheint die Zeile, sobald du dich verbindest. Über deine eigenen Bildschirmfotos wird dir nichts angezeigt – die Zeile sieht nur die andere Person.
+
+- Die Zeilen erscheinen nur, wenn ihr beide Nevod 1.5 oder neuer habt.
+- Die andere Person erfährt nur von Bildschirmfotos und Aufnahmen im geöffneten Chat mit ihr oder während eines Anrufs mit ihr. Ein Bildschirmfoto der Chatliste oder des Profils wird niemandem gemeldet, auch nicht AI-Bots.
+- Eine Bildschirmaufnahme wird einmal gemeldet, wenn sie beginnt – nicht bei jedem Öffnen des Chats.
+- Nevod weiß nur, was das iPhone selbst meldet. Ein Foto des Bildschirms mit einem anderen Telefon oder einer Kamera lässt sich nicht erkennen – in keinem Messenger.
+
+Willst du diese Zeilen von jemandem nicht sehen, schalte in den Chat-Einstellungen (Zahnrad oben rechts) **Bildschirmfotos und Bildschirmaufnahme** aus. Das blendet die Zeilen und den Hinweis im Anruf nur bei dir aus. Die Meldung an die andere Person über deine eigenen Bildschirmfotos lässt sich nicht ausschalten.
+
 ## Mitteilungen über Nachrichten
 
 Wenn Nevod geschlossen ist, kommt bei einer neuen Nachricht die Mitteilung „Neue Nachricht“ mit dem Namen des Absenders — so, wie er in deinen Kontakten gespeichert ist. Der Text der Nachricht steht nicht in der Mitteilung: Er ist verschlüsselt, und weder der Node noch Apple können ihn sehen.

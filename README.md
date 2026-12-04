@@ -65,9 +65,9 @@ What a node sees in a message packet: the sender's and recipient's `cell_id@node
 
 ## The iOS app
 
-Text, photos, video, voice and video messages, files, voice calls through CallKit, reactions, editing, delete for everyone, chat lock, contacts by QR code, several nodes at once, AI assistants with your own API key. Interface in English, Ukrainian, Russian, German, Turkish, Spanish, Italian and French. Includes a Church Slavonic keyboard extension.
+Text, photos, video, voice and video messages, files, voice and video calls through CallKit, reactions, editing, delete for everyone, chat lock, contacts by QR code, several nodes at once, AI assistants with your own API key, notices when the other person takes a screenshot or records the screen. Interface in English, Ukrainian, Russian, German, Turkish, Spanish, Italian and French. Includes a Church Slavonic keyboard extension.
 
-App Store release is in progress — see [nevod.network](https://nevod.network). To build it yourself: open `ios/Nevod/Nevod.xcodeproj` in Xcode, choose your team in *Signing & Capabilities* and change the bundle identifiers to your own. See [`ios/README.md`](ios/README.md).
+**[Download on the App Store](https://apps.apple.com/app/id6805214654)** (iPhone and iPad, iOS 17.2 or newer — see [nevod.network](https://nevod.network)). To build it yourself: open `ios/Nevod/Nevod.xcodeproj` in Xcode, choose your team in *Signing & Capabilities* and change the bundle identifiers to your own. See [`ios/README.md`](ios/README.md).
 
 An Android app is in development.
 
@@ -88,7 +88,7 @@ On first start the node creates its identity and database in `NEVOD_DATA_DIR`. T
 
 ```bash
 pip install -r requirements.txt
-python -m pytest            # 400+ tests
+python -m pytest            # 500+ tests
 
 # a local node and two command-line cells
 python nevod.py genesis 127.0.0.1:8765

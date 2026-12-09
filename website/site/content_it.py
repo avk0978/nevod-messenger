@@ -371,7 +371,7 @@ PAGES = {
     "compare": ("Confronto", "Nevod a confronto con Signal, Telegram e WhatsApp: perché la sola crittografia non è ZKI.", COMPARE),
     "security": ("Sicurezza e crittografia", "Come Nevod cifra i messaggi, cosa elabora un nodo e perché non serve documentazione di esportazione.", SECURITY),
     "cities": ("Per le città", "Una rete di comunicazione cittadina di riserva basata su Nevod, senza internet né data center.", CITIES),
-    "download": ("Scarica", "Nevod per iPhone, Android e il nodo della rete.", DOWNLOAD),
+    "download": ("Scarica", "Nevod per iPhone e iPad e il nodo della rete. L'app per Android è in sviluppo.", DOWNLOAD),
     "node": ("Il tuo nodo", "Come gestire il tuo nodo della rete Nevod.", NODE),
     "about": ("Il progetto", "Chi c'è dietro Nevod e come contattarci.", ABOUT),
     "support": ("Supporto", "Supporto, segnalazioni, blocco ed eliminazione dell'account in Nevod.", SUPPORT),

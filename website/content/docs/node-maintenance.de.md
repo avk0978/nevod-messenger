@@ -1,6 +1,8 @@
 # Wartung
 
-Den Node aktualisieren, Backups, Umzug auf einen anderen Server, Protokolle und die übliche Serverpflege. Alle `docker compose`-Befehle werden auf dem Server im Ordner `/opt/nevod/installer/docker` ausgeführt:
+Den Node aktualisieren, Backups, Umzug auf einen anderen Server, Protokolle und die übliche Serverpflege.
+
+Alle `docker compose`-Befehle werden auf dem Server im Ordner `/opt/nevod/installer/docker` ausgeführt:
 
 ```
 cd /opt/nevod/installer/docker

@@ -1,6 +1,8 @@
 # Mantenimiento
 
-Actualizar el nodo, copias de seguridad, mudanza a otro servidor, registros y el cuidado habitual del servidor. Todos los comandos `docker compose` se ejecutan en el servidor desde la carpeta `/opt/nevod/installer/docker`:
+Actualizar el nodo, copias de seguridad, mudanza a otro servidor, registros y el cuidado habitual del servidor.
+
+Todos los comandos `docker compose` se ejecutan en el servidor desde la carpeta `/opt/nevod/installer/docker`:
 
 ```
 cd /opt/nevod/installer/docker

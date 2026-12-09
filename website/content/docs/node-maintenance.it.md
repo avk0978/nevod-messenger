@@ -1,6 +1,8 @@
 # Manutenzione
 
-Aggiornare il nodo, i backup, il trasloco su un altro server, i log e la normale cura del server. Tutti i comandi `docker compose` si eseguono sul server dalla cartella `/opt/nevod/installer/docker`:
+Aggiornare il nodo, i backup, il trasloco su un altro server, i log e la normale cura del server.
+
+Tutti i comandi `docker compose` si eseguono sul server dalla cartella `/opt/nevod/installer/docker`:
 
 ```
 cd /opt/nevod/installer/docker

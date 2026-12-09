@@ -1,0 +1,48 @@
+# Nevod
+
+> Nevod is a polycentric (decentralized), architecturally low-load end-to-end encrypted messenger of class LL-0. Independent nodes, no phone number or e-mail needed, the developer is cut off from user data by architecture. iOS app (iPhone and iPad, iOS 17.2+) is free; the code of the app, the node and this site is open under AGPL-3.0: https://github.com/avk0978/nevod-messenger
+
+The site is in 8 languages: /uk/, /en/, /de/, /tr/, /es/, /it/, /fr/ (+ Russian). Links below are the English versions.
+
+## About Nevod
+
+- [Nevod](https://nevod.network/en/): Nevod — a polycentric (decentralized), architecturally low-load messenger of class LL-0 and the first implementation of Zero Knowledge Infrastructure: its developer is technically cut off from users' data.
+- [Zero Knowledge Infrastructure Manifesto](https://nevod.network/en/manifesto/): The ZKI manifesto — the foundation of Nevod's development. By Kolpakov Andrey.
+- [Compare](https://nevod.network/en/compare/): Nevod compared with Signal, Telegram and WhatsApp: why encryption alone isn't ZKI.
+- [Security and encryption](https://nevod.network/en/security/): How Nevod encrypts messages, what a node processes, and why no export documentation is needed.
+- [Download](https://nevod.network/en/download/): Nevod for iPhone and iPad and the network node. The Android app is in development.
+- [About](https://nevod.network/en/about/): Who is behind Nevod and how to reach us.
+- [App Store](https://apps.apple.com/app/id6805214654): Nevod for iPhone and iPad
+- [Source code](https://github.com/avk0978/nevod-messenger): app, node and protocol specifications (AGPL-3.0)
+
+## Documentation: for users
+
+- [Getting started](https://nevod.network/en/docs/start/): How to install Nevod, register and send your first message. It takes a couple of minutes, and you need neither a phone number nor an email address.
+- [Contacts](https://nevod.network/en/docs/contacts/): How to add someone, how cards and node members work, and how to rename, delete or block a contact.
+- [Messages and files](https://nevod.network/en/docs/messages/): How to write, send photos, videos, voice messages and files, what the icons next to a message mean, and what you can do with a message you've already sent.
+- [Calls](https://nevod.network/en/docs/calls/): How to call, answer, turn on video, and what to do if a call doesn't connect.
+- [Bots and AI assistants](https://nevod.network/en/docs/bots/): Where to find bots, how to use AI assistants with your own key, what it costs and who sees your conversation with a bot.
+- [Security and backups](https://nevod.network/en/docs/security/): What Nevod protects by itself, how it protects you from fraudsters and hacking, what you should do, how to keep strangers away, how to lock a chat with a password, how to block and report — and why Nevod has no message backups.
+- [Questions and problems](https://nevod.network/en/docs/faq/): Short answers to common questions and what to do if something doesn't work. If your question isn't here, write to us (see the end of this section).
+
+## Documentation: for node owners
+
+- [How a node works](https://nevod.network/en/docs/node-how/): A node is a program on a server through which phones exchange messages and set up calls. Here, briefly, is what a node does, what it stores and what it can't see — so that before installing you know what you are taking on.
+- [Installation step by step](https://nevod.network/en/docs/node-install/): How to set up a Nevod node on a rented server from scratch: from buying the server to your first login to the admin panel. The example uses a server with Ubuntu 26.04 and the domain node.example.org; replace it with your own everywhere.
+- [First setup in the admin panel](https://nevod.network/en/docs/node-panel/): The node is running — now you need to name it, decide whom to admit, and register on it yourself. All of this is done in the admin panel at https://node.example.org/nevod-admin (how to open it — step 9 of the installation).
+- [Inviting people](https://nevod.network/en/docs/node-invite/): How people get onto your node — by invitation, by request or freely — and how they then find each other, including people on other nodes. Which mode to use is decided in the panel: Settings → Cell admission mode (see First setup, step 2).
+- [Joining the Nevod network](https://nevod.network/en/docs/node-network/): Why a node needs the network, how to join with one button, and what other nodes see afterwards.
+- [Calls through your own node](https://nevod.network/en/docs/node-turn/): How Nevod connects calls, when a node needs its own call relay (TURN), and how to set one up on the same server. If you are just starting, you can skip this section: a node connected to the network gets a relay from the project nodes.
+- [Maintenance](https://nevod.network/en/docs/node-maintenance/): Updating the node, backups, moving to another server, logs and routine server care.
+- [The admin panel: every page and setting](https://nevod.network/en/docs/node-admin/): A reference for the node's admin panel: what's on each page and what each setting does. If you have just installed the node, start with First setup in the admin panel — it covers the essentials step by step.
+
+## Publications
+
+- [Low-Load Distributed Data Networks: Concept, Classification and Comparative Analysis](https://nevod.network/en/publications/low-load-networks/): This article introduces the concept of a low-load distributed data network: a network in which the load on each node (traffic, storage, service state) is bounded by that node's own circle of participants and does not grow as the network grows. We show that the load classifications used in communications theory (utilization, erlangs, the "knee" and "cliff" points on the throughput-versus-load curve, quality-of-service classes) describe the state of a network at a given moment rather than a property of its architecture, and therefore cannot distinguish networks by this trait. We propose six traits of a low-load network and a classification LL-0…LL-3 by the asymptotic load on a node. We compare fifteen networks, from FidoNet (1984) to Nevod (2026), and name their predecessors in the literature: friend-to-friend (F2F) networks, delay-tolerant networks (DTN), distributed hash tables, local-first software and community networks. DOI: https://doi.org/10.5281/zenodo.23621073
+
+## Optional
+
+- [Run a node](https://nevod.network/en/node/): How to run your own Nevod network node.
+- [Support](https://nevod.network/en/support/): Support, reporting, blocking and deleting your account in Nevod.
+- [Privacy Policy](https://nevod.network/en/privacy/): What data Nevod processes and how it is protected.
+- [Terms of Use](https://nevod.network/en/terms/): Nevod Terms of Use.

@@ -1,6 +1,8 @@
 # Maintenance
 
-Mettre à jour le nœud, les sauvegardes, le déménagement vers un autre serveur, les journaux et l'entretien courant du serveur. Toutes les commandes `docker compose` s'exécutent sur le serveur depuis le dossier `/opt/nevod/installer/docker` :
+Mettre à jour le nœud, les sauvegardes, le déménagement vers un autre serveur, les journaux et l'entretien courant du serveur.
+
+Toutes les commandes `docker compose` s'exécutent sur le serveur depuis le dossier `/opt/nevod/installer/docker` :
 
 ```
 cd /opt/nevod/installer/docker

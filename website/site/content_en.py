@@ -371,7 +371,7 @@ PAGES = {
     "compare": ("Compare", "Nevod compared with Signal, Telegram and WhatsApp: why encryption alone isn't ZKI.", COMPARE),
     "security": ("Security and encryption", "How Nevod encrypts messages, what a node processes, and why no export documentation is needed.", SECURITY),
     "cities": ("For cities", "A backup city communication network built on Nevod that works without the internet or data centers.", CITIES),
-    "download": ("Download", "Nevod for iPhone, Android and the network node.", DOWNLOAD),
+    "download": ("Download", "Nevod for iPhone and iPad and the network node. The Android app is in development.", DOWNLOAD),
     "node": ("Run a node", "How to run your own Nevod network node.", NODE),
     "about": ("About", "Who is behind Nevod and how to reach us.", ABOUT),
     "support": ("Support", "Support, reporting, blocking and deleting your account in Nevod.", SUPPORT),

@@ -1,6 +1,8 @@
 # Maintenance
 
-Updating the node, backups, moving to another server, logs and routine server care. All `docker compose` commands are run on the server from the `/opt/nevod/installer/docker` folder:
+Updating the node, backups, moving to another server, logs and routine server care.
+
+All `docker compose` commands are run on the server from the `/opt/nevod/installer/docker` folder:
 
 ```
 cd /opt/nevod/installer/docker

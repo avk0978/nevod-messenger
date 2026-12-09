@@ -1,6 +1,8 @@
 # Bakım
 
-Düğümü güncellemek, yedekler, başka bir sunucuya taşımak, günlükler ve olağan sunucu bakımı. Tüm `docker compose` komutları sunucuda `/opt/nevod/installer/docker` klasöründen çalıştırılır:
+Düğümü güncellemek, yedekler, başka bir sunucuya taşımak, günlükler ve olağan sunucu bakımı.
+
+Tüm `docker compose` komutları sunucuda `/opt/nevod/installer/docker` klasöründen çalıştırılır:
 
 ```
 cd /opt/nevod/installer/docker

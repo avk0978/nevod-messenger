@@ -371,7 +371,7 @@ PAGES = {
     "compare": ("Karşılaştırma", "Nevod ile Signal, Telegram ve WhatsApp karşılaştırması: neden yalnızca şifreleme ZKI değildir.", COMPARE),
     "security": ("Güvenlik ve şifreleme", "Nevod mesajları nasıl şifreler, bir düğüm neleri işler ve neden ihracat belgesi gerekmez.", SECURITY),
     "cities": ("Şehirler için", "İnternet ve veri merkezi olmadan çalışan, Nevod tabanlı yedek şehir iletişim ağı.", CITIES),
-    "download": ("İndir", "iPhone, Android için Nevod ve ağ düğümü.", DOWNLOAD),
+    "download": ("İndir", "iPhone ve iPad için Nevod ve ağ düğümü. Android uygulaması geliştirme aşamasında.", DOWNLOAD),
     "node": ("Kendi düğümün", "Kendi Nevod ağ düğümünüzü nasıl çalıştırırsınız.", NODE),
     "about": ("Proje hakkında", "Nevod'un arkasında kim var ve bize nasıl ulaşılır.", ABOUT),
     "support": ("Destek", "Nevod'da destek, şikâyet, engelleme ve hesap silme.", SUPPORT),

@@ -204,6 +204,104 @@ def url(lang, page):
     return f"/{slug}/" if page == "index" else f"/{slug}/{page}/"
 
 
+# ── Machine-readable metadata (search engines, link previews, AI assistants) ──
+# Added 2026-12-09: robots.txt, sitemap.xml, hreflang x-default, JSON-LD, Open Graph, llms.txt.
+SITE = "https://nevod.network"
+APP_STORE = "https://apps.apple.com/app/id6805214654"
+SOURCE_REPO = "https://github.com/avk0978/nevod-messenger"
+# The app icon (AppIcon-1024.png scaled to 512) — preview picture for shared links.
+OG_IMAGE = "/files/nevod-icon-512.png"
+OG_LOCALE = {"uk": "uk_UA", "en": "en_US", "ru": "ru_RU", "de": "de_DE", "tr": "tr_TR",
+             "es": "es_ES", "it": "it_IT", "fr": "fr_FR"}
+AUTHOR_LD = {"@type": "Person", "name": "Kolpakov Andrey", "url": SITE + "/en/about/",
+             "sameAs": ["https://github.com/avk0978", "https://orcid.org/0009-0004-8678-077X"]}
+
+
+def structured_data(lang, page, title, desc):
+    """JSON-LD for the pages that describe a thing: the app (home) and published articles."""
+    if page == "index":
+        data = {"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Nevod",
+                "description": desc, "url": SITE + url(lang, page), "inLanguage": lang,
+                "applicationCategory": "CommunicationApplication", "operatingSystem": "iOS 17.2 or later",
+                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+                "downloadUrl": APP_STORE, "installUrl": APP_STORE,
+                "license": "https://www.gnu.org/licenses/agpl-3.0.html",
+                "sameAs": [APP_STORE, SOURCE_REPO], "image": SITE + OG_IMAGE, "author": AUTHOR_LD}
+    elif page.startswith("publications/"):
+        slug = page.split("/", 1)[1]
+        doi = ARTICLE_DOI.get(slug)
+        data = {"@context": "https://schema.org", "@type": "ScholarlyArticle", "headline": title,
+                "description": desc, "url": SITE + url(lang, page),
+                "inLanguage": ARTICLE_LANG.get(slug, lang), "datePublished": dict(ARTICLES)[slug],
+                "author": AUTHOR_LD}
+        if doi:
+            data["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI", "value": doi}
+            data["sameAs"] = "https://doi.org/" + doi
+    else:
+        return ""
+    text = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+    return f'<script type="application/ld+json">{text}</script>'
+
+
+def open_graph(lang, page, full_title, desc):
+    tags = [("og:type", "article" if page.startswith("publications/") else "website"),
+            ("og:site_name", "Nevod"), ("og:title", full_title), ("og:description", desc),
+            ("og:url", SITE + url(lang, page)), ("og:image", SITE + OG_IMAGE),
+            ("og:locale", OG_LOCALE[lang])]
+    out = "".join(f'<meta property="{k}" content="{html.escape(v, quote=True)}">' for k, v in tags)
+    return out + '<meta name="twitter:card" content="summary">'
+
+
+ROBOTS = f"""User-agent: *
+Allow: /
+Disallow: /join/
+
+Sitemap: {SITE}/sitemap.xml
+"""
+
+
+def sitemap(urls):
+    rows = "".join(f"<url><loc>{html.escape(SITE + u)}</loc></url>\n" for u in urls)
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + rows + "</urlset>\n")
+
+
+def llms_txt():
+    """/llms.txt (llmstxt.org): a short Markdown map of the site for AI assistants, English pages."""
+    en = importlib.import_module("content_en")
+    def link(page, label=None):
+        title, desc, _ = (publication_page("en", page) if page.startswith("publications")
+                          else docs_page("en", page) if page.startswith("docs") else en.PAGES[page])
+        return f"- [{label or title}]({SITE}{url('en', page)}): {desc}"
+    lines = ["# Nevod", "",
+             "> Nevod is a polycentric (decentralized), architecturally low-load end-to-end encrypted "
+             "messenger of class LL-0. Independent nodes, no phone number or e-mail needed, the developer "
+             "is cut off from user data by architecture. iOS app (iPhone and iPad, iOS 17.2+) is free; "
+             f"the code of the app, the node and this site is open under AGPL-3.0: {SOURCE_REPO}", "",
+             "The site is in 8 languages: /uk/, /en/, /de/, /tr/, /es/, /it/, /fr/ (+ Russian). "
+             "Links below are the English versions.", "",
+             "## About Nevod", ""]
+    lines += [link(p) for p in ["index", "manifesto", "compare", "security", "download", "about"]]
+    lines += [f"- [App Store]({APP_STORE}): Nevod for iPhone and iPad",
+              f"- [Source code]({SOURCE_REPO}): app, node and protocol specifications (AGPL-3.0)"]
+    if WITH_DOCS:
+        titles = dict(zip(DOC_SLUGS, DOC_TITLES["en"]))
+        for group, slugs in DOCS:
+            lines += ["", "## Documentation: " + ("for users" if group == "users" else "for node owners"), ""]
+            lines += [link(f"docs/{s}", titles[s]) for s in slugs if doc_exists("en", s)]
+    pubs = [slug for slug, _ in ARTICLES if article_exists("en", slug)]
+    if pubs:
+        lines += ["", "## Publications", ""]
+        for slug in pubs:
+            line = link(f"publications/{slug}")
+            if slug in ARTICLE_DOI:
+                line += f" DOI: https://doi.org/{ARTICLE_DOI[slug]}"
+            lines.append(line)
+    lines += ["", "## Optional", ""]
+    lines += [link(p) for p in ["node", "support", "privacy", "terms"]]
+    return "\n".join(lines) + "\n"
+
+
 def _label_row(row, labels):
     cells = iter(labels)
     return re.sub(r"<td(?=[ >])", lambda m: f'<td data-label="{html.escape(re.sub(r"<[^>]+>", "", next(cells, "")), quote=True)}"', row)
@@ -237,6 +335,8 @@ ARTICLES = [("low-load-networks", "2026-10-24")]
 # Articles shown in one language on every language's page (user, 2026-10-22: the low-load
 # article is English only, as published on Zenodo, DOI 10.5281/zenodo.23621073).
 ARTICLE_LANG = {"low-load-networks": "en"}
+# DOI of each published article (JSON-LD, llms.txt).
+ARTICLE_DOI = {"low-load-networks": "10.5281/zenodo.23621073"}
 # Files served as-is under /files/ (the article's PDF exactly as published on Zenodo).
 FILES_DIR = HERE / "files"
 
@@ -657,6 +757,8 @@ def render(lang, page, c, langs):
                      for l in langs if l not in HIDDEN_LANGS)
     alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="https://nevod.network{url(l, page)}">'
                          for l in langs if l not in HIDDEN_LANGS or l == lang)
+    if "en" in langs:
+        alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE}{url("en", page)}">'
     title, desc, body = (publication_page(lang, page) if page.startswith("publications")
                          else docs_page(lang, page) if page.startswith("docs")
                          else c.PAGES[page])
@@ -673,6 +775,8 @@ def render(lang, page, c, langs):
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="https://nevod.network{url(lang, page)}">
 {alternates}
+{open_graph(lang, page, full_title, desc)}
+{structured_data(lang, page, title, desc)}
 {FONTS}
 <style>{CSS}</style>
 </head>
@@ -724,6 +828,7 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir(parents=True)
+    sitemap_urls = []
     for lang in langs:
         c = importlib.import_module(f"content_{lang}")
         pages = PAGES + ["publications"] + [f"publications/{slug}" for slug, _ in ARTICLES
@@ -734,6 +839,8 @@ def main():
             d = OUT / SLUG.get(lang, lang) if page == "index" else OUT / SLUG.get(lang, lang) / page
             d.mkdir(parents=True, exist_ok=True)
             (d / "index.html").write_text(render(lang, page, c, langs), encoding="utf-8", newline="\n")
+            if lang not in HIDDEN_LANGS:   # Russian is not advertised — not in the sitemap either
+                sitemap_urls.append(url(lang, page))
     links = " ".join(f'<a href="{url(l, "index")}">{LANG_NAMES[l]}</a>' for l in langs if l not in HIDDEN_LANGS)
     (OUT / "index.html").write_text(ROOT % (json.dumps(langs), json.dumps(SLUG), json.dumps(sorted(HIDDEN_LANGS)), links), encoding="utf-8", newline="\n")
     # The manifesto keeps its original standalone page, unchanged (authorship line included —
@@ -746,6 +853,9 @@ def main():
     import join_page
     (OUT / "join").mkdir(parents=True, exist_ok=True)
     (OUT / "join" / "index.html").write_text(join_page.render(), encoding="utf-8", newline="\n")
+    (OUT / "robots.txt").write_text(ROBOTS, encoding="utf-8", newline="\n")
+    (OUT / "sitemap.xml").write_text(sitemap(sitemap_urls + ["/manifesto/"]), encoding="utf-8", newline="\n")
+    (OUT / "llms.txt").write_text(llms_txt(), encoding="utf-8", newline="\n")
     print("built:", ", ".join(langs), "->", OUT)
 
 

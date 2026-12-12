@@ -38,6 +38,7 @@ INDEX = """
 <div class="card"><h3>📞 Chiamate e video</h3><p>Chiamate vocali e video, messaggi vocali, foto, video e file.</p></div>
 <div class="card"><h3>🏙️ Comunicazione senza internet</h3><p>L'architettura può trasmettere messaggi su qualsiasi canale disponibile, anche all'interno di una città senza accesso a internet.</p></div>
 <div class="card"><h3>🛡️ Protezione dagli abusi</h3><p>Blocco e segnalazioni, account ufficiali verificati, protezione contro chi si spaccia per l'amministrazione.</p></div>
+<div class="card"><h3>📄 Pagine del nodo</h3><p>Un nodo può pubblicare pagine di testo su di sé, come un piccolo sito web dentro Nevod che si legge nell'app.</p></div>
 </div>
 <p class="note"><b>Per le organizzazioni:</b> il vostro nodo Nevod sul vostro server e un pilota gratuito di 30 giorni. <a href="/it/business/">Scopri di più →</a></p>
 <h2>Stato del progetto</h2>
@@ -264,6 +265,7 @@ NODE = """
 <li>Nel pannello imposti il nome del nodo e la modalità di ammissione (aperta, su invito o con approvazione dell'amministratore) e, se vuoi, colleghi il nodo alla rete Nevod.</li>
 <li>I telefoni si collegano al nodo tramite il suo indirizzo o un codice QR d'invito.</li>
 </ol>
+<p>Sul nodo si possono anche pubblicare bot e pagine informative (testo in Markdown), che le persone vedono nell'app sulla pagina del nodo, come un piccolo sito web dentro Nevod. Come fare: <a href="/it/docs/node-admin/">Documentazione → Pannello di amministrazione</a>.</p>
 <p class="note">Il software del nodo è open source: <a href="https://github.com/avk0978/nevod-messenger">github.com/avk0978/nevod-messenger</a> (GNU AGPL-3.0). I file per eseguire un nodo in Docker si trovano nella cartella <code>installer/docker</code> del repository. È in sviluppo anche l'installazione di un nodo con l'aiuto di un assistente IA.</p>
 </div></main>
 """
@@ -390,6 +392,7 @@ BUSINESS = """
 <li>Un pannello di amministrazione web in 8 lingue.</li>
 <li>Codice aperto (AGPL-3.0): il vostro reparto IT o un revisore può verificarlo.</li>
 <li>Facoltativo: bot assistenti e traduttori con intelligenza artificiale che usano la vostra chiave API.</li>
+<li>Pagine informative della vostra organizzazione direttamente nell'app: chi siete, regole, contatti, novità (per ora solo testo).</li>
 </ul>
 <h2>Cosa serve</h2>
 <ul>

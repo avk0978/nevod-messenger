@@ -88,6 +88,45 @@ The Claude, ChatGPT, Gemini checkboxes are for an external AI bot that works on 
 
 Who sees this list is set in "Settings" → "Visibility of published cells".
 
+## Node pages
+
+A node can carry information pages, like a small website inside Nevod: about your organization, its rules, contacts, news. People read them in the app on the node's "planet".
+
+How to create a page:
+
+1. On the "Publishing" page choose a cell of your node (for example, your own), enter a title and choose the type `page`.
+2. In the text field that appears, write the page in Markdown. The description is shown under the title in the list.
+3. Press **Publish**. To change the page, publish the same cell again with the new text. **Unpublish** removes the page.
+
+Supported Markdown:
+
+| Markup | Result |
+|---|---|
+| `#`, `##`, `###` at the start of a line | headings of three levels |
+| `-` or `*` at the start of a line | list item |
+| `---` on its own line | horizontal line |
+| empty line | new paragraph |
+| `**text**`, `*text*` | bold, italic |
+| `[text](https://example.org)` | link |
+
+Example:
+
+```
+# Example Clinic
+Open Monday to Friday, 9:00–18:00.
+
+## Contacts
+- Phone: +00 000 000 000
+- [Website](https://example.org)
+```
+
+Limitations of the current version:
+
+- text only: no images or files;
+- one page per published cell — publish several cells for several pages;
+- pages open only in the Nevod app, not in a web browser;
+- for users of other nodes to see your pages, set **Visibility in "Explore Network"** to `open` and **Visibility of published cells** to `public` in "Settings". Before registering, a person sees only the Nevod project's nodes in "Explore Network".
+
 ## AI bots
 
 AI bots that run right inside the node and answer through Claude, ChatGPT or Gemini **on the user's key**: a person adds their key in the chat with the bot, the key arrives with every message and isn't stored by the bot. The node has no keys of its own and doesn't pay for AI.

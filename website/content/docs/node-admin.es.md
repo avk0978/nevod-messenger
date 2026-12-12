@@ -88,6 +88,45 @@ Las casillas Claude, ChatGPT, Gemini son para un bot de IA externo que funciona 
 
 Quién ve esta lista se fija en «Ajustes» → «Visibilidad de las celdas publicadas».
 
+## Páginas del nodo
+
+Un nodo puede tener páginas informativas, como un pequeño sitio web dentro de Nevod: sobre tu organización, sus normas, contactos, noticias. La gente las lee en la app, en el «planeta» del nodo.
+
+Cómo crear una página:
+
+1. En la página «Publicación» elige una celda de tu nodo (por ejemplo, la tuya), escribe un título y elige el tipo `page`.
+2. En el campo que aparece, escribe el texto de la página en Markdown. La descripción se muestra bajo el título en la lista.
+3. Pulsa **Publicar**. Para cambiar la página, vuelve a publicar la misma celda con el texto nuevo. **Retirar** quita la página.
+
+Markdown admitido:
+
+| Marcado | Resultado |
+|---|---|
+| `#`, `##`, `###` al inicio de la línea | títulos de tres niveles |
+| `-` o `*` al inicio de la línea | elemento de lista |
+| `---` en una línea aparte | línea horizontal |
+| línea vacía | nuevo párrafo |
+| `**texto**`, `*texto*` | negrita, cursiva |
+| `[texto](https://example.org)` | enlace |
+
+Ejemplo:
+
+```
+# Clínica Ejemplo
+Abierto de lunes a viernes, de 9:00 a 18:00.
+
+## Contacto
+- Teléfono: +00 000 000 000
+- [Sitio web](https://example.org)
+```
+
+Limitaciones de la versión actual:
+
+- solo texto: sin imágenes ni archivos;
+- una página por celda publicada; para varias páginas, publica varias celdas;
+- las páginas solo se abren en la app Nevod, no en un navegador web;
+- para que los usuarios de otros nodos vean tus páginas, en «Ajustes» pon **Visibilidad en «Explorar la red»** en `open` y **Visibilidad de las celdas publicadas** en `public`. Antes de registrarse, una persona solo ve en «Explorar la red» los nodos del proyecto Nevod.
+
 ## Bots de IA
 
 Bots de IA que funcionan dentro del propio nodo y responden con Claude, ChatGPT o Gemini **con la clave del usuario**: la persona añade su clave en el chat con el bot, la clave llega con cada mensaje y el bot no la guarda. El nodo no tiene claves propias y no paga por la IA.

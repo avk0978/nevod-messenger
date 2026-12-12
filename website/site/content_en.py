@@ -39,6 +39,7 @@ INDEX = """
 <div class="card"><h3>📞 Calls and video</h3><p>Voice and video calls, voice messages, photos, videos and files.</p></div>
 <div class="card"><h3>🏙️ Communication without internet</h3><p>The architecture can deliver messages over any path — including within a city without internet access.</p></div>
 <div class="card"><h3>🛡️ Protection from abuse</h3><p>Blocking and reporting, verified official accounts, protection against impersonating the administrator.</p></div>
+<div class="card"><h3>📄 Node pages</h3><p>A node can publish text pages about itself — like a small website inside Nevod, read in the app.</p></div>
 </div>
 <p class="note"><b>For organizations:</b> your own Nevod node on your server and a free 30-day pilot. <a href="/en/business/">Learn more →</a></p>
 <h2>Project status</h2>
@@ -264,6 +265,7 @@ NODE = """
 <li>In the panel you set the node's name and admission mode (open, by invitation, or with administrator approval), and optionally join the node to the Nevod network.</li>
 <li>Phones connect to the node by its address or an invitation QR code.</li>
 </ol>
+<p>A node can also publish bots and information pages (text in Markdown), which people see in the app on the node's page — like a small website inside Nevod. How to do it: <a href="/en/docs/node-admin/">Docs → Admin panel</a>.</p>
 <p class="note">The node software is open source: <a href="https://github.com/avk0978/nevod-messenger">github.com/avk0978/nevod-messenger</a> (GNU AGPL-3.0). Files for running a node in Docker are in the <code>installer/docker</code> folder of the repository. Setting up a node with the help of an AI assistant is also in development.</p>
 </div></main>
 """
@@ -390,6 +392,7 @@ BUSINESS = """
 <li>A web admin panel in 8 languages.</li>
 <li>Open source code (AGPL-3.0): your IT staff or an auditor can check it.</li>
 <li>Optional: AI assistant and translator bots that use your own API key.</li>
+<li>Information pages of your organization right in the app: about you, rules, contacts, news (text only for now).</li>
 </ul>
 <h2>What you need</h2>
 <ul>

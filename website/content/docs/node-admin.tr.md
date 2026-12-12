@@ -88,6 +88,45 @@ Claude, ChatGPT, Gemini onay kutuları, kullanıcının anahtarıyla çalışan 
 
 Bu listeyi kimin göreceği "Ayarlar" → "Yayınlanan hücrelerin görünürlüğü" içinde belirlenir.
 
+## Düğüm sayfaları
+
+Bir düğüm bilgi sayfaları barındırabilir — Nevod içinde küçük bir web sitesi gibi: kurumunuz, kuralları, iletişim bilgileri, haberler hakkında. Kullanıcılar bunları uygulamada düğümün "gezegeninde" okur.
+
+Sayfa nasıl oluşturulur:
+
+1. "Yayınlama" sayfasında düğümünüzden bir hücre seçin (örneğin kendinizinkini), bir başlık girin ve tür olarak `page` seçin.
+2. Açılan alana sayfanın metnini Markdown ile yazın. Açıklama, listede başlığın altında gösterilir.
+3. **Yayınla** düğmesine basın. Sayfayı değiştirmek için aynı hücreyi yeni metinle yeniden yayınlayın. **Yayından kaldır** sayfayı kaldırır.
+
+Desteklenen Markdown:
+
+| İşaretleme | Sonuç |
+|---|---|
+| satır başında `#`, `##`, `###` | üç düzeyde başlık |
+| satır başında `-` veya `*` | liste öğesi |
+| tek başına bir satırda `---` | yatay çizgi |
+| boş satır | yeni paragraf |
+| `**metin**`, `*metin*` | kalın, italik |
+| `[metin](https://example.org)` | bağlantı |
+
+Örnek:
+
+```
+# Örnek Klinik
+Pazartesi–Cuma, 9:00–18:00 açığız.
+
+## İletişim
+- Telefon: +00 000 000 000
+- [Web sitesi](https://example.org)
+```
+
+Mevcut sürümün sınırlamaları:
+
+- yalnızca metin: görsel veya dosya yok;
+- yayınlanan her hücre için bir sayfa — birden çok sayfa için birden çok hücre yayınlayın;
+- sayfalar yalnızca Nevod uygulamasında açılır, web tarayıcısında açılmaz;
+- diğer düğümlerin kullanıcılarının sayfalarınızı görmesi için "Ayarlar"da **"Ağı keşfet" listesinde görünürlük** değerini `open`, **Yayınlanan hücrelerin görünürlüğü** değerini `public` yapın. Kayıt olmadan önce kişi "Ağı keşfet"te yalnızca Nevod projesinin düğümlerini görür.
+
 ## Yapay zekâ botları
 
 Doğrudan düğümün içinde çalışan ve Claude, ChatGPT veya Gemini aracılığıyla **kullanıcının anahtarıyla** yanıt veren yapay zekâ botları: kişi anahtarını botla sohbette ekler, anahtar her mesajla gelir ve bot tarafından saklanmaz. Düğümün kendi anahtarları yoktur ve yapay zekâ için ödeme yapmaz.

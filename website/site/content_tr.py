@@ -38,6 +38,7 @@ INDEX = """
 <div class="card"><h3>📞 Aramalar ve video</h3><p>Sesli ve görüntülü aramalar, sesli mesajlar, fotoğraflar, videolar ve dosyalar.</p></div>
 <div class="card"><h3>🏙️ İnternetsiz iletişim</h3><p>Mimari, mesajları mevcut herhangi bir yoldan iletebilir — internet erişimi olmayan bir şehrin içinde de.</p></div>
 <div class="card"><h3>🛡️ Kötüye kullanıma karşı koruma</h3><p>Engelleme ve şikâyet, doğrulanmış resmi hesaplar, yöneticinin taklit edilmesine karşı koruma.</p></div>
+<div class="card"><h3>📄 Düğüm sayfaları</h3><p>Bir düğüm kendisi hakkında metin sayfaları yayınlayabilir — uygulamada okunan, Nevod içinde küçük bir web sitesi gibi.</p></div>
 </div>
 <p class="note"><b>Kurumlar için:</b> sunucunuzda kendi Nevod düğümünüz ve 30 günlük ücretsiz pilot. <a href="/tr/business/">Daha fazla bilgi →</a></p>
 <h2>Proje durumu</h2>
@@ -264,6 +265,7 @@ NODE = """
 <li>Panelde düğümün adını ve kabul modunu (açık, davetle veya yönetici onayıyla) belirler, isterseniz düğümü Nevod ağına bağlarsınız.</li>
 <li>Telefonlar düğüme adresiyle veya bir davet QR koduyla bağlanır.</li>
 </ol>
+<p>Düğümde ayrıca botlar ve bilgi sayfaları (Markdown metni) yayınlanabilir; kullanıcılar bunları uygulamada düğümün sayfasında görür — Nevod içinde küçük bir web sitesi gibi. Nasıl yapılır: <a href="/tr/docs/node-admin/">Belgeler → Yönetim paneli</a>.</p>
 <p class="note">Düğüm yazılımı açık kaynaklıdır: <a href="https://github.com/avk0978/nevod-messenger">github.com/avk0978/nevod-messenger</a> (GNU AGPL-3.0). Bir düğümü Docker ile çalıştırmak için gereken dosyalar deponun <code>installer/docker</code> klasöründedir. Bir yapay zekâ asistanı yardımıyla düğüm kurulumu da geliştirme aşamasında.</p>
 </div></main>
 """
@@ -390,6 +392,7 @@ BUSINESS = """
 <li>8 dilde web yönetim paneli.</li>
 <li>Açık kaynak kod (AGPL-3.0): BT ekibiniz veya bir denetçi kodu inceleyebilir.</li>
 <li>İsteğe bağlı: kendi API anahtarınızı kullanan yapay zekâ asistanı ve çevirmen botları.</li>
+<li>Kurumunuzun bilgi sayfaları doğrudan uygulamada: hakkınızda, kurallar, iletişim, haberler (şimdilik yalnızca metin).</li>
 </ul>
 <h2>Neye ihtiyacınız var</h2>
 <ul>

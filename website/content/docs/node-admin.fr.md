@@ -88,6 +88,45 @@ Les cases Claude, ChatGPT, Gemini concernent un bot IA externe qui fonctionne av
 
 Qui voit cette liste se règle dans « Paramètres » → « Visibilité des cellules publiées ».
 
+## Pages du nœud
+
+Un nœud peut héberger des pages d'information, comme un petit site web à l'intérieur de Nevod : sur votre organisation, ses règles, ses contacts, ses actualités. Les gens les lisent dans l'app, sur la « planète » du nœud.
+
+Comment créer une page :
+
+1. Sur la page « Publication », choisissez une cellule de votre nœud (par exemple la vôtre), saisissez un titre et choisissez le type `page`.
+2. Dans le champ qui apparaît, écrivez le texte de la page en Markdown. La description s'affiche sous le titre dans la liste.
+3. Cliquez sur **Publier**. Pour modifier la page, publiez à nouveau la même cellule avec le nouveau texte. **Retirer** supprime la page.
+
+Markdown pris en charge :
+
+| Balisage | Résultat |
+|---|---|
+| `#`, `##`, `###` en début de ligne | titres sur trois niveaux |
+| `-` ou `*` en début de ligne | élément de liste |
+| `---` seul sur une ligne | ligne horizontale |
+| ligne vide | nouveau paragraphe |
+| `**texte**`, `*texte*` | gras, italique |
+| `[texte](https://example.org)` | lien |
+
+Exemple :
+
+```
+# Clinique Exemple
+Ouvert du lundi au vendredi, de 9 h à 18 h.
+
+## Contact
+- Téléphone : +00 000 000 000
+- [Site web](https://example.org)
+```
+
+Limites de la version actuelle :
+
+- texte uniquement : ni images ni fichiers ;
+- une page par cellule publiée ; pour plusieurs pages, publiez plusieurs cellules ;
+- les pages s'ouvrent uniquement dans l'app Nevod, pas dans un navigateur web ;
+- pour que les utilisateurs d'autres nœuds voient vos pages, dans « Paramètres », réglez **Visibilité dans « Explorer le réseau »** sur `open` et **Visibilité des cellules publiées** sur `public`. Avant de s'inscrire, une personne ne voit dans « Explorer le réseau » que les nœuds du projet Nevod.
+
 ## Bots IA
 
 Des bots IA qui tournent directement dans le nœud et répondent via Claude, ChatGPT ou Gemini **avec la clé de l'utilisateur** : la personne ajoute sa clé dans la discussion avec le bot, la clé arrive avec chaque message et le bot ne la conserve pas. Le nœud n'a pas de clés à lui et ne paie pas pour l'IA.

@@ -38,6 +38,7 @@ INDEX = """
 <div class="card"><h3>📞 Appels et vidéo</h3><p>Appels audio et vidéo, messages vocaux, photos, vidéos et fichiers.</p></div>
 <div class="card"><h3>🏙️ Communication sans internet</h3><p>L'architecture peut acheminer les messages par n'importe quel canal disponible, y compris à l'intérieur d'une ville privée d'accès à internet.</p></div>
 <div class="card"><h3>🛡️ Protection contre les abus</h3><p>Blocage et signalements, comptes officiels vérifiés, protection contre l'usurpation de l'administration.</p></div>
+<div class="card"><h3>📄 Pages du nœud</h3><p>Un nœud peut publier des pages de texte sur lui-même, comme un petit site web à l'intérieur de Nevod, lu dans l'app.</p></div>
 </div>
 <p class="note"><b>Pour les organisations :</b> votre propre nœud Nevod sur votre serveur et un pilote gratuit de 30 jours. <a href="/fr/business/">En savoir plus →</a></p>
 <h2>État du projet</h2>
@@ -264,6 +265,7 @@ NODE = """
 <li>Dans le panneau, vous définissez le nom du nœud et le mode d'admission (ouvert, sur invitation ou avec approbation de l'administrateur) et, si vous le souhaitez, vous reliez le nœud au réseau Nevod.</li>
 <li>Les téléphones se connectent au nœud par son adresse ou par un code QR d'invitation.</li>
 </ol>
+<p>Sur le nœud, on peut aussi publier des bots et des pages d'information (texte en Markdown), que les gens voient dans l'app sur la page du nœud, comme un petit site web à l'intérieur de Nevod. Comment faire : <a href="/fr/docs/node-admin/">Documentation → Panneau d'administration</a>.</p>
 <p class="note">Le logiciel de nœud est open source : <a href="https://github.com/avk0978/nevod-messenger">github.com/avk0978/nevod-messenger</a> (GNU AGPL-3.0). Les fichiers pour faire tourner un nœud dans Docker se trouvent dans le dossier <code>installer/docker</code> du dépôt. L'installation d'un nœud avec l'aide d'un assistant IA est également en développement.</p>
 </div></main>
 """
@@ -390,6 +392,7 @@ BUSINESS = """
 <li>Un panneau d'administration web en 8 langues.</li>
 <li>Code source ouvert (AGPL-3.0) : votre équipe informatique ou un auditeur peut le vérifier.</li>
 <li>En option : des bots assistants et traducteurs à intelligence artificielle qui utilisent votre propre clé d'API.</li>
+<li>Des pages d'information de votre organisation directement dans l'app : qui vous êtes, règles, contacts, actualités (texte uniquement pour l'instant).</li>
 </ul>
 <h2>Ce qu'il vous faut</h2>
 <ul>

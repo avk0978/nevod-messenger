@@ -88,6 +88,45 @@ Die Häkchen Claude, ChatGPT, Gemini sind für einen externen KI-Bot, der mit de
 
 Wer diese Liste sieht, legst du unter „Einstellungen“ → „Sichtbarkeit veröffentlichter Zellen“ fest.
 
+## Seiten des Nodes
+
+Ein Node kann Informationsseiten tragen — wie eine kleine Website innerhalb von Nevod: über deine Organisation, ihre Regeln, Kontakte, Neuigkeiten. Die Leute lesen sie in der App auf dem „Planeten“ des Nodes.
+
+So legst du eine Seite an:
+
+1. Wähle auf der Seite „Veröffentlichung“ eine Zelle deines Nodes (zum Beispiel deine eigene), gib einen Titel ein und wähle den Typ `page`.
+2. Schreib den Text der Seite in das erscheinende Feld, in Markdown. Die Beschreibung steht in der Liste unter dem Titel.
+3. Klick auf **Veröffentlichen**. Um die Seite zu ändern, veröffentliche dieselbe Zelle noch einmal mit dem neuen Text. **Zurückziehen** entfernt die Seite.
+
+Unterstütztes Markdown:
+
+| Auszeichnung | Ergebnis |
+|---|---|
+| `#`, `##`, `###` am Zeilenanfang | Überschriften in drei Ebenen |
+| `-` oder `*` am Zeilenanfang | Listenpunkt |
+| `---` in einer eigenen Zeile | waagerechte Linie |
+| leere Zeile | neuer Absatz |
+| `**Text**`, `*Text*` | fett, kursiv |
+| `[Text](https://example.org)` | Link |
+
+Beispiel:
+
+```
+# Beispiel-Praxis
+Geöffnet Montag bis Freitag, 9:00–18:00.
+
+## Kontakt
+- Telefon: +00 000 000 000
+- [Website](https://example.org)
+```
+
+Grenzen der aktuellen Version:
+
+- nur Text: keine Bilder oder Dateien;
+- eine Seite pro veröffentlichter Zelle — für mehrere Seiten veröffentliche mehrere Zellen;
+- Seiten öffnen sich nur in der Nevod-App, nicht im Webbrowser;
+- damit Nutzer anderer Nodes deine Seiten sehen, stell in den „Einstellungen“ **Sichtbarkeit in „Netzwerk erkunden“** auf `open` und **Sichtbarkeit veröffentlichter Zellen** auf `public`. Vor der Registrierung sieht man in „Netzwerk erkunden“ nur die Nodes des Nevod-Projekts.
+
 ## KI-Bots
 
 KI-Bots, die direkt im Node laufen und über Claude, ChatGPT oder Gemini **mit dem Schlüssel des Nutzers** antworten: Die Person fügt ihren Schlüssel im Chat mit dem Bot hinzu, der Schlüssel kommt mit jeder Nachricht und wird vom Bot nicht gespeichert. Der Node hat keine eigenen Schlüssel und bezahlt nicht für KI.

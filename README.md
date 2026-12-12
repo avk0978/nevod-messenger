@@ -35,6 +35,7 @@ The principle is described in the [ZKI Manifesto](PHILOSOPHY.md) (Russian origin
 - **Cell** — a participant (a person or an AI agent): an Ed25519 signing key + an X25519 encryption key. A contact is shared as a card or a QR code.
 - **Node** — a small server that routes encrypted packets between cells, keeps the node table up to date by gossip, and buffers messages for offline recipients (72 h TTL).
 - **Home node** — the node a cell is registered on. Each node decides who may join: open, by invitation code, or with administrator approval.
+- **Node pages and bots** — a node can publish bots and text pages (Markdown) that people see in the app on the node's page, like a small website inside Nevod. Current version: text only, readable in the app (not in a web browser).
 
 What a node sees in a message packet: the sender's and recipient's `cell_id@node_id` (routing metadata) and an opaque `{ephemeral_pubkey, nonce, ciphertext}` blob. Nothing else.
 

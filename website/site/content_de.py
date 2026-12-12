@@ -39,6 +39,7 @@ INDEX = """
 <div class="card"><h3>📞 Anrufe und Video</h3><p>Sprach- und Videoanrufe, Sprachnachrichten, Fotos, Videos und Dateien.</p></div>
 <div class="card"><h3>🏙️ Kommunikation ohne Internet</h3><p>Die Architektur kann Nachrichten über jeden verfügbaren Weg zustellen — auch innerhalb einer Stadt ohne Internetzugang.</p></div>
 <div class="card"><h3>🛡️ Schutz vor Missbrauch</h3><p>Blockieren und Melden, verifizierte offizielle Konten, Schutz vor dem Nachahmen des Administrators.</p></div>
+<div class="card"><h3>📄 Seiten des Nodes</h3><p>Ein Node kann Textseiten über sich veröffentlichen — wie eine kleine Website innerhalb von Nevod, gelesen in der App.</p></div>
 </div>
 <p class="note"><b>Für Organisationen:</b> ein eigener Nevod-Knoten auf Ihrem Server und ein kostenloses 30-tägiges Pilotprojekt. <a href="/de/business/">Mehr erfahren →</a></p>
 <h2>Projektstatus</h2>
@@ -265,6 +266,7 @@ NODE = """
 <li>Im Panel legst du den Namen des Nodes und den Zulassungsmodus fest (offen, per Einladung oder mit Freigabe durch den Administrator) und verbindest den Node auf Wunsch mit dem Nevod-Netz.</li>
 <li>Telefone verbinden sich über die Adresse des Nodes oder einen Einladungs-QR-Code.</li>
 </ol>
+<p>Auf dem Node lassen sich außerdem Bots und Informationsseiten (Text in Markdown) veröffentlichen, die man in der App auf der Seite des Nodes sieht — wie eine kleine Website innerhalb von Nevod. Wie das geht: <a href="/de/docs/node-admin/">Doku → Admin-Panel</a>.</p>
 <p class="note">Die Node-Software ist Open Source: <a href="https://github.com/avk0978/nevod-messenger">github.com/avk0978/nevod-messenger</a> (GNU AGPL-3.0). Die Dateien zum Betrieb eines Nodes in Docker liegen im Ordner <code>installer/docker</code> des Repositorys. Auch die Einrichtung eines Nodes mithilfe eines KI-Assistenten ist in Entwicklung.</p>
 </div></main>
 """
@@ -391,6 +393,7 @@ BUSINESS = """
 <li>Ein Web-Adminbereich in 8 Sprachen.</li>
 <li>Offener Quellcode (AGPL-3.0): Ihre IT oder ein Prüfer kann ihn kontrollieren.</li>
 <li>Optional: KI-Assistenten und Übersetzer-Bots, die Ihren eigenen API-Schlüssel nutzen.</li>
+<li>Informationsseiten Ihrer Organisation direkt in der App: über Sie, Regeln, Kontakte, Neuigkeiten (vorerst nur Text).</li>
 </ul>
 <h2>Was Sie brauchen</h2>
 <ul>

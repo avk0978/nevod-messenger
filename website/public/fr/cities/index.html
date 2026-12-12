@@ -82,19 +82,10 @@ details.menu nav { position:absolute; left:0; right:0; top:100%; background:var(
   border-top:1px solid var(--dark2); box-shadow:0 12px 24px rgba(0,0,0,.25); padding:6px 0 12px; }
 details.menu nav a { display:block; padding:12px 16px; font-size:17px; opacity:.9; }
 details.menu nav a[aria-current] { opacity:1; color:var(--accent); }
-details.lang { position:relative; font-size:15px; }
-details.lang summary { list-style:none; cursor:pointer; border:1px solid var(--accent); color:var(--accent);
-  padding:3px 12px; border-radius:999px; }
-details.lang summary::-webkit-details-marker { display:none; }
-details.lang summary:empty { min-width:6em; height:calc(1.6em + 8px); box-sizing:border-box; }
-details.lang ul { position:absolute; right:0; top:34px; background:var(--card); color:var(--ink); list-style:none;
-  padding:8px 0; margin:0; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.2); min-width:160px; }
-details.lang li a { color:var(--ink); display:block; padding:6px 16px; }
 @media (max-width:960px) {
   nav.main { display:none; }
   details.menu { display:block; }
   header.top .wrap { min-height:56px; gap:12px; }
-  details.lang li a { padding:10px 16px; }
 }
 .hero { background:var(--ink); color:var(--paper); padding:56px 0 64px; }
 .hero p.lead { font-size:clamp(18px,2.2vw,22px); color:var(--soft); max-width:760px; }
@@ -123,6 +114,8 @@ th { background:var(--ink); color:var(--paper); font-weight:600; }
 @media (max-width:640px) { .ncard { flex-direction:column; align-items:stretch; } .ncard-qr { flex-basis:auto; width:220px; margin:0 auto; } }
 footer.site { background:var(--ink); color:var(--soft); font-size:14px; padding:28px 0; }
 footer.site a { color:var(--soft); }
+footer.site .langs { flex-basis:100%; }
+footer.site .langs a[aria-current] { color:var(--accent); text-decoration:none; }
 footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
 @media (max-width:640px) {
   body { font-size:16px; }
@@ -148,9 +141,8 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/fr/">Nevod<span>.</span></a>
-<nav class="main"><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/">Documentation</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav>
-<details class="menu"><summary aria-label="Menu"><span class="burger"></span></summary><nav><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/">Documentation</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav></details>
-<details class="lang"><summary>Français</summary><ul><li><a href="/uk/cities/" hreflang="uk" lang="uk">Українська</a></li><li><a href="/en/cities/" hreflang="en" lang="en">English</a></li><li><a href="/de/cities/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/tr/cities/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/es/cities/" hreflang="es" lang="es">Español</a></li><li><a href="/it/cities/" hreflang="it" lang="it">Italiano</a></li><li><a href="/fr/cities/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+<nav class="main"><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/">Documentation</a><a href="/fr/business/">Pour les entreprises</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav>
+<details class="menu"><summary aria-label="Menu"><span class="burger"></span></summary><nav><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/">Documentation</a><a href="/fr/business/">Pour les entreprises</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav></details>
 </div></header>
 
 <section class="hero"><div class="wrap">
@@ -177,6 +169,7 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 
 <footer class="site"><div class="wrap">
 <div>© 2026 Nevod · Kolpakov Andrey</div>
+<div class="langs"><a href="/uk/cities/" hreflang="uk" lang="uk">Українська</a> · <a href="/en/cities/" hreflang="en" lang="en">English</a> · <a href="/de/cities/" hreflang="de" lang="de">Deutsch</a> · <a href="/tr/cities/" hreflang="tr" lang="tr">Türkçe</a> · <a href="/es/cities/" hreflang="es" lang="es">Español</a> · <a href="/it/cities/" hreflang="it" lang="it">Italiano</a> · <a href="/fr/cities/" hreflang="fr" lang="fr" aria-current="true">Français</a></div>
 <div><a href="/fr/support/">Assistance</a> · <a href="/fr/privacy/">Confidentialité</a> · <a href="/fr/terms/">Conditions d'utilisation</a> · <a href="/fr/node/">Votre nœud</a> · <a href="https://github.com/avk0978/nevod-messenger">Code source</a></div>
 </div></footer>
 </body>

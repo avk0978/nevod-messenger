@@ -1,7 +1,7 @@
 # Turkish content for nevod.network — same facts and structure as content_uk.py / content_en.py.
 
 T = {
-    "nav": {"index": "Ana sayfa", "manifesto": "ZKI Manifestosu", "compare": "Karşılaştırma", "security": "Güvenlik",
+    "nav": {"business": "Kurumlar için", "index": "Ana sayfa", "manifesto": "ZKI Manifestosu", "compare": "Karşılaştırma", "security": "Güvenlik",
             "cities": "Şehirler için", "download": "İndir", "about": "Proje hakkında"},
     "nav_support": "Destek", "nav_privacy": "Gizlilik", "nav_terms": "Kullanım Koşulları", "nav_node": "Kendi düğümün", "nav_source": "Kaynak kodu",
     "footer_owner": "© 2026 Nevod · Kolpakov Andrey",
@@ -39,6 +39,7 @@ INDEX = """
 <div class="card"><h3>🏙️ İnternetsiz iletişim</h3><p>Mimari, mesajları mevcut herhangi bir yoldan iletebilir — internet erişimi olmayan bir şehrin içinde de.</p></div>
 <div class="card"><h3>🛡️ Kötüye kullanıma karşı koruma</h3><p>Engelleme ve şikâyet, doğrulanmış resmi hesaplar, yöneticinin taklit edilmesine karşı koruma.</p></div>
 </div>
+<p class="note"><b>Kurumlar için:</b> sunucunuzda kendi Nevod düğümünüz ve 30 günlük ücretsiz pilot. <a href="/tr/business/">Daha fazla bilgi →</a></p>
 <h2>Proje durumu</h2>
 <div class="tbl"><table class="status">
 <tr><th style="width:34%">Alan</th><th>Durum</th></tr>
@@ -365,12 +366,57 @@ TERMS = """
 </div></main>
 """
 
+BUSINESS = """
+<section class="hero"><div class="wrap">
+<div class="eyebrow">Kurumlar için</div>
+<h1>Kendi sunucunuzda kendi şifreli mesajlaşma uygulamanız</h1>
+<p class="lead">Ekibiniz, sunucunuzda bir Nevod düğümü ve iPhone ile iPad için ücretsiz Nevod uygulamasını alır. Mesajlar, dosyalar ve aramalar telefonlarda şifrelenir: ne sunucu sahibi olarak siz ne de geliştirici bunları okuyabilir.</p>
+<div class="btns"><a class="btn primary" href="mailto:support@nevod.network?subject=Nevod%20pilot">Ücretsiz pilot isteyin</a><a class="btn ghost" href="/tr/security/">Şifreleme nasıl çalışır</a></div>
+</div></section>
+<main><div class="wrap">
+<h2>Kimler için</h2>
+<div class="grid">
+<div class="card"><h3>⚖️ Avukatlar ve noterler</h3><p>Müvekkillerle yazışmalar sizinle müvekkilleriniz arasında kalır ve üçüncü taraf hizmetlerden geçmez.</p></div>
+<div class="card"><h3>🩺 Klinikler ve psikologlar</h3><p>Hastalarla ve ekip içindeki konuşmalar telefonlarda şifrelenir.</p></div>
+<div class="card"><h3>📰 Medya ve sivil toplum kuruluşları</h3><p>Telefon numarası gerekmez, bu yüzden ağ kişilerinizin listesini tutmaz.</p></div>
+<div class="card"><h3>🏢 Şirketler ve ekipler</h3><p>Kendi sunucunuzda, kendi kurallarınızla kapalı bir ekip sohbeti.</p></div>
+</div>
+<h2>Neler alırsınız</h2>
+<ul>
+<li>Mesajlar, fotoğraflar, videolar, sesli mesajlar, dosyalar, sesli ve görüntülü aramalar; hepsi uçtan uca şifreli.</li>
+<li>Telefon numarası veya e-posta yok: herkesin kimliği, kendi telefonunda oluşturulan bir anahtardır.</li>
+<li>Kimin katılacağına siz karar verirsiniz: davet kodlarıyla veya yöneticinizin onayıyla.</li>
+<li>Teslim edilmemiş mesajlar düğümde en fazla 72 saat tutulur, sonra silinir.</li>
+<li>8 dilde web yönetim paneli.</li>
+<li>Açık kaynak kod (AGPL-3.0): BT ekibiniz veya bir denetçi kodu inceleyebilir.</li>
+<li>İsteğe bağlı: kendi API anahtarınızı kullanan yapay zekâ asistanı ve çevirmen botları.</li>
+</ul>
+<h2>Neye ihtiyacınız var</h2>
+<ul>
+<li>Küçük bir sunucu: 1 GB RAM'li, genel adresi ve alan adı olan bir VPS.</li>
+<li>iOS 17.2 veya üstü yüklü iPhone ya da iPad'ler.</li>
+</ul>
+<p class="note">Nevod şu anda iPhone ve iPad'de çalışıyor. Android uygulaması geliştirme aşamasında; masaüstü veya web sürümü henüz yok.</p>
+<h2>30 günlük ücretsiz pilot</h2>
+<ol>
+<li>Sunucunuza bir Nevod düğümü kurar ve kimlerin katılabileceğini ayarlarız.</li>
+<li>Yöneticinize düğümü nasıl yöneteceğini gösteririz.</li>
+<li>20 kişiye kadar ekip Nevod'u 30 gün kullanır, sorularınızı yanıtlarız.</li>
+<li>Sonunda neyin işe yaradığını ve neyin eksik kaldığını konuşuruz.</li>
+</ol>
+<h2>Pilottan sonra</h2>
+<p>Bir veya birkaç düğümün kurulumu (örneğin aynı ağdaki şubeler için) ve isteğe bağlı destek: düğüm güncellemeleri ve yardım. Fiyatlar talep üzerine. Düğüm sizin kalır: bizimle çalışmayı bıraksanız bile çalışmaya devam eder.</p>
+<p><a href="mailto:support@nevod.network?subject=Nevod%20pilot">support@nevod.network</a> adresine yazın: kurumunuzu ve Nevod'u kaç kişinin kullanacağını anlatın.</p>
+</div></main>
+"""
+
 PAGES = {
     "index": ("Nevod", "Nevod — LL-0 sınıfından çok merkezli (merkeziyetsiz), mimari olarak az yüklü bir mesajlaşma uygulaması ve Zero Knowledge Infrastructure'ın ilk uygulaması: geliştiricisi kullanıcı verilerine teknik olarak erişemez.", INDEX),
     "manifesto": ("Zero Knowledge Infrastructure Manifestosu", "ZKI manifestosu — Nevod'un geliştirilmesinin temeli. Yazar: Kolpakov Andrey.", MANIFESTO),
     "compare": ("Karşılaştırma", "Nevod ile Signal, Telegram ve WhatsApp karşılaştırması: neden yalnızca şifreleme ZKI değildir.", COMPARE),
     "security": ("Güvenlik ve şifreleme", "Nevod mesajları nasıl şifreler, bir düğüm neleri işler ve neden ihracat belgesi gerekmez.", SECURITY),
     "cities": ("Şehirler için", "İnternet ve veri merkezi olmadan çalışan, Nevod tabanlı yedek şehir iletişim ağı.", CITIES),
+    "business": ('Kurumlar için', 'Kendi sunucunuzda uçtan uca şifreli kendi mesajlaşma uygulamanız: kurumunuz için bir Nevod düğümü ve 30 günlük ücretsiz pilot.', BUSINESS),
     "download": ("İndir", "iPhone ve iPad için Nevod ve ağ düğümü. Android uygulaması geliştirme aşamasında.", DOWNLOAD),
     "node": ("Kendi düğümün", "Kendi Nevod ağ düğümünüzü nasıl çalıştırırsınız.", NODE),
     "about": ("Proje hakkında", "Nevod'un arkasında kim var ve bize nasıl ulaşılır.", ABOUT),

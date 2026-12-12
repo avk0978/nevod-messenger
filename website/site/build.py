@@ -56,7 +56,7 @@ CARD_TEXT = {
     "fr": ("M'écrire sur Nevod", "Scannez le QR code dans Nevod (Contacts → Ajouter un contact) ou copiez la carte et collez-la là.", "Copier la carte", "Copiée"),
 }
 
-PAGES = ["index", "manifesto", "compare", "security", "cities", "download", "node", "about",
+PAGES = ["index", "manifesto", "compare", "security", "cities", "business", "download", "node", "about",
          "support", "privacy", "terms"]
 
 CSS = """
@@ -131,19 +131,10 @@ details.menu nav { position:absolute; left:0; right:0; top:100%; background:var(
   border-top:1px solid var(--dark2); box-shadow:0 12px 24px rgba(0,0,0,.25); padding:6px 0 12px; }
 details.menu nav a { display:block; padding:12px 16px; font-size:17px; opacity:.9; }
 details.menu nav a[aria-current] { opacity:1; color:var(--accent); }
-details.lang { position:relative; font-size:15px; }
-details.lang summary { list-style:none; cursor:pointer; border:1px solid var(--accent); color:var(--accent);
-  padding:3px 12px; border-radius:999px; }
-details.lang summary::-webkit-details-marker { display:none; }
-details.lang summary:empty { min-width:6em; height:calc(1.6em + 8px); box-sizing:border-box; }
-details.lang ul { position:absolute; right:0; top:34px; background:var(--card); color:var(--ink); list-style:none;
-  padding:8px 0; margin:0; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.2); min-width:160px; }
-details.lang li a { color:var(--ink); display:block; padding:6px 16px; }
 @media (max-width:960px) {
   nav.main { display:none; }
   details.menu { display:block; }
   header.top .wrap { min-height:56px; gap:12px; }
-  details.lang li a { padding:10px 16px; }
 }
 .hero { background:var(--ink); color:var(--paper); padding:56px 0 64px; }
 .hero p.lead { font-size:clamp(18px,2.2vw,22px); color:var(--soft); max-width:760px; }
@@ -172,6 +163,8 @@ th { background:var(--ink); color:var(--paper); font-weight:600; }
 @media (max-width:640px) { .ncard { flex-direction:column; align-items:stretch; } .ncard-qr { flex-basis:auto; width:220px; margin:0 auto; } }
 footer.site { background:var(--ink); color:var(--soft); font-size:14px; padding:28px 0; }
 footer.site a { color:var(--soft); }
+footer.site .langs { flex-basis:100%; }
+footer.site .langs a[aria-current] { color:var(--accent); text-decoration:none; }
 footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
 @media (max-width:640px) {
   body { font-size:16px; }
@@ -281,7 +274,7 @@ def llms_txt():
              "The site is in 8 languages: /uk/, /en/, /de/, /tr/, /es/, /it/, /fr/ (+ Russian). "
              "Links below are the English versions.", "",
              "## About Nevod", ""]
-    lines += [link(p) for p in ["index", "manifesto", "compare", "security", "download", "about"]]
+    lines += [link(p) for p in ["index", "manifesto", "compare", "security", "business", "download", "about"]]
     lines += [f"- [App Store]({APP_STORE}): Nevod for iPhone and iPad",
               f"- [Source code]({SOURCE_REPO}): app, node and protocol specifications (AGPL-3.0)"]
     if WITH_DOCS:
@@ -746,15 +739,18 @@ def render(lang, page, c, langs):
     t = c.T
     # ZKI manifesto sits right after Home: it's the foundation of the project (user, 2026-09-28).
     # "Docs" took the place of "For cities" in the menu (user, 2026-10-24); /cities/ is still built.
+    # "For business" added after Docs (user, 2026-12-12).
     nav_pages = ["index", "manifesto", "compare", "security", "docs" if WITH_DOCS else "cities",
-                 "download", "publications", "about"]
+                 "business", "download", "publications", "about"]
     nav = "".join(
         f'<a href="{url(lang, p)}"'
         f'{" aria-current=\"page\"" if p == page or (p in ("publications", "docs") and page.startswith(p + "/")) else ""}>'
         f'{html.escape(t["nav"].get(p) or (DOCS_TEXT[lang][0] if p == "docs" else PUB_TEXT[lang][0]))}</a>'
         for p in nav_pages)
-    switch = "".join(f'<li><a href="{url(l, page)}" hreflang="{l}" lang="{l}">{LANG_NAMES[l]}</a></li>'
-                     for l in langs if l not in HIDDEN_LANGS)
+    # Language switcher lives in the footer, not the header (user, 2026-12-12).
+    switch = " · ".join(f'<a href="{url(l, page)}" hreflang="{l}" lang="{l}"'
+                        f'{" aria-current=\"true\"" if l == lang else ""}>{LANG_NAMES[l]}</a>'
+                        for l in langs if l not in HIDDEN_LANGS)
     alternates = "".join(f'<link rel="alternate" hreflang="{l}" href="https://nevod.network{url(l, page)}">'
                          for l in langs if l not in HIDDEN_LANGS or l == lang)
     if "en" in langs:
@@ -785,11 +781,11 @@ def render(lang, page, c, langs):
 <a class="brand" href="{url(lang, 'index')}">Nevod<span>.</span></a>
 <nav class="main">{nav}</nav>
 <details class="menu"><summary aria-label="{MENU_LABEL[lang]}"><span class="burger"></span></summary><nav>{nav}</nav></details>
-<details class="lang"><summary>{"" if lang in HIDDEN_LANGS else LANG_NAMES[lang]}</summary><ul>{switch}</ul></details>
 </div></header>
 {body}
 <footer class="site"><div class="wrap">
 <div>{t["footer_owner"]}</div>
+<div class="langs">{switch}</div>
 <div><a href="{url(lang, 'support')}">{t["nav_support"]}</a> · <a href="{url(lang, 'privacy')}">{t["nav_privacy"]}</a> · <a href="{url(lang, 'terms')}">{t["nav_terms"]}</a> · <a href="{url(lang, 'node')}">{t["nav_node"]}</a> · <a href="https://github.com/avk0978/nevod-messenger">{t["nav_source"]}</a></div>
 </div></footer>
 </body>

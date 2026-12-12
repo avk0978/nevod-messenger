@@ -10,6 +10,7 @@ The site is in 8 languages: /uk/, /en/, /de/, /tr/, /es/, /it/, /fr/ (+ Russian)
 - [Zero Knowledge Infrastructure Manifesto](https://nevod.network/en/manifesto/): The ZKI manifesto — the foundation of Nevod's development. By Kolpakov Andrey.
 - [Compare](https://nevod.network/en/compare/): Nevod compared with Signal, Telegram and WhatsApp: why encryption alone isn't ZKI.
 - [Security and encryption](https://nevod.network/en/security/): How Nevod encrypts messages, what a node processes, and why no export documentation is needed.
+- [For business](https://nevod.network/en/business/): Your own end-to-end encrypted messenger on your own server: a Nevod node for your organization and a free 30-day pilot.
 - [Download](https://nevod.network/en/download/): Nevod for iPhone and iPad and the network node. The Android app is in development.
 - [About](https://nevod.network/en/about/): Who is behind Nevod and how to reach us.
 - [App Store](https://apps.apple.com/app/id6805214654): Nevod for iPhone and iPad

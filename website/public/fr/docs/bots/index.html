@@ -82,19 +82,10 @@ details.menu nav { position:absolute; left:0; right:0; top:100%; background:var(
   border-top:1px solid var(--dark2); box-shadow:0 12px 24px rgba(0,0,0,.25); padding:6px 0 12px; }
 details.menu nav a { display:block; padding:12px 16px; font-size:17px; opacity:.9; }
 details.menu nav a[aria-current] { opacity:1; color:var(--accent); }
-details.lang { position:relative; font-size:15px; }
-details.lang summary { list-style:none; cursor:pointer; border:1px solid var(--accent); color:var(--accent);
-  padding:3px 12px; border-radius:999px; }
-details.lang summary::-webkit-details-marker { display:none; }
-details.lang summary:empty { min-width:6em; height:calc(1.6em + 8px); box-sizing:border-box; }
-details.lang ul { position:absolute; right:0; top:34px; background:var(--card); color:var(--ink); list-style:none;
-  padding:8px 0; margin:0; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.2); min-width:160px; }
-details.lang li a { color:var(--ink); display:block; padding:6px 16px; }
 @media (max-width:960px) {
   nav.main { display:none; }
   details.menu { display:block; }
   header.top .wrap { min-height:56px; gap:12px; }
-  details.lang li a { padding:10px 16px; }
 }
 .hero { background:var(--ink); color:var(--paper); padding:56px 0 64px; }
 .hero p.lead { font-size:clamp(18px,2.2vw,22px); color:var(--soft); max-width:760px; }
@@ -123,6 +114,8 @@ th { background:var(--ink); color:var(--paper); font-weight:600; }
 @media (max-width:640px) { .ncard { flex-direction:column; align-items:stretch; } .ncard-qr { flex-basis:auto; width:220px; margin:0 auto; } }
 footer.site { background:var(--ink); color:var(--soft); font-size:14px; padding:28px 0; }
 footer.site a { color:var(--soft); }
+footer.site .langs { flex-basis:100%; }
+footer.site .langs a[aria-current] { color:var(--accent); text-decoration:none; }
 footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
 @media (max-width:640px) {
   body { font-size:16px; }
@@ -148,9 +141,8 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/fr/">Nevod<span>.</span></a>
-<nav class="main"><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/" aria-current="page">Documentation</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav>
-<details class="menu"><summary aria-label="Menu"><span class="burger"></span></summary><nav><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/" aria-current="page">Documentation</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav></details>
-<details class="lang"><summary>Français</summary><ul><li><a href="/uk/docs/bots/" hreflang="uk" lang="uk">Українська</a></li><li><a href="/en/docs/bots/" hreflang="en" lang="en">English</a></li><li><a href="/de/docs/bots/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/tr/docs/bots/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/es/docs/bots/" hreflang="es" lang="es">Español</a></li><li><a href="/it/docs/bots/" hreflang="it" lang="it">Italiano</a></li><li><a href="/fr/docs/bots/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+<nav class="main"><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/" aria-current="page">Documentation</a><a href="/fr/business/">Pour les entreprises</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav>
+<details class="menu"><summary aria-label="Menu"><span class="burger"></span></summary><nav><a href="/fr/">Accueil</a><a href="/fr/manifesto/">Manifeste ZKI</a><a href="/fr/compare/">Comparaison</a><a href="/fr/security/">Sécurité</a><a href="/fr/docs/" aria-current="page">Documentation</a><a href="/fr/business/">Pour les entreprises</a><a href="/fr/download/">Télécharger</a><a href="/fr/publications/">Publications</a><a href="/fr/about/">Le projet</a></nav></details>
 </div></header>
 <main class="article"><div class="wrap docs-layout"><aside class="docs-side"><p class="docs-home"><a href="/fr/docs/">Documentation</a></p><p class="docs-group">Pour les utilisateurs</p><ol><li><a href="/fr/docs/start/">Premiers pas</a></li><li><a href="/fr/docs/contacts/">Contacts</a></li><li><a href="/fr/docs/messages/">Messages et fichiers</a></li><li><a href="/fr/docs/calls/">Appels</a></li><li class="cur"><a href="/fr/docs/bots/" aria-current="page">Bots et assistants IA</a><ul><li><a href="#s1">Qu'est-ce qu'un bot dans Nevod</a></li><li><a href="#s2">Où trouver des bots</a></li><li><a href="#s3">Les assistants IA avec votre propre clé</a></li><li><a href="#s4">Photos, messages vocaux et vidéos</a></li><li><a href="#s5">Comment le bot répond</a></li><li><a href="#s6">Réglages des bots d'IA</a></li><li><a href="#s7">Combien ça coûte</a></li><li><a href="#s8">Qui voit votre conversation avec un bot IA</a></li></ul></li><li><a href="/fr/docs/security/">Sécurité et sauvegardes</a></li><li><a href="/fr/docs/faq/">Questions et problèmes</a></li></ol><p class="docs-group">Pour les propriétaires de nœuds</p><ol><li><a href="/fr/docs/node-how/">Comment fonctionne un nœud</a></li><li><a href="/fr/docs/node-install/">Installation pas à pas</a></li><li><a href="/fr/docs/node-panel/">Premiers réglages dans le panneau d&#x27;administration</a></li><li><a href="/fr/docs/node-invite/">Inviter des personnes</a></li><li><a href="/fr/docs/node-network/">Rejoindre le réseau Nevod</a></li><li><a href="/fr/docs/node-turn/">Appels via votre propre nœud</a></li><li><a href="/fr/docs/node-maintenance/">Maintenance</a></li><li><a href="/fr/docs/node-admin/">Le panneau d&#x27;administration : toutes les pages et tous les réglages</a></li></ol></aside><div class="docs-main"><details class="docs-toc"><summary>Sommaire</summary><p class="docs-home"><a href="/fr/docs/">Documentation</a></p><p class="docs-group">Pour les utilisateurs</p><ol><li><a href="/fr/docs/start/">Premiers pas</a></li><li><a href="/fr/docs/contacts/">Contacts</a></li><li><a href="/fr/docs/messages/">Messages et fichiers</a></li><li><a href="/fr/docs/calls/">Appels</a></li><li class="cur"><a href="/fr/docs/bots/" aria-current="page">Bots et assistants IA</a><ul><li><a href="#s1">Qu'est-ce qu'un bot dans Nevod</a></li><li><a href="#s2">Où trouver des bots</a></li><li><a href="#s3">Les assistants IA avec votre propre clé</a></li><li><a href="#s4">Photos, messages vocaux et vidéos</a></li><li><a href="#s5">Comment le bot répond</a></li><li><a href="#s6">Réglages des bots d'IA</a></li><li><a href="#s7">Combien ça coûte</a></li><li><a href="#s8">Qui voit votre conversation avec un bot IA</a></li></ul></li><li><a href="/fr/docs/security/">Sécurité et sauvegardes</a></li><li><a href="/fr/docs/faq/">Questions et problèmes</a></li></ol><p class="docs-group">Pour les propriétaires de nœuds</p><ol><li><a href="/fr/docs/node-how/">Comment fonctionne un nœud</a></li><li><a href="/fr/docs/node-install/">Installation pas à pas</a></li><li><a href="/fr/docs/node-panel/">Premiers réglages dans le panneau d&#x27;administration</a></li><li><a href="/fr/docs/node-invite/">Inviter des personnes</a></li><li><a href="/fr/docs/node-network/">Rejoindre le réseau Nevod</a></li><li><a href="/fr/docs/node-turn/">Appels via votre propre nœud</a></li><li><a href="/fr/docs/node-maintenance/">Maintenance</a></li><li><a href="/fr/docs/node-admin/">Le panneau d&#x27;administration : toutes les pages et tous les réglages</a></li></ol></details><h1>Bots et assistants IA</h1>
 <p>Où trouver des bots, comment utiliser les assistants IA avec votre propre clé, combien cela coûte et qui voit votre conversation avec un bot.</p>
@@ -185,6 +177,7 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <div class="note"><p>Les réponses de l'IA peuvent être inexactes. Vérifiez ce qui est important, en particulier les traductions de documents et les questions médicales, juridiques et financières.</p></div><p class="doc-nav"><a href="/fr/docs/calls/">← Appels</a><a href="/fr/docs/">↑ Documentation</a><a href="/fr/docs/security/">Sécurité et sauvegardes →</a></p></div></div></main>
 <footer class="site"><div class="wrap">
 <div>© 2026 Nevod · Kolpakov Andrey</div>
+<div class="langs"><a href="/uk/docs/bots/" hreflang="uk" lang="uk">Українська</a> · <a href="/en/docs/bots/" hreflang="en" lang="en">English</a> · <a href="/de/docs/bots/" hreflang="de" lang="de">Deutsch</a> · <a href="/tr/docs/bots/" hreflang="tr" lang="tr">Türkçe</a> · <a href="/es/docs/bots/" hreflang="es" lang="es">Español</a> · <a href="/it/docs/bots/" hreflang="it" lang="it">Italiano</a> · <a href="/fr/docs/bots/" hreflang="fr" lang="fr" aria-current="true">Français</a></div>
 <div><a href="/fr/support/">Assistance</a> · <a href="/fr/privacy/">Confidentialité</a> · <a href="/fr/terms/">Conditions d'utilisation</a> · <a href="/fr/node/">Votre nœud</a> · <a href="https://github.com/avk0978/nevod-messenger">Code source</a></div>
 </div></footer>
 </body>

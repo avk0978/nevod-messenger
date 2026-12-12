@@ -1,7 +1,7 @@
 # Italian content for nevod.network — same facts and structure as content_uk.py / content_en.py.
 
 T = {
-    "nav": {"index": "Home", "manifesto": "Manifesto ZKI", "compare": "Confronto", "security": "Sicurezza",
+    "nav": {"business": "Per le aziende", "index": "Home", "manifesto": "Manifesto ZKI", "compare": "Confronto", "security": "Sicurezza",
             "cities": "Per le città", "download": "Scarica", "about": "Il progetto"},
     "nav_support": "Supporto", "nav_privacy": "Privacy", "nav_terms": "Condizioni d'uso", "nav_node": "Il tuo nodo", "nav_source": "Codice sorgente",
     "footer_owner": "© 2026 Nevod · Kolpakov Andrey",
@@ -39,6 +39,7 @@ INDEX = """
 <div class="card"><h3>🏙️ Comunicazione senza internet</h3><p>L'architettura può trasmettere messaggi su qualsiasi canale disponibile, anche all'interno di una città senza accesso a internet.</p></div>
 <div class="card"><h3>🛡️ Protezione dagli abusi</h3><p>Blocco e segnalazioni, account ufficiali verificati, protezione contro chi si spaccia per l'amministrazione.</p></div>
 </div>
+<p class="note"><b>Per le organizzazioni:</b> il vostro nodo Nevod sul vostro server e un pilota gratuito di 30 giorni. <a href="/it/business/">Scopri di più →</a></p>
 <h2>Stato del progetto</h2>
 <div class="tbl"><table class="status">
 <tr><th style="width:34%">Ambito</th><th>Stato</th></tr>
@@ -365,12 +366,57 @@ TERMS = """
 </div></main>
 """
 
+BUSINESS = """
+<section class="hero"><div class="wrap">
+<div class="eyebrow">Per le aziende</div>
+<h1>Il vostro messenger cifrato, sul vostro server</h1>
+<p class="lead">Il vostro team riceve un nodo Nevod sul vostro server e l'app gratuita Nevod per iPhone e iPad. Messaggi, file e chiamate sono cifrati sui telefoni: non possono leggerli né voi come proprietari del server né lo sviluppatore.</p>
+<div class="btns"><a class="btn primary" href="mailto:support@nevod.network?subject=Nevod%20pilot">Richiedi un pilota gratuito</a><a class="btn ghost" href="/it/security/">Come funziona la crittografia</a></div>
+</div></section>
+<main><div class="wrap">
+<h2>Per chi</h2>
+<div class="grid">
+<div class="card"><h3>⚖️ Avvocati e notai</h3><p>La corrispondenza con i clienti resta tra voi e loro e non passa per servizi di terzi.</p></div>
+<div class="card"><h3>🩺 Cliniche e psicologi</h3><p>Le conversazioni con i pazienti e all'interno del team sono cifrate sui telefoni.</p></div>
+<div class="card"><h3>📰 Media e ONG</h3><p>Non servono numeri di telefono, quindi la rete non conserva l'elenco dei vostri contatti.</p></div>
+<div class="card"><h3>🏢 Aziende e team</h3><p>Una chat chiusa per il team sul vostro server, con le vostre regole.</p></div>
+</div>
+<h2>Cosa ottenete</h2>
+<ul>
+<li>Messaggi, foto, video, messaggi vocali, file, chiamate vocali e video, tutto con crittografia end-to-end.</li>
+<li>Niente numeri di telefono né e-mail: l'identità di ogni persona è una chiave creata sul suo telefono.</li>
+<li>Decidete voi chi entra: codici di invito o approvazione del vostro amministratore.</li>
+<li>I messaggi non consegnati restano sul nodo al massimo 72 ore, poi vengono eliminati.</li>
+<li>Un pannello di amministrazione web in 8 lingue.</li>
+<li>Codice aperto (AGPL-3.0): il vostro reparto IT o un revisore può verificarlo.</li>
+<li>Facoltativo: bot assistenti e traduttori con intelligenza artificiale che usano la vostra chiave API.</li>
+</ul>
+<h2>Cosa serve</h2>
+<ul>
+<li>Un piccolo server: una VPS con 1 GB di RAM, un indirizzo pubblico e un nome di dominio.</li>
+<li>iPhone o iPad con iOS 17.2 o successivo.</li>
+</ul>
+<p class="note">Per ora Nevod funziona su iPhone e iPad. L'app per Android è in sviluppo; non esiste ancora una versione desktop o web.</p>
+<h2>Pilota gratuito di 30 giorni</h2>
+<ol>
+<li>Installiamo un nodo Nevod sul vostro server e configuriamo chi può entrare.</li>
+<li>Mostriamo al vostro amministratore come gestire il nodo.</li>
+<li>Fino a 20 persone usano Nevod per 30 giorni, e rispondiamo alle domande.</li>
+<li>Alla fine parliamo di cosa ha funzionato e cosa è mancato.</li>
+</ol>
+<h2>Dopo il pilota</h2>
+<p>Installazione di uno o più nodi (ad esempio per le filiali in un'unica rete) e assistenza facoltativa: aggiornamenti del nodo e supporto. Prezzi su richiesta. Il nodo resta vostro: continua a funzionare anche se smettete di lavorare con noi.</p>
+<p>Scrivete a <a href="mailto:support@nevod.network?subject=Nevod%20pilot">support@nevod.network</a>: raccontateci della vostra organizzazione e quante persone userebbero Nevod.</p>
+</div></main>
+"""
+
 PAGES = {
     "index": ("Nevod", "Nevod, un messenger policentrico (decentralizzato), a basso carico per architettura, di classe LL-0, e la prima implementazione della Zero Knowledge Infrastructure: lo sviluppatore non ha accesso tecnico ai dati degli utenti.", INDEX),
     "manifesto": ("Manifesto della Zero Knowledge Infrastructure", "Il manifesto ZKI, fondamento dello sviluppo di Nevod. Autore: Kolpakov Andrey.", MANIFESTO),
     "compare": ("Confronto", "Nevod a confronto con Signal, Telegram e WhatsApp: perché la sola crittografia non è ZKI.", COMPARE),
     "security": ("Sicurezza e crittografia", "Come Nevod cifra i messaggi, cosa elabora un nodo e perché non serve documentazione di esportazione.", SECURITY),
     "cities": ("Per le città", "Una rete di comunicazione cittadina di riserva basata su Nevod, senza internet né data center.", CITIES),
+    "business": ('Per le aziende', 'Il vostro messenger con crittografia end-to-end sul vostro server: un nodo Nevod per la vostra organizzazione e un pilota gratuito di 30 giorni.', BUSINESS),
     "download": ("Scarica", "Nevod per iPhone e iPad e il nodo della rete. L'app per Android è in sviluppo.", DOWNLOAD),
     "node": ("Il tuo nodo", "Come gestire il tuo nodo della rete Nevod.", NODE),
     "about": ("Il progetto", "Chi c'è dietro Nevod e come contattarci.", ABOUT),

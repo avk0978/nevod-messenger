@@ -82,19 +82,10 @@ details.menu nav { position:absolute; left:0; right:0; top:100%; background:var(
   border-top:1px solid var(--dark2); box-shadow:0 12px 24px rgba(0,0,0,.25); padding:6px 0 12px; }
 details.menu nav a { display:block; padding:12px 16px; font-size:17px; opacity:.9; }
 details.menu nav a[aria-current] { opacity:1; color:var(--accent); }
-details.lang { position:relative; font-size:15px; }
-details.lang summary { list-style:none; cursor:pointer; border:1px solid var(--accent); color:var(--accent);
-  padding:3px 12px; border-radius:999px; }
-details.lang summary::-webkit-details-marker { display:none; }
-details.lang summary:empty { min-width:6em; height:calc(1.6em + 8px); box-sizing:border-box; }
-details.lang ul { position:absolute; right:0; top:34px; background:var(--card); color:var(--ink); list-style:none;
-  padding:8px 0; margin:0; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.2); min-width:160px; }
-details.lang li a { color:var(--ink); display:block; padding:6px 16px; }
 @media (max-width:960px) {
   nav.main { display:none; }
   details.menu { display:block; }
   header.top .wrap { min-height:56px; gap:12px; }
-  details.lang li a { padding:10px 16px; }
 }
 .hero { background:var(--ink); color:var(--paper); padding:56px 0 64px; }
 .hero p.lead { font-size:clamp(18px,2.2vw,22px); color:var(--soft); max-width:760px; }
@@ -123,6 +114,8 @@ th { background:var(--ink); color:var(--paper); font-weight:600; }
 @media (max-width:640px) { .ncard { flex-direction:column; align-items:stretch; } .ncard-qr { flex-basis:auto; width:220px; margin:0 auto; } }
 footer.site { background:var(--ink); color:var(--soft); font-size:14px; padding:28px 0; }
 footer.site a { color:var(--soft); }
+footer.site .langs { flex-basis:100%; }
+footer.site .langs a[aria-current] { color:var(--accent); text-decoration:none; }
 footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
 @media (max-width:640px) {
   body { font-size:16px; }
@@ -148,9 +141,8 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/xx/">Nevod<span>.</span></a>
-<nav class="main"><a href="/xx/">Главная</a><a href="/xx/manifesto/">Манифест ZKI</a><a href="/xx/compare/">Сравнение</a><a href="/xx/security/">Безопасность</a><a href="/xx/docs/" aria-current="page">Документация</a><a href="/xx/download/">Скачать</a><a href="/xx/publications/">Публикации</a><a href="/xx/about/">О проекте</a></nav>
-<details class="menu"><summary aria-label="Меню"><span class="burger"></span></summary><nav><a href="/xx/">Главная</a><a href="/xx/manifesto/">Манифест ZKI</a><a href="/xx/compare/">Сравнение</a><a href="/xx/security/">Безопасность</a><a href="/xx/docs/" aria-current="page">Документация</a><a href="/xx/download/">Скачать</a><a href="/xx/publications/">Публикации</a><a href="/xx/about/">О проекте</a></nav></details>
-<details class="lang"><summary></summary><ul><li><a href="/uk/docs/node-maintenance/" hreflang="uk" lang="uk">Українська</a></li><li><a href="/en/docs/node-maintenance/" hreflang="en" lang="en">English</a></li><li><a href="/de/docs/node-maintenance/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/tr/docs/node-maintenance/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/es/docs/node-maintenance/" hreflang="es" lang="es">Español</a></li><li><a href="/it/docs/node-maintenance/" hreflang="it" lang="it">Italiano</a></li><li><a href="/fr/docs/node-maintenance/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+<nav class="main"><a href="/xx/">Главная</a><a href="/xx/manifesto/">Манифест ZKI</a><a href="/xx/compare/">Сравнение</a><a href="/xx/security/">Безопасность</a><a href="/xx/docs/" aria-current="page">Документация</a><a href="/xx/business/">Для бизнеса</a><a href="/xx/download/">Скачать</a><a href="/xx/publications/">Публикации</a><a href="/xx/about/">О проекте</a></nav>
+<details class="menu"><summary aria-label="Меню"><span class="burger"></span></summary><nav><a href="/xx/">Главная</a><a href="/xx/manifesto/">Манифест ZKI</a><a href="/xx/compare/">Сравнение</a><a href="/xx/security/">Безопасность</a><a href="/xx/docs/" aria-current="page">Документация</a><a href="/xx/business/">Для бизнеса</a><a href="/xx/download/">Скачать</a><a href="/xx/publications/">Публикации</a><a href="/xx/about/">О проекте</a></nav></details>
 </div></header>
 <main class="article"><div class="wrap docs-layout"><aside class="docs-side"><p class="docs-home"><a href="/xx/docs/">Документация</a></p><p class="docs-group">Для пользователей</p><ol><li><a href="/xx/docs/start/">Первые шаги</a></li><li><a href="/xx/docs/contacts/">Контакты</a></li><li><a href="/xx/docs/messages/">Сообщения и файлы</a></li><li><a href="/xx/docs/calls/">Звонки</a></li><li><a href="/xx/docs/bots/">Боты и AI-ассистенты</a></li><li><a href="/xx/docs/security/">Безопасность и резервные копии</a></li><li><a href="/xx/docs/faq/">Вопросы и проблемы</a></li></ol><p class="docs-group">Для владельцев узлов</p><ol><li><a href="/xx/docs/node-how/">Как устроен узел</a></li><li><a href="/xx/docs/node-install/">Установка шаг за шагом</a></li><li><a href="/xx/docs/node-panel/">Первая настройка в панели администратора</a></li><li><a href="/xx/docs/node-invite/">Как позвать людей</a></li><li><a href="/xx/docs/node-network/">Подключение к общей сети Nevod</a></li><li><a href="/xx/docs/node-turn/">Звонки через свой узел</a></li><li class="cur"><a href="/xx/docs/node-maintenance/" aria-current="page">Обслуживание</a><ul><li><a href="#s1">Обновление узла</a></li><li><a href="#s2">Резервная копия</a></li><li><a href="#s3">Восстановление и перенос на другой сервер</a></li><li><a href="#s4">Журналы</a></li><li><a href="#s5">Перезапуск, остановка, пароль</a></li><li><a href="#s6">Уход за сервером</a></li><li><a href="#s7">Если узел долго не работал</a></li></ul></li><li><a href="/xx/docs/node-admin/">Панель администратора: все страницы и настройки</a></li></ol></aside><div class="docs-main"><details class="docs-toc"><summary>Содержание</summary><p class="docs-home"><a href="/xx/docs/">Документация</a></p><p class="docs-group">Для пользователей</p><ol><li><a href="/xx/docs/start/">Первые шаги</a></li><li><a href="/xx/docs/contacts/">Контакты</a></li><li><a href="/xx/docs/messages/">Сообщения и файлы</a></li><li><a href="/xx/docs/calls/">Звонки</a></li><li><a href="/xx/docs/bots/">Боты и AI-ассистенты</a></li><li><a href="/xx/docs/security/">Безопасность и резервные копии</a></li><li><a href="/xx/docs/faq/">Вопросы и проблемы</a></li></ol><p class="docs-group">Для владельцев узлов</p><ol><li><a href="/xx/docs/node-how/">Как устроен узел</a></li><li><a href="/xx/docs/node-install/">Установка шаг за шагом</a></li><li><a href="/xx/docs/node-panel/">Первая настройка в панели администратора</a></li><li><a href="/xx/docs/node-invite/">Как позвать людей</a></li><li><a href="/xx/docs/node-network/">Подключение к общей сети Nevod</a></li><li><a href="/xx/docs/node-turn/">Звонки через свой узел</a></li><li class="cur"><a href="/xx/docs/node-maintenance/" aria-current="page">Обслуживание</a><ul><li><a href="#s1">Обновление узла</a></li><li><a href="#s2">Резервная копия</a></li><li><a href="#s3">Восстановление и перенос на другой сервер</a></li><li><a href="#s4">Журналы</a></li><li><a href="#s5">Перезапуск, остановка, пароль</a></li><li><a href="#s6">Уход за сервером</a></li><li><a href="#s7">Если узел долго не работал</a></li></ul></li><li><a href="/xx/docs/node-admin/">Панель администратора: все страницы и настройки</a></li></ol></details><h1>Обслуживание</h1>
 <p>Обновление узла, резервные копии, перенос на другой сервер, журналы и обычный уход за сервером.</p>
@@ -203,6 +195,7 @@ docker compose logs -f nevod_node</code></pre>
 <p>Сообщения для пользователей, которые не выходили на связь, узел хранит до 72 часов, потом удаляет. Узел, который не выходил на связь 72 часа, другие узлы сети убирают из своих списков — после запуска он вернётся в них сам, по мере обмена списками.</p><p class="doc-nav"><a href="/xx/docs/node-turn/">← Звонки через свой узел</a><a href="/xx/docs/">↑ Документация</a><a href="/xx/docs/node-admin/">Панель администратора: все страницы и настройки →</a></p></div></div></main>
 <footer class="site"><div class="wrap">
 <div>© 2026 Nevod · Колпаков Андрей Валериевич</div>
+<div class="langs"><a href="/uk/docs/node-maintenance/" hreflang="uk" lang="uk">Українська</a> · <a href="/en/docs/node-maintenance/" hreflang="en" lang="en">English</a> · <a href="/de/docs/node-maintenance/" hreflang="de" lang="de">Deutsch</a> · <a href="/tr/docs/node-maintenance/" hreflang="tr" lang="tr">Türkçe</a> · <a href="/es/docs/node-maintenance/" hreflang="es" lang="es">Español</a> · <a href="/it/docs/node-maintenance/" hreflang="it" lang="it">Italiano</a> · <a href="/fr/docs/node-maintenance/" hreflang="fr" lang="fr">Français</a></div>
 <div><a href="/xx/support/">Поддержка</a> · <a href="/xx/privacy/">Конфиденциальность</a> · <a href="/xx/terms/">Условия использования</a> · <a href="/xx/node/">Свой узел</a> · <a href="https://github.com/avk0978/nevod-messenger">Исходный код</a></div>
 </div></footer>
 </body>

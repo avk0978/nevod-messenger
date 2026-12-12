@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Для бізнесу — Nevod</title>
+<meta name="description" content="Власний месенджер із наскрізним шифруванням на вашому сервері: вузол Nevod для вашої організації та безкоштовний пілот на 30 днів.">
+<link rel="canonical" href="https://nevod.network/uk/business/">
+<link rel="alternate" hreflang="uk" href="https://nevod.network/uk/business/"><link rel="alternate" hreflang="en" href="https://nevod.network/en/business/"><link rel="alternate" hreflang="de" href="https://nevod.network/de/business/"><link rel="alternate" hreflang="tr" href="https://nevod.network/tr/business/"><link rel="alternate" hreflang="es" href="https://nevod.network/es/business/"><link rel="alternate" hreflang="it" href="https://nevod.network/it/business/"><link rel="alternate" hreflang="fr" href="https://nevod.network/fr/business/"><link rel="alternate" hreflang="x-default" href="https://nevod.network/en/business/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Nevod"><meta property="og:title" content="Для бізнесу — Nevod"><meta property="og:description" content="Власний месенджер із наскрізним шифруванням на вашому сервері: вузол Nevod для вашої організації та безкоштовний пілот на 30 днів."><meta property="og:url" content="https://nevod.network/uk/business/"><meta property="og:image" content="https://nevod.network/files/nevod-icon-512.png"><meta property="og:locale" content="uk_UA"><meta name="twitter:card" content="summary">
+
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@500..700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<style>
+:root { --ink:#14213D; --paper:#F7F6F1; --card:#FFFFFF; --line:#DCDFE6; --muted:#4A5568;
+        --accent:#F2C230; --accent-ink:#8A6A00; --dark2:#1E2F55; --soft:#C9D3E6; }
+* { box-sizing:border-box; }
+html { -webkit-text-size-adjust:100%; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 'IBM Plex Sans', Arial, sans-serif; }
+a { color:#1F4E9E; }
+h1,h2,h3 { font-family:'Rubik', Arial, sans-serif; line-height:1.15; margin:0 0 .5em;
+  overflow-wrap:break-word; hyphens:auto; }
+main, .hero { overflow-wrap:break-word; }
+h1 { font-size:clamp(28px,5vw,56px); } h2 { font-size:clamp(24px,3.2vw,34px); margin-top:1.4em; } h3 { font-size:20px; }
+[id] { scroll-margin-top:76px; }  /* sticky header must not cover an anchor target */
+main.article h2 { margin-top:1.6em; } main.article h1 { font-size:clamp(26px,4vw,44px); }
+main.article hr { border:0; border-top:1px solid var(--line); margin:28px 0; }
+main.article code { font-size:.9em; background:var(--card); border:1px solid var(--line); border-radius:4px; padding:0 4px; }
+main.article ol li, main.article ul li { margin-bottom:.35em; overflow-wrap:anywhere; }
+.pub { margin:16px 0; } .pub h3 a { text-decoration:none; } .pub-date { font-size:14px; color:var(--muted); }
+.pub-back { font-size:15px; }
+main.article pre { background:var(--ink); color:var(--paper); border-radius:8px; padding:12px 14px; overflow-x:auto;
+  font-size:14px; line-height:1.5; margin:0 0 1em; }
+main.article pre code { background:none; border:0; padding:0; font-size:inherit; color:inherit; }
+main.article .note { margin:0 0 1em; } main.article .note p:last-child { margin-bottom:0; }
+.toc li { margin-bottom:.35em; }
+.docs-layout { display:grid; grid-template-columns:250px minmax(0,1fr); gap:40px; align-items:start; }
+.docs-side { position:sticky; top:76px; max-height:calc(100vh - 92px); overflow-y:auto; font-size:15px;
+  line-height:1.4; padding-right:8px; border-right:1px solid var(--line); }
+.docs-side ol, .docs-toc ol { list-style:none; padding:0; margin:0 0 14px; }
+.docs-side li, .docs-toc li { margin:0; }
+.docs-side a, .docs-toc a { display:block; padding:4px 8px; border-radius:6px; text-decoration:none; color:var(--ink); }
+.docs-side a:hover, .docs-toc a:hover { background:var(--card); }
+.docs-side li.cur > a, .docs-toc li.cur > a { background:var(--card); font-weight:600; box-shadow:inset 3px 0 0 var(--accent); }
+.docs-side ul, .docs-toc ul { list-style:none; padding:2px 0 6px 12px; margin:0; }
+.docs-side ul a, .docs-toc ul a { font-size:14px; color:var(--muted); padding:3px 8px; }
+.docs-side .soon, .docs-toc .soon { padding:4px 8px; color:var(--muted); opacity:.7; }
+.docs-group { font-size:12px; font-weight:600; text-transform:uppercase; letter-spacing:.6px; color:var(--muted);
+  margin:14px 8px 6px; }
+.docs-home { margin:0 0 4px; font-weight:600; } .docs-home a { padding:4px 8px; }
+.docs-toc { display:none; background:var(--card); border:1px solid var(--line); border-radius:10px; margin:0 0 20px; }
+.docs-toc summary { cursor:pointer; padding:10px 14px; font-weight:600; }
+.docs-toc[open] summary { border-bottom:1px solid var(--line); }
+.docs-toc > p, .docs-toc > ol { margin-left:8px; margin-right:8px; }
+@media (max-width:960px) {
+  .docs-layout { display:block; }
+  .docs-side { display:none; }
+  .docs-toc { display:block; }
+}
+.doc-nav { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; font-size:15px;
+  border-top:1px solid var(--line); padding-top:16px; margin-top:32px; }
+p, ul, ol, table { margin:0 0 1em; }
+.wrap { max-width:1080px; margin:0 auto; padding:0 16px; }
+header.top { background:var(--ink); color:var(--paper); position:sticky; top:0; z-index:10; }
+header.top .wrap { display:flex; align-items:center; gap:16px; min-height:60px; }
+header.top a { color:var(--paper); text-decoration:none; }
+.brand { font-family:'Rubik', Arial, sans-serif; font-weight:700; font-size:20px; margin-right:auto; }
+.brand span { color:var(--accent); }
+nav.main { display:flex; gap:14px; font-size:15px; }
+nav.main a { opacity:.85; white-space:nowrap; } nav.main a[aria-current] { opacity:1; border-bottom:2px solid var(--accent); }
+details.menu { display:none; order:3; }
+details.menu summary { list-style:none; cursor:pointer; width:44px; height:44px; margin-right:-10px;
+  display:flex; align-items:center; justify-content:center; }
+details.menu summary::-webkit-details-marker { display:none; }
+.burger, .burger::before, .burger::after { display:block; width:22px; height:2px; background:var(--paper);
+  border-radius:2px; position:relative; transition:transform .2s, background .2s; }
+.burger::before, .burger::after { content:""; position:absolute; left:0; }
+.burger::before { top:-7px; } .burger::after { top:7px; }
+details.menu[open] .burger { background:transparent; }
+details.menu[open] .burger::before { transform:translateY(7px) rotate(45deg); }
+details.menu[open] .burger::after { transform:translateY(-7px) rotate(-45deg); }
+details.menu nav { position:absolute; left:0; right:0; top:100%; background:var(--ink);
+  border-top:1px solid var(--dark2); box-shadow:0 12px 24px rgba(0,0,0,.25); padding:6px 0 12px; }
+details.menu nav a { display:block; padding:12px 16px; font-size:17px; opacity:.9; }
+details.menu nav a[aria-current] { opacity:1; color:var(--accent); }
+@media (max-width:960px) {
+  nav.main { display:none; }
+  details.menu { display:block; }
+  header.top .wrap { min-height:56px; gap:12px; }
+}
+.hero { background:var(--ink); color:var(--paper); padding:56px 0 64px; }
+.hero p.lead { font-size:clamp(18px,2.2vw,22px); color:var(--soft); max-width:760px; }
+.eyebrow { font-size:14px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; }
+.btns { display:flex; gap:12px; flex-wrap:wrap; margin-top:24px; }
+.btn { display:inline-block; padding:12px 22px; border-radius:10px; text-decoration:none; font-weight:600; }
+.btn.primary { background:var(--accent); color:var(--ink); } .btn.ghost { border:1px solid var(--soft); color:var(--paper); }
+main { padding:40px 0 56px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin:16px 0 8px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+.card h3 { margin-bottom:6px; } .card p { margin:0; color:var(--muted); }
+.status td:first-child { font-weight:600; }
+.tbl { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; background:var(--card); border:1px solid var(--line); border-radius:12px; }
+th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { background:var(--ink); color:var(--paper); font-weight:600; }
+.note { background:#FBF3D6; border-left:4px solid var(--accent); padding:14px 16px; border-radius:8px; }
+.legal h2 { font-size:22px; }
+.ncard { display:flex; gap:20px; align-items:flex-start; background:var(--card); border:1px solid var(--line);
+  border-radius:14px; padding:20px; margin:8px 0 16px; }
+.ncard-qr { flex:0 0 220px; } .ncard-qr svg { display:block; width:100%; height:auto; }
+.ncard-body { min-width:0; } .ncard-body h3 { margin-bottom:6px; } .ncard-body p { color:var(--muted); }
+.ncard code { display:block; font-size:12px; line-height:1.45; word-break:break-all; background:var(--paper);
+  border:1px solid var(--line); border-radius:8px; padding:8px 10px; margin:0 0 12px; user-select:all; }
+.ncard .btn { border:0; cursor:pointer; font:inherit; font-weight:600; }
+@media (max-width:640px) { .ncard { flex-direction:column; align-items:stretch; } .ncard-qr { flex-basis:auto; width:220px; margin:0 auto; } }
+footer.site { background:var(--ink); color:var(--soft); font-size:14px; padding:28px 0; }
+footer.site a { color:var(--soft); }
+footer.site .langs { flex-basis:100%; }
+footer.site .langs a[aria-current] { color:var(--accent); text-decoration:none; }
+footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
+@media (max-width:640px) {
+  body { font-size:16px; }
+  .hero { padding:36px 0 44px; }
+  main { padding:28px 0 40px; }
+  .btns .btn { flex:1 1 auto; text-align:center; }
+  .card { padding:16px; }
+  /* Wide tables (4+ columns) become one card per row: the first cell is the row title,
+     every other cell is prefixed with its column header (data-label, added by stack_tables). */
+  table.stack, table.stack tbody, table.stack tr, table.stack td { display:block; width:auto !important; }
+  table.stack { background:none; border:0; }
+  table.stack tr:first-child { display:none; }
+  table.stack tr { background:var(--card); border:1px solid var(--line); border-radius:12px; margin-bottom:12px; overflow:hidden; }
+  table.stack td { border-bottom:1px solid var(--line); padding:8px 14px; }
+  table.stack td:last-child { border-bottom:0; }
+  table.stack td:first-child { background:var(--ink); color:var(--paper); font-weight:600; }
+  table.stack td:not(:first-child)::before { content:attr(data-label); display:block; font-size:13px;
+    font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; }
+  footer.site .wrap { flex-direction:column; }
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="brand" href="/uk/">Nevod<span>.</span></a>
+<nav class="main"><a href="/uk/">Головна</a><a href="/uk/manifesto/">Маніфест ZKI</a><a href="/uk/compare/">Порівняння</a><a href="/uk/security/">Безпека</a><a href="/uk/docs/">Документація</a><a href="/uk/business/" aria-current="page">Для бізнесу</a><a href="/uk/download/">Завантажити</a><a href="/uk/publications/">Публікації</a><a href="/uk/about/">Про проєкт</a></nav>
+<details class="menu"><summary aria-label="Меню"><span class="burger"></span></summary><nav><a href="/uk/">Головна</a><a href="/uk/manifesto/">Маніфест ZKI</a><a href="/uk/compare/">Порівняння</a><a href="/uk/security/">Безпека</a><a href="/uk/docs/">Документація</a><a href="/uk/business/" aria-current="page">Для бізнесу</a><a href="/uk/download/">Завантажити</a><a href="/uk/publications/">Публікації</a><a href="/uk/about/">Про проєкт</a></nav></details>
+</div></header>
+
+<section class="hero"><div class="wrap">
+<div class="eyebrow">Для бізнесу</div>
+<h1>Власний зашифрований месенджер на вашому сервері</h1>
+<p class="lead">Ваша команда отримує вузол Nevod на вашому сервері та безкоштовний застосунок Nevod для iPhone та iPad. Повідомлення, файли й дзвінки шифруються на телефонах: їх не можете прочитати ні ви як власник сервера, ні розробник.</p>
+<div class="btns"><a class="btn primary" href="mailto:support@nevod.network?subject=Nevod%20pilot">Замовити безкоштовний пілот</a><a class="btn ghost" href="/uk/security/">Як працює шифрування</a></div>
+</div></section>
+<main><div class="wrap">
+<h2>Для кого</h2>
+<div class="grid">
+<div class="card"><h3>⚖️ Юристи й нотаріуси</h3><p>Листування з клієнтами залишається між вами та клієнтами й не проходить через сторонні сервіси.</p></div>
+<div class="card"><h3>🩺 Клініки й психологи</h3><p>Розмови з пацієнтами та всередині команди шифруються на телефонах.</p></div>
+<div class="card"><h3>📰 Медіа й громадські організації</h3><p>Номери телефонів не потрібні, тому мережа не зберігає списку ваших контактів.</p></div>
+<div class="card"><h3>🏢 Компанії й команди</h3><p>Закритий чат команди на власному сервері, з власними правилами.</p></div>
+</div>
+<h2>Що ви отримуєте</h2>
+<ul>
+<li>Повідомлення, фото, відео, голосові повідомлення, файли, голосові та відеодзвінки — усе з наскрізним шифруванням.</li>
+<li>Без номерів телефонів і e-mail: особистість кожного — це ключ, створений на його телефоні.</li>
+<li>Хто приєднується, вирішуєте ви: коди запрошення або схвалення вашим адміністратором.</li>
+<li>Недоставлені повідомлення зберігаються на вузлі не більше 72 годин, потім видаляються.</li>
+<li>Веб-панель адміністратора 8 мовами.</li>
+<li>Відкритий код (AGPL-3.0): ваші IT-фахівці або аудитор можуть його перевірити.</li>
+<li>За бажанням: боти-асистенти й перекладачі на штучному інтелекті з вашим власним API-ключем.</li>
+</ul>
+<h2>Що потрібно</h2>
+<ul>
+<li>Невеликий сервер: VPS з 1 ГБ оперативної пам'яті, публічною адресою та доменним ім'ям.</li>
+<li>iPhone або iPad з iOS 17.2 або новішою.</li>
+</ul>
+<p class="note">Зараз Nevod працює на iPhone та iPad. Застосунок для Android у розробці; версії для комп'ютера чи браузера поки немає.</p>
+<h2>Безкоштовний пілот на 30 днів</h2>
+<ol>
+<li>Ми встановлюємо вузол Nevod на ваш сервер і налаштовуємо, хто може приєднатися.</li>
+<li>Показуємо вашому адміністраторові, як керувати вузлом.</li>
+<li>До 20 людей користуються Nevod 30 днів, ми відповідаємо на запитання.</li>
+<li>Наприкінці обговорюємо, що сподобалося і чого бракувало.</li>
+</ol>
+<h2>Після пілоту</h2>
+<p>Встановлення одного або кількох вузлів (наприклад, для філій в одній мережі) і підтримка за бажанням: оновлення вузла й допомога. Ціни — за запитом. Вузол залишається вашим: він працює далі, навіть якщо ви припините співпрацю з нами.</p>
+<p>Напишіть на <a href="mailto:support@nevod.network?subject=Nevod%20pilot">support@nevod.network</a>: розкажіть про вашу організацію і скільки людей користуватимуться Nevod.</p>
+</div></main>
+
+<footer class="site"><div class="wrap">
+<div>© 2026 Nevod · Колпаков Андрій Валерійович</div>
+<div class="langs"><a href="/uk/business/" hreflang="uk" lang="uk" aria-current="true">Українська</a> · <a href="/en/business/" hreflang="en" lang="en">English</a> · <a href="/de/business/" hreflang="de" lang="de">Deutsch</a> · <a href="/tr/business/" hreflang="tr" lang="tr">Türkçe</a> · <a href="/es/business/" hreflang="es" lang="es">Español</a> · <a href="/it/business/" hreflang="it" lang="it">Italiano</a> · <a href="/fr/business/" hreflang="fr" lang="fr">Français</a></div>
+<div><a href="/uk/support/">Підтримка</a> · <a href="/uk/privacy/">Конфіденційність</a> · <a href="/uk/terms/">Умови використання</a> · <a href="/uk/node/">Свій вузол</a> · <a href="https://github.com/avk0978/nevod-messenger">Вихідний код</a></div>
+</div></footer>
+</body>
+</html>

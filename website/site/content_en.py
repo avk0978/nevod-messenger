@@ -2,7 +2,7 @@
 # The manifesto text here is the ORIGINAL (website/index.html) — don't paraphrase it.
 
 T = {
-    "nav": {"index": "Home", "manifesto": "ZKI Manifesto", "compare": "Compare", "security": "Security",
+    "nav": {"business": "For business", "index": "Home", "manifesto": "ZKI Manifesto", "compare": "Compare", "security": "Security",
             "cities": "For cities", "download": "Download", "about": "About"},
     "nav_support": "Support", "nav_privacy": "Privacy", "nav_terms": "Terms of Use", "nav_node": "Run a node", "nav_source": "Source code",
     "footer_owner": "© 2026 Nevod · Kolpakov Andrey",
@@ -40,6 +40,7 @@ INDEX = """
 <div class="card"><h3>🏙️ Communication without internet</h3><p>The architecture can deliver messages over any path — including within a city without internet access.</p></div>
 <div class="card"><h3>🛡️ Protection from abuse</h3><p>Blocking and reporting, verified official accounts, protection against impersonating the administrator.</p></div>
 </div>
+<p class="note"><b>For organizations:</b> your own Nevod node on your server and a free 30-day pilot. <a href="/en/business/">Learn more →</a></p>
 <h2>Project status</h2>
 <div class="tbl"><table class="status">
 <tr><th style="width:34%">Area</th><th>Status</th></tr>
@@ -365,12 +366,57 @@ TERMS = """
 </div></main>
 """
 
+BUSINESS = """
+<section class="hero"><div class="wrap">
+<div class="eyebrow">For business</div>
+<h1>Your own encrypted messenger, on your own server</h1>
+<p class="lead">Your team gets a Nevod node on your server and the free Nevod app for iPhone and iPad. Messages, files and calls are encrypted on the phones: neither you as the server owner nor the developer can read them.</p>
+<div class="btns"><a class="btn primary" href="mailto:support@nevod.network?subject=Nevod%20pilot">Request a free pilot</a><a class="btn ghost" href="/en/security/">How encryption works</a></div>
+</div></section>
+<main><div class="wrap">
+<h2>Who it is for</h2>
+<div class="grid">
+<div class="card"><h3>⚖️ Lawyers and notaries</h3><p>Client correspondence stays between you and your clients and never passes through third-party services.</p></div>
+<div class="card"><h3>🩺 Clinics and psychologists</h3><p>Conversations with patients and inside the team are encrypted on the phones.</p></div>
+<div class="card"><h3>📰 Media and NGOs</h3><p>No phone numbers are needed, so the network keeps no list of who your contacts are.</p></div>
+<div class="card"><h3>🏢 Companies and teams</h3><p>A closed chat for the team on your own server, with your own rules.</p></div>
+</div>
+<h2>What you get</h2>
+<ul>
+<li>Messages, photos, videos, voice messages, files, voice and video calls, all encrypted end to end.</li>
+<li>No phone numbers or e-mails: each person's identity is a key created on their phone.</li>
+<li>You decide who joins: invitation codes or approval by your administrator.</li>
+<li>Undelivered messages are kept on the node for at most 72 hours, then deleted.</li>
+<li>A web admin panel in 8 languages.</li>
+<li>Open source code (AGPL-3.0): your IT staff or an auditor can check it.</li>
+<li>Optional: AI assistant and translator bots that use your own API key.</li>
+</ul>
+<h2>What you need</h2>
+<ul>
+<li>A small server: a VPS with 1 GB of RAM, a public address and a domain name.</li>
+<li>iPhones or iPads with iOS 17.2 or later.</li>
+</ul>
+<p class="note">Nevod currently works on iPhone and iPad. The Android app is in development; there is no desktop or web version yet.</p>
+<h2>Free pilot for 30 days</h2>
+<ol>
+<li>We install a Nevod node on your server and set up who may join.</li>
+<li>We show your administrator how to run the node.</li>
+<li>Up to 20 people use Nevod for 30 days, and we answer questions.</li>
+<li>At the end we discuss what worked and what was missing.</li>
+</ol>
+<h2>After the pilot</h2>
+<p>Setup of one or several nodes (for example, for branch offices in one network) and optional support: node updates and help. Prices on request. The node stays yours: it keeps working even if you stop working with us.</p>
+<p>Write to <a href="mailto:support@nevod.network?subject=Nevod%20pilot">support@nevod.network</a>: tell us about your organization and how many people would use Nevod.</p>
+</div></main>
+"""
+
 PAGES = {
     "index": ("Nevod", "Nevod — a polycentric (decentralized), architecturally low-load messenger of class LL-0 and the first implementation of Zero Knowledge Infrastructure: its developer is technically cut off from users' data.", INDEX),
     "manifesto": ("Zero Knowledge Infrastructure Manifesto", "The ZKI manifesto — the foundation of Nevod's development. By Kolpakov Andrey.", MANIFESTO),
     "compare": ("Compare", "Nevod compared with Signal, Telegram and WhatsApp: why encryption alone isn't ZKI.", COMPARE),
     "security": ("Security and encryption", "How Nevod encrypts messages, what a node processes, and why no export documentation is needed.", SECURITY),
     "cities": ("For cities", "A backup city communication network built on Nevod that works without the internet or data centers.", CITIES),
+    "business": ('For business', 'Your own end-to-end encrypted messenger on your own server: a Nevod node for your organization and a free 30-day pilot.', BUSINESS),
     "download": ("Download", "Nevod for iPhone and iPad and the network node. The Android app is in development.", DOWNLOAD),
     "node": ("Run a node", "How to run your own Nevod network node.", NODE),
     "about": ("About", "Who is behind Nevod and how to reach us.", ABOUT),

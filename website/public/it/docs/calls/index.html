@@ -82,19 +82,10 @@ details.menu nav { position:absolute; left:0; right:0; top:100%; background:var(
   border-top:1px solid var(--dark2); box-shadow:0 12px 24px rgba(0,0,0,.25); padding:6px 0 12px; }
 details.menu nav a { display:block; padding:12px 16px; font-size:17px; opacity:.9; }
 details.menu nav a[aria-current] { opacity:1; color:var(--accent); }
-details.lang { position:relative; font-size:15px; }
-details.lang summary { list-style:none; cursor:pointer; border:1px solid var(--accent); color:var(--accent);
-  padding:3px 12px; border-radius:999px; }
-details.lang summary::-webkit-details-marker { display:none; }
-details.lang summary:empty { min-width:6em; height:calc(1.6em + 8px); box-sizing:border-box; }
-details.lang ul { position:absolute; right:0; top:34px; background:var(--card); color:var(--ink); list-style:none;
-  padding:8px 0; margin:0; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.2); min-width:160px; }
-details.lang li a { color:var(--ink); display:block; padding:6px 16px; }
 @media (max-width:960px) {
   nav.main { display:none; }
   details.menu { display:block; }
   header.top .wrap { min-height:56px; gap:12px; }
-  details.lang li a { padding:10px 16px; }
 }
 .hero { background:var(--ink); color:var(--paper); padding:56px 0 64px; }
 .hero p.lead { font-size:clamp(18px,2.2vw,22px); color:var(--soft); max-width:760px; }
@@ -123,6 +114,8 @@ th { background:var(--ink); color:var(--paper); font-weight:600; }
 @media (max-width:640px) { .ncard { flex-direction:column; align-items:stretch; } .ncard-qr { flex-basis:auto; width:220px; margin:0 auto; } }
 footer.site { background:var(--ink); color:var(--soft); font-size:14px; padding:28px 0; }
 footer.site a { color:var(--soft); }
+footer.site .langs { flex-basis:100%; }
+footer.site .langs a[aria-current] { color:var(--accent); text-decoration:none; }
 footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:space-between; }
 @media (max-width:640px) {
   body { font-size:16px; }
@@ -148,9 +141,8 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <body>
 <header class="top"><div class="wrap">
 <a class="brand" href="/it/">Nevod<span>.</span></a>
-<nav class="main"><a href="/it/">Home</a><a href="/it/manifesto/">Manifesto ZKI</a><a href="/it/compare/">Confronto</a><a href="/it/security/">Sicurezza</a><a href="/it/docs/" aria-current="page">Documentazione</a><a href="/it/download/">Scarica</a><a href="/it/publications/">Pubblicazioni</a><a href="/it/about/">Il progetto</a></nav>
-<details class="menu"><summary aria-label="Menu"><span class="burger"></span></summary><nav><a href="/it/">Home</a><a href="/it/manifesto/">Manifesto ZKI</a><a href="/it/compare/">Confronto</a><a href="/it/security/">Sicurezza</a><a href="/it/docs/" aria-current="page">Documentazione</a><a href="/it/download/">Scarica</a><a href="/it/publications/">Pubblicazioni</a><a href="/it/about/">Il progetto</a></nav></details>
-<details class="lang"><summary>Italiano</summary><ul><li><a href="/uk/docs/calls/" hreflang="uk" lang="uk">Українська</a></li><li><a href="/en/docs/calls/" hreflang="en" lang="en">English</a></li><li><a href="/de/docs/calls/" hreflang="de" lang="de">Deutsch</a></li><li><a href="/tr/docs/calls/" hreflang="tr" lang="tr">Türkçe</a></li><li><a href="/es/docs/calls/" hreflang="es" lang="es">Español</a></li><li><a href="/it/docs/calls/" hreflang="it" lang="it">Italiano</a></li><li><a href="/fr/docs/calls/" hreflang="fr" lang="fr">Français</a></li></ul></details>
+<nav class="main"><a href="/it/">Home</a><a href="/it/manifesto/">Manifesto ZKI</a><a href="/it/compare/">Confronto</a><a href="/it/security/">Sicurezza</a><a href="/it/docs/" aria-current="page">Documentazione</a><a href="/it/business/">Per le aziende</a><a href="/it/download/">Scarica</a><a href="/it/publications/">Pubblicazioni</a><a href="/it/about/">Il progetto</a></nav>
+<details class="menu"><summary aria-label="Menu"><span class="burger"></span></summary><nav><a href="/it/">Home</a><a href="/it/manifesto/">Manifesto ZKI</a><a href="/it/compare/">Confronto</a><a href="/it/security/">Sicurezza</a><a href="/it/docs/" aria-current="page">Documentazione</a><a href="/it/business/">Per le aziende</a><a href="/it/download/">Scarica</a><a href="/it/publications/">Pubblicazioni</a><a href="/it/about/">Il progetto</a></nav></details>
 </div></header>
 <main class="article"><div class="wrap docs-layout"><aside class="docs-side"><p class="docs-home"><a href="/it/docs/">Documentazione</a></p><p class="docs-group">Per gli utenti</p><ol><li><a href="/it/docs/start/">Primi passi</a></li><li><a href="/it/docs/contacts/">Contatti</a></li><li><a href="/it/docs/messages/">Messaggi e file</a></li><li class="cur"><a href="/it/docs/calls/" aria-current="page">Chiamate</a><ul><li><a href="#s1">Chiamare</a></li><li><a href="#s2">Rispondere</a></li><li><a href="#s3">Durante la chiamata</a></li><li><a href="#s4">Se una chiamata non si collega</a></li><li><a href="#s5">Cronologia delle chiamate</a></li></ul></li><li><a href="/it/docs/bots/">Bot e assistenti IA</a></li><li><a href="/it/docs/security/">Sicurezza e backup</a></li><li><a href="/it/docs/faq/">Domande e problemi</a></li></ol><p class="docs-group">Per chi gestisce un nodo</p><ol><li><a href="/it/docs/node-how/">Come funziona un nodo</a></li><li><a href="/it/docs/node-install/">Installazione passo per passo</a></li><li><a href="/it/docs/node-panel/">Prima configurazione nel pannello di amministrazione</a></li><li><a href="/it/docs/node-invite/">Invitare le persone</a></li><li><a href="/it/docs/node-network/">Collegarsi alla rete Nevod</a></li><li><a href="/it/docs/node-turn/">Chiamate tramite il proprio nodo</a></li><li><a href="/it/docs/node-maintenance/">Manutenzione</a></li><li><a href="/it/docs/node-admin/">Il pannello di amministrazione: tutte le pagine e le impostazioni</a></li></ol></aside><div class="docs-main"><details class="docs-toc"><summary>Indice</summary><p class="docs-home"><a href="/it/docs/">Documentazione</a></p><p class="docs-group">Per gli utenti</p><ol><li><a href="/it/docs/start/">Primi passi</a></li><li><a href="/it/docs/contacts/">Contatti</a></li><li><a href="/it/docs/messages/">Messaggi e file</a></li><li class="cur"><a href="/it/docs/calls/" aria-current="page">Chiamate</a><ul><li><a href="#s1">Chiamare</a></li><li><a href="#s2">Rispondere</a></li><li><a href="#s3">Durante la chiamata</a></li><li><a href="#s4">Se una chiamata non si collega</a></li><li><a href="#s5">Cronologia delle chiamate</a></li></ul></li><li><a href="/it/docs/bots/">Bot e assistenti IA</a></li><li><a href="/it/docs/security/">Sicurezza e backup</a></li><li><a href="/it/docs/faq/">Domande e problemi</a></li></ol><p class="docs-group">Per chi gestisce un nodo</p><ol><li><a href="/it/docs/node-how/">Come funziona un nodo</a></li><li><a href="/it/docs/node-install/">Installazione passo per passo</a></li><li><a href="/it/docs/node-panel/">Prima configurazione nel pannello di amministrazione</a></li><li><a href="/it/docs/node-invite/">Invitare le persone</a></li><li><a href="/it/docs/node-network/">Collegarsi alla rete Nevod</a></li><li><a href="/it/docs/node-turn/">Chiamate tramite il proprio nodo</a></li><li><a href="/it/docs/node-maintenance/">Manutenzione</a></li><li><a href="/it/docs/node-admin/">Il pannello di amministrazione: tutte le pagine e le impostazioni</a></li></ol></details><h1>Chiamate</h1>
 <p>Come chiamare, rispondere, attivare il video e cosa fare se una chiamata non si collega.</p>
@@ -174,6 +166,7 @@ footer.site .wrap { display:flex; flex-wrap:wrap; gap:8px 24px; justify-content:
 <p>La scheda <b>Chiamate</b> elenca tutte le chiamate che hai fatto e ricevuto. Tocca una riga per richiamare. La cronologia è salvata solo sul tuo telefono.</p><p class="doc-nav"><a href="/it/docs/messages/">← Messaggi e file</a><a href="/it/docs/">↑ Documentazione</a><a href="/it/docs/bots/">Bot e assistenti IA →</a></p></div></div></main>
 <footer class="site"><div class="wrap">
 <div>© 2026 Nevod · Kolpakov Andrey</div>
+<div class="langs"><a href="/uk/docs/calls/" hreflang="uk" lang="uk">Українська</a> · <a href="/en/docs/calls/" hreflang="en" lang="en">English</a> · <a href="/de/docs/calls/" hreflang="de" lang="de">Deutsch</a> · <a href="/tr/docs/calls/" hreflang="tr" lang="tr">Türkçe</a> · <a href="/es/docs/calls/" hreflang="es" lang="es">Español</a> · <a href="/it/docs/calls/" hreflang="it" lang="it" aria-current="true">Italiano</a> · <a href="/fr/docs/calls/" hreflang="fr" lang="fr">Français</a></div>
 <div><a href="/it/support/">Supporto</a> · <a href="/it/privacy/">Privacy</a> · <a href="/it/terms/">Condizioni d'uso</a> · <a href="/it/node/">Il tuo nodo</a> · <a href="https://github.com/avk0978/nevod-messenger">Codice sorgente</a></div>
 </div></footer>
 </body>

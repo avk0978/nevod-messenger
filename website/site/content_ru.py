@@ -41,7 +41,7 @@ INDEX = """
 <div class="card"><h3>🏙️ Связь без интернета</h3><p>Архитектура позволяет доставлять сообщения любым путём — в том числе в пределах города без выхода в интернет.</p></div>
 <div class="card"><h3>🛡️ Защита от злоупотреблений</h3><p>Блокировка и жалобы, подтверждённые официальные аккаунты, защита от подделки имени администратора.</p></div>
 </div>
-<p class="note"><b>Для организаций:</b> собственный узел Nevod на вашем сервере и бесплатный пилот на 30 дней. <a href="/ru/business/">Подробнее →</a></p>
+<p class="note"><b>Для организаций:</b> собственный узел Nevod на вашем сервере и бесплатный пилот на 30 дней. <a href="/xx/business/">Подробнее →</a></p>
 <h2>Состояние проекта</h2>
 <div class="tbl"><table class="status">
 <tr><th style="width:34%">Направление</th><th>Состояние</th></tr>
@@ -373,7 +373,7 @@ BUSINESS = """
 <div class="eyebrow">Для бизнеса</div>
 <h1>Собственный зашифрованный мессенджер на вашем сервере</h1>
 <p class="lead">Ваша команда получает узел Nevod на вашем сервере и бесплатное приложение Nevod для iPhone и iPad. Сообщения, файлы и звонки шифруются на телефонах: их не можете прочитать ни вы как владелец сервера, ни разработчик.</p>
-<div class="btns"><a class="btn primary" href="mailto:support@nevod.network?subject=Nevod%20pilot">Заказать бесплатный пилот</a><a class="btn ghost" href="/ru/security/">Как работает шифрование</a></div>
+<div class="btns"><a class="btn primary" href="mailto:support@nevod.network?subject=Nevod%20pilot">Заказать бесплатный пилот</a><a class="btn ghost" href="/xx/security/">Как работает шифрование</a></div>
 </div></section>
 <main><div class="wrap">
 <h2>Для кого</h2>
